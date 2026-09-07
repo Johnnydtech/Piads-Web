@@ -20,6 +20,7 @@ import {
 
 import { ProductTour } from "@/components/product-tour"
 import { HeroDevices } from "@/components/hero-devices"
+import { HeroVideo } from "@/components/hero-video"
 import { Button } from "@/components/ui/button"
 import { ScrollAnimate } from "@/components/ui/scroll-animate"
 
@@ -71,6 +72,7 @@ export function HomeContent() {
   return (
     <div className="flex flex-col bg-background">
       <section className="relative overflow-hidden pb-20 pt-40 md:pb-28 md:pt-48">
+        <HeroVideo />
         <div className="absolute inset-x-0 top-0 h-[680px] bg-[radial-gradient(circle_at_50%_0%,rgba(215,241,113,0.48),transparent_60%)]" />
 
         <div className="container relative z-10 max-w-5xl text-center">
