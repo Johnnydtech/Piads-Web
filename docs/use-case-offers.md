@@ -1,0 +1,49 @@
+# Use-case offers and acquisition
+
+Implemented 2026-11-28 on the existing canonical industry URLs. No new duplicate SEO pages.
+
+| Audience | URL suffix under /digital-signage-for/ | Free offer |
+| --- | --- | --- |
+| Airbnb / short-term rentals | short-term-rentals | Existing welcome-guide generator |
+| Cafés | cafes-coffee-shops | Editable specials board |
+| Restaurants | restaurants | Editable menu board |
+| Gyms, Pilates, yoga | gyms-fitness-studios | Class board |
+| Salons / barbers | salons-barbershops | Service menu |
+| Retail | retail-stores | Promotion board |
+| Medical / dental | medical-dental-offices | General visitor welcome board |
+
+The six new editors export a 1920×1080 PNG locally, without signup, card, backend storage, or ad enrollment. The existing Airbnb tool retains its email verification and delivery flow. These downloads are distinct from the Free Partner screen plan, which requires enabled, approved ad slots on participating screens. TV playback requires a supported player and setup.
+
+## Measurement
+
+[PostHog dashboard](https://us.posthog.com/project/260558/dashboard/2425954): landing visits, downloads, and signup clicks by use case; landing visits and signup clicks by source. Five saved native bar charts, last 30 days, restricted to piads.co/www.piads.co. Queries were executed and returned no data before deployment. Counts include repeats; they are not unique-user conversion rates.
+
+Events:
+- `use_case_card_click`: directory selection.
+- `use_case_landing_view`: industry page or base Airbnb generator viewed, once per route visit.
+- `use_case_offer_open`: primary free-offer CTA clicked.
+- `use_case_offer_started`: first board edit / existing Airbnb generation submitted.
+- `use_case_offer_download`: successful PNG export initiated / existing Airbnb download email accepted. Browser saves cannot be confirmed; delivery=email distinguishes the Airbnb flow.
+- `use_case_signup_click`: signup handoff clicked, **not registration completed**.
+- `use_case_offer_error`: PNG export failed.
+
+All have `industry`, `offer_id`, `acquisition_source`, `acquisition_channel`, `acquisition_landing_page`, and current `path`. Board text is excluded from event payloads and inputs/preview are marked `ph-no-capture`. The new events and session attribution persistence require analytics consent. The initial referral is retained in memory before consent; no events are backfilled. After acceptance it is stored in sessionStorage for that browser tab. Declining excludes the visitor from these metrics.
+
+Classification uses UTM tags, paid click markers, or a known referring hostname. Google organic, AI referrals, paid, campaigns, other referrals, and direct/unknown remain distinct. ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok and Mistral hosts are recognized. Missing referrers stay unknown; no claim that all AI traffic is identifiable. Signup links forward consented source tags and the existing use_case onboarding parameter. No conversion identity stitching or completed-signup event was added to the app.
+
+## How to compare
+
+1. Deploy, then verify one consenting real visit and download per offer in production. Do not count test runs as campaign results.
+2. Use Search Console's page filters for each canonical URL to compare search impressions, clicks, queries, and CTR. PostHog measures on-site behavior, not search impressions. Search Console connection/configuration is outside this code change.
+3. Filter the dashboard by `acquisition_channel` (e.g. organic_search or ai_referral), then compare use cases. Check traffic volume before calling a winner.
+4. For conversion analysis, create an ordered unique-user funnel landing → download → signup click, with the same industry on each step. A download is optional in the real signup flow, so also compare landing → signup click directly. Do not divide raw event totals and call the result a user conversion rate.
+5. Compare complete weeks, source mix, and sample sizes. Improve the offer and copy that generate meaningful intent, not just the page with the most traffic. Confirm completed registrations/screen connections in app analytics before scaling spend.
+
+Search metadata, visible offer FAQs, WebApplication schema for real editors, internal links, and sitemap dates were updated. `llms.txt` is an optional factual summary; it is not a ranking guarantee.
+
+## Checks
+
+- `npm run build` (includes TypeScript checks)
+- `node --experimental-strip-types scripts/test-use-case-offers.mjs`
+- `PIADS_BUILT_PAGES=.next/server/app node --experimental-strip-types scripts/test-signup-links.mjs`
+- Browser: actual PNG exports for all six editors; 1920×1080 signature; mobile overflow; consent gating; source retained through navigation and signup; no page errors. Analytics mocked, external requests blocked during local checks.

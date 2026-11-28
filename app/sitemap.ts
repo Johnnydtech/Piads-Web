@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next"
 import { getAllPosts } from "@/lib/mdx"
+import { OFFER_UPDATED_AT } from "@/lib/use-case-offers"
 import { INDUSTRIES } from "@/lib/industries"
 import { COMPETITORS } from "@/lib/competitors"
 import { SITE_URL } from "@/lib/site"
@@ -89,7 +90,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/digital-signage-for`,
-      lastModified: STATIC_UPDATED,
+      lastModified: new Date(OFFER_UPDATED_AT),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -107,7 +108,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...INDUSTRIES.map((i) => ({
       url: `${baseUrl}/digital-signage-for/${i.slug}`,
-      lastModified: STATIC_UPDATED,
+      lastModified: new Date(OFFER_UPDATED_AT),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),

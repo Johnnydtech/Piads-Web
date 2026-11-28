@@ -1,5 +1,6 @@
 "use client";
 
+import { trackOffer } from '@/lib/use-case-tracking';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -254,6 +255,7 @@ export function WelcomeBookGenerator({
     setBusy(true);
     setError("");
     track("welcome_generator_submitted");
+    trackOffer("use_case_offer_started", "short-term-rentals");
     try {
       const res = await fetch(`${API_URL}/api/v1/guests/generate`, {
         method: "POST",
@@ -404,6 +406,7 @@ export function WelcomeBookGenerator({
       await generatorRequest("delivery", { method: "POST", headers: { Authorization: `Bearer ${verifiedToken}` }, body: form });
       setDeliverySent(true);
       track("welcome_generator_download_emailed", { kind, picks: picks.length });
+      trackOffer("use_case_offer_download", "short-term-rentals", {format: kind, delivery: "email"});
     } catch (cause) { if ((cause as {status?: number})?.status === 401) setDeliveryToken(""); setError(cause instanceof Error ? cause.message : "We couldn’t email the download. Your edits are still here."); }
     finally { setExportKind(null); }
   }

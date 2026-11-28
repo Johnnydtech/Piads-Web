@@ -5,7 +5,12 @@ import { Header } from "./header";
 import { Footer } from "./footer";
 import { ConsentBanner } from "@/components/consent-banner";
 
+import { UseCaseTracking } from '@/components/use-case-offers/tracking';
+
 export function MarketingChrome({ children }: { children: React.ReactNode }) {
+  return <><UseCaseTracking/><MarketingChromeContent>{children}</MarketingChromeContent></>
+}
+function MarketingChromeContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (pathname === "/airbnb-welcome-book-generator/guest-demo") return <main id="main-content">{children}</main>;
   if (pathname === "/airbnb-welcome-book-generator") return (

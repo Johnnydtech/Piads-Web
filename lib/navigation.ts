@@ -60,12 +60,13 @@ export const footerColumns: {
         name: "Short-Term Rentals & Airbnbs",
         href: "/digital-signage-for/short-term-rentals",
       },
-      { name: "All Industries", href: "/digital-signage-for" },
+      { name: "All Use Cases & Free Templates", href: "/digital-signage-for" },
     ],
   },
   {
     heading: "Learn",
     links: [
+      { name: "Free Templates for Your Business", href: "/digital-signage-for" },
       { name: "Knowledge Base", href: "/knowledge-base" },
       { name: "Free Airbnb Welcome Book Generator", href: "/airbnb-welcome-book-generator" },
       { name: "Free Digital Signage", href: "/free-digital-signage" },

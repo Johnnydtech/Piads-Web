@@ -1,14 +1,15 @@
 
+import { offerForIndustry } from "@/lib/use-case-offers";
+import { OfferLink } from "@/components/use-case-offers/tracking";
 import { SignupLink } from "@/components/signup-link";
-import Link from "next/link";
 import Image from "next/image";
 import { INDUSTRIES } from "@/lib/industries";
 import { ArrowUpRight } from "lucide-react";
 
 export const metadata = {
-  title: "Digital Signage for Every Local Venue",
+  title: "Free Screen Templates & Digital Signage for Your Business",
   description:
-    "Digital signage for short-term rentals, property managers, cafes, gyms, salons, restaurants, retail, and medical offices. Free with approved ad slots.",
+    "Free editable menus, class boards, service menus, store promotions, welcome boards, and Airbnb welcome guides. Find the PiAds setup for your business.",
   alternates: { canonical: "/digital-signage-for" },
 };
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
@@ -23,20 +24,21 @@ export default function IndustryIndexPage() {
       <section className="catalog-intro">
         <p className="eyebrow">PIADS / SPACES & PEOPLE</p>
         <h1>
-          Different spaces.
+          Your business. Your screen.
           <br />
-          <em>The same thoughtful touch.</em>
+          <em>A free place to start.</em>
         </h1>
         <p>
-          From a collection of vacation homes to the neighborhood coffee shop.
-          Keep your content personal, your screens connected, and your local
-          community close.
+          A welcome guide for your rental. A menu for your café. A class board for your studio.
+          Choose your space, make something useful for free, and see where PiAds fits.
         </p>
       </section>
       <section className="container">
         <div className="use-case-grid">
           {industries.map((ind, index) => (
-            <Link
+            <OfferLink
+              industry={ind.slug}
+              location="use_case_directory"
               key={ind.slug}
               href={`/digital-signage-for/${ind.slug}`}
               className={`use-case-card ${index === 0 ? "use-case-featured" : ""}`}
@@ -59,12 +61,12 @@ export default function IndustryIndexPage() {
                     : `SPACE 0${index + 1}`}
                 </p>
                 <h2>{ind.name}</h2>
-                <p>{ind.teaser}</p>
+                <p>{offerForIndustry(ind.slug)?.description ?? ind.teaser}</p>
                 <span>
-                  Explore the possibilities <ArrowUpRight size={19} />
+                  {offerForIndustry(ind.slug)?.title ?? "Explore PiAds"} <ArrowUpRight size={19} />
                 </span>
               </div>
-            </Link>
+            </OfferLink>
           ))}
         </div>
         <div className="catalog-cta">

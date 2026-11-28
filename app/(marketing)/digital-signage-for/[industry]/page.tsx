@@ -1,4 +1,8 @@
 
+import { StarterEditor } from "@/components/use-case-offers/starter-editor";
+import { OfferLink } from "@/components/use-case-offers/tracking";
+import { starterOffer, offerForIndustry } from "@/lib/use-case-offers";
+import { SITE_URL } from "@/lib/site";
 import { SignupLink } from "@/components/signup-link";
 import Link from "next/link";
 import Image from "next/image";
@@ -26,9 +30,10 @@ export function generateMetadata({ params }: { params: { industry: string } }) {
   const ind = industryBySlug(params.industry);
   if (!ind) return {};
   return {
-    title: ind.metaTitle,
-    description: ind.metaDescription,
+    title: `${ind.metaTitle} | ${offerForIndustry(ind.slug)?.title ?? "PiAds"}`,
+    description: offerForIndustry(ind.slug)?.description ?? ind.metaDescription,
     alternates: { canonical: `/digital-signage-for/${ind.slug}` },
+    openGraph: { title: ind.metaTitle, description: offerForIndustry(ind.slug)?.description ?? ind.metaDescription, url: `/digital-signage-for/${ind.slug}`, images: [{url: ind.heroImage, width:1600, height:900, alt:ind.heroAlt}] },
   };
 }
 
@@ -49,12 +54,16 @@ export default function IndustryPage({
   const ind = industryBySlug(params.industry);
   if (!ind) notFound();
 
+  const offer = offerForIndustry(ind.slug);
+  const starter = starterOffer(ind.slug);
+  const faqs = offer ? [{q: `What is included in the ${offer.title.toLowerCase()}?`, a: starter ? `${starter.outcome} Customize the sample text and download a 1920 × 1080 landscape PNG. No account, credit card, or advertising enrollment is required for the download. Connecting a TV is a separate step; see PiAds pricing for screen-plan conditions.` : 'Create a welcome guide with house details and local recommendations in the Airbnb welcome-book generator. No PiAds account is required. Follow the generator’s email verification steps for delivery.'}, ...ind.faqs] : ind.faqs;
+
   // FAQ rich-result schema. Static, first-party data only (lib/industries.ts),
   // serialized with JSON.stringify — no user or remote input reaches this.
   const faqJsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: ind.faqs.map((f) => ({
+    mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -68,6 +77,12 @@ export default function IndustryPage({
         dangerouslySetInnerHTML={{ __html: faqJsonLd }}
       />
 
+      {starter && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+        '@context':'https://schema.org', '@type':'WebApplication', name:starter.title,
+        url:`${SITE_URL}/digital-signage-for/${ind.slug}#free-starter`, applicationCategory:'DesignApplication', operatingSystem:'Web',
+        description:starter.description, isAccessibleForFree:true, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},
+        publisher:{'@type':'Organization',name:'PiAds',url:SITE_URL}
+      }).replace(/</g,'\\u003c')}}/>}
       {/* Hero */}
       <section className="container py-16 md:py-20 detail-hero">
         <nav className="detail-crumbs" aria-label="Breadcrumb">
@@ -89,10 +104,9 @@ export default function IndustryPage({
             </p>
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-xl h-14 px-7" asChild>
-                <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`}>
-                  {industrySignup(ind.slug)?.label ?? "Try PiAds free"}
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </SignupLink>
+                <OfferLink href={offer?.href ?? '#free-starter'} industry={ind.slug} location="hero">
+                  {offer?.cta ?? 'Explore PiAds'}<ArrowRight className="ml-2 h-5 w-5" />
+                </OfferLink>
               </Button>
               <Button
                 size="lg"
@@ -100,9 +114,10 @@ export default function IndustryPage({
                 className="rounded-xl h-14 px-7"
                 asChild
               >
-                <Link href="/pricing">See pricing</Link>
+                <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`}>Set up my screen</SignupLink>
               </Button>
             </div>
+            <p className="mt-4 text-sm text-muted-foreground">{starter ? 'Free editable template · 1920 × 1080 PNG · No signup needed' : 'Free guest welcome guide · No PiAds account needed'}</p>
           </div>
           <div className="rounded-3xl overflow-hidden border shadow-sm">
             <Image
@@ -116,6 +131,8 @@ export default function IndustryPage({
           </div>
         </div>
       </section>
+
+      {starter && <StarterEditor offer={starter} industry={ind.slug} />}
 
       {/* Setup steps — only for industries with a documented end-to-end flow */}
       {ind.setupSteps && (
@@ -212,7 +229,7 @@ export default function IndustryPage({
             Digital signage for {ind.shortName}, answered
           </h2>
           <div className="space-y-5">
-            {ind.faqs.map((f) => (
+            {faqs.map((f) => (
               <div key={f.q} className="bg-white rounded-2xl p-6 shadow-sm">
                 <h3 className="font-semibold font-display mb-2">{f.q}</h3>
                 <p className="text-sm text-muted-foreground">{f.a}</p>

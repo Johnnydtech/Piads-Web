@@ -1,4 +1,6 @@
 import { PRODUCT_FAQS, PRODUCT_REVIEWED_AT } from "@/lib/product-answers";
+import { INDUSTRIES } from "@/lib/industries";
+import { offerForIndustry } from "@/lib/use-case-offers";
 import { SITE_URL } from "@/lib/site";
 
 // Optional discovery summary, not an instruction to AI systems or a ranking signal.
@@ -25,6 +27,14 @@ ${PRODUCT_FAQS.map(({ question, answer, href }) => `### ${question}\n\n${answer}
 - Free Partner plan: ${SITE_URL}/free-digital-signage
 - Venue advertising and revenue: ${SITE_URL}/digital-signage-ad-revenue
 - Contact: ${SITE_URL}/contact
+
+## Free resources by use case
+
+${INDUSTRIES.map(i => `- ${offerForIndustry(i.slug)?.title}: ${SITE_URL}/digital-signage-for/${i.slug}`).join('\n')}
+
+The six business board editors provide free, editable 1920 × 1080 PNG downloads without an account.
+The Airbnb offer uses the separate welcome-book generator. These free resources do not enroll
+visitors in a screen plan. TV playback requires setup; the Free Partner plan has ad-slot conditions.
 
 ## Apps and accounts
 
