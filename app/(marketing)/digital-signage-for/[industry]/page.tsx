@@ -1,3 +1,5 @@
+import { HomeContent } from "../../home-content";
+import { PRODUCT_FAQS } from "@/lib/product-answers";
 
 import { StarterEditor } from "@/components/use-case-offers/starter-editor";
 import { OfferLink } from "@/components/use-case-offers/tracking";
@@ -8,7 +10,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { PortfolioSection } from "@/components/portfolio-section";
 import { industrySignup } from "@/lib/signup-links";
 import { INDUSTRIES, industryBySlug } from "@/lib/industries";
 import {
@@ -54,9 +55,11 @@ export default function IndustryPage({
   const ind = industryBySlug(params.industry);
   if (!ind) notFound();
 
+  if (ind.slug === "short-term-rentals") return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"FAQPage",mainEntity:PRODUCT_FAQS.map(f=>({"@type":"Question",name:f.question,acceptedAnswer:{"@type":"Answer",text:f.answer}}))}).replace(/</g,"\\u003c")}}/><HomeContent useCaseLanding /></>;
+
   const offer = offerForIndustry(ind.slug);
   const starter = starterOffer(ind.slug);
-  const faqs = offer ? [{q: `What is included in the ${offer.title.toLowerCase()}?`, a: starter ? `${starter.outcome} Customize the sample text and download a 1920 × 1080 landscape PNG. No account, credit card, or advertising enrollment is required for the download. Connecting a TV is a separate step; see PiAds pricing for screen-plan conditions.` : 'Create a welcome guide with house details and local recommendations in the Airbnb welcome-book generator. No PiAds account is required. Follow the generator’s email verification steps for delivery.'}, ...ind.faqs] : ind.faqs;
+  const faqs = offer ? [{q: `What is included in the ${offer.title.toLowerCase()}?`, a: starter ? `${starter.outcome} Customize your details, brand, photos and optional QR link. Download three matching TV images, a three-page printable PDF, and portrait images for social posts. No account, credit card, or advertising enrollment is required for the download. Connecting a TV is a separate step; see PiAds pricing for screen-plan conditions.` : 'Create a welcome guide with house details and local recommendations in the Airbnb welcome-book generator. No PiAds account is required. Follow the generator’s email verification steps for delivery.'}, ...ind.faqs] : ind.faqs;
 
   // FAQ rich-result schema. Static, first-party data only (lib/industries.ts),
   // serialized with JSON.stringify — no user or remote input reaches this.
@@ -117,7 +120,7 @@ export default function IndustryPage({
                 <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`}>Set up my screen</SignupLink>
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">{starter ? 'Free editable template · 1920 × 1080 PNG · No signup needed' : 'Free guest welcome guide · No PiAds account needed'}</p>
+            <p className="mt-4 text-sm text-muted-foreground">{starter ? '3 TV designs · Printable kit · Social images · No signup needed' : 'Free guest welcome guide · No PiAds account needed'}</p>
           </div>
           <div className="rounded-3xl overflow-hidden border shadow-sm">
             <Image
@@ -132,7 +135,7 @@ export default function IndustryPage({
         </div>
       </section>
 
-      {starter && <StarterEditor offer={starter} industry={ind.slug} />}
+      {starter && <StarterEditor key={ind.slug} offer={starter} industry={ind.slug} />}
 
       {/* Setup steps — only for industries with a documented end-to-end flow */}
       {ind.setupSteps && (
@@ -159,7 +162,6 @@ export default function IndustryPage({
         </section>
       )}
 
-      {ind.slug === "short-term-rentals" && <PortfolioSection />}
 
       {/* Use-case blocks */}
       <section className="bg-secondary/50 py-16 md:py-20">

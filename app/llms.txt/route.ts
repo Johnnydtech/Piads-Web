@@ -32,7 +32,7 @@ ${PRODUCT_FAQS.map(({ question, answer, href }) => `### ${question}\n\n${answer}
 
 ${INDUSTRIES.map(i => `- ${offerForIndustry(i.slug)?.title}: ${SITE_URL}/digital-signage-for/${i.slug}`).join('\n')}
 
-The six business board editors provide free, editable 1920 × 1080 PNG downloads without an account.
+The six business kit editors provide three matching designs each: menus or schedules, a feature screen, and a welcome/QR sign. Customize text, photos, logos and optional public QR links. Download a three-page US Letter PDF, three 1920 × 1080 TV PNGs in a ZIP, or three 1080 × 1350 social PNGs in a ZIP, without an account.
 The Airbnb offer uses the separate welcome-book generator. These free resources do not enroll
 visitors in a screen plan. TV playback requires setup; the Free Partner plan has ad-slot conditions.
 

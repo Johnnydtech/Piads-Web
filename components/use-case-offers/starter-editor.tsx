@@ -1,70 +1,552 @@
-'use client'
-import { useRef, useState } from 'react'
-import { ArrowDownToLine, ArrowRight, Check, Monitor } from 'lucide-react'
-import { SignupLink } from '@/components/signup-link'
-import { trackOffer } from '@/lib/use-case-tracking'
-import { starterBoardSvg } from '@/lib/starter-board'
-import type { StarterOffer } from '@/lib/use-case-offers'
-import styles from './starter.module.css'
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QRCodeSVG } from "qrcode.react";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  Check,
+  Monitor,
+  FileText,
+  Smartphone,
+  Play,
+  Pause,
+  ImagePlus,
+} from "lucide-react";
+import { SignupLink } from "@/components/signup-link";
+import { trackOffer } from "@/lib/use-case-tracking";
+import {
+  experienceKit,
+  safeKitUrl,
+  type KitContent,
+} from "@/lib/experience-kit";
+import { kitSvg, type KitArtwork } from "@/lib/experience-kit-svg";
+import type { StarterOffer } from "@/lib/use-case-offers";
+import {
+  photoData,
+  printKit,
+  rasterize,
+  saveDownload,
+  zipFiles,
+} from "./kit-export";
+import styles from "./starter.module.css";
 
-export function StarterEditor({ offer, industry }: { offer: StarterOffer; industry: string }) {
-  const [content, setContent] = useState({ business: offer.business, heading: offer.heading, footer: offer.footer, rows: offer.rows })
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [downloaded, setDownloaded] = useState(false)
-  const started = useRef(false)
-  const svg = starterBoardSvg({ ...content, color: offer.color, eyebrow: offer.eyebrow })
-  const imageUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+export function StarterEditor({
+  offer,
+  industry,
+}: {
+  offer: StarterOffer;
+  industry: string;
+}) {
+  const kit = experienceKit(industry)!;
+  const [content, setContent] = useState<KitContent>(() => ({
+    ...kit.content,
+    rows: kit.content.rows.map((r) => ({ ...r })),
+    notes: [...kit.content.notes],
+  }));
+  const [theme, setTheme] = useState(0),
+    [slide, setSlide] = useState(0),
+    [format, setFormat] = useState<KitArtwork["format"]>("tv");
+  const [photo, setPhoto] = useState(""),
+    [logo, setLogo] = useState(""),
+    [playing, setPlaying] = useState(false);
+  const [busy, setBusy] = useState(""),
+    [message, setMessage] = useState(""),
+    [assetBusy, setAssetBusy] = useState(true);
+  const started = useRef(false),
+    assetRevision = useRef(0);
+  useEffect(() => {
+    const controller = new AbortController(),
+      revision = assetRevision.current;
+    fetch(kit.photo, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("Photo unavailable");
+        return r.blob();
+      })
+      .then(photoData)
+      .then((data) => {
+        if (!controller.signal.aborted && assetRevision.current === revision)
+          setPhoto(data);
+      })
+      .catch(() => {
+        /* The original color treatment also works without a photo. */
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAssetBusy(false);
+      });
+    return () => controller.abort();
+  }, [kit.photo]);
+  useEffect(() => {
+    if (!playing) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setInterval(() => {
+      if (!document.hidden) setSlide((s) => (s + 1) % 3);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const url = safeKitUrl(content.url);
+  const qr = useMemo(
+    () =>
+      url
+        ? `data:image/svg+xml;base64,${btoa(renderToStaticMarkup(<QRCodeSVG xmlns="http://www.w3.org/2000/svg" value={url} size={300} marginSize={2} level="M" />))}`
+        : "",
+    [url],
+  );
+  const art = useMemo(
+    () => ({
+      content,
+      color: kit.colors[theme],
+      photo,
+      logo,
+      qr,
+      listLabel: kit.slides[0].toUpperCase(),
+    }),
+    [content, kit.colors, kit.slides, theme, photo, logo, qr],
+  );
+  const previews = useMemo(
+    () =>
+      [0, 1, 2].map(
+        (n) =>
+          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(kitSvg({ ...art, slide: n, format }))}`,
+      ),
+    [art, format],
+  );
   function edit() {
-    setMessage(''); setDownloaded(false)
-    if (!started.current) { trackOffer('use_case_offer_started', industry); started.current = true }
+    setMessage("");
+    setPlaying(false);
+    if (!started.current) {
+      trackOffer("use_case_offer_started", industry);
+      started.current = true;
+    }
   }
-  async function download() {
-    if (busy) return
-    setBusy(true); setMessage('')
+  function update<K extends keyof KitContent>(key: K, value: KitContent[K]) {
+    edit();
+    setContent((c) => ({ ...c, [key]: value }));
+  }
+  async function upload(file: File | undefined, kind: "photo" | "logo") {
+    if (!file) return;
+    edit();
+    const revision = ++assetRevision.current;
+    setAssetBusy(true);
     try {
-      const img = new Image()
-      await new Promise<void>((resolve,reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error('render')); img.src = imageUrl })
-      const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080
-      const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('canvas')
-      ctx.drawImage(img, 0, 0)
-      const blob = await new Promise<Blob>((resolve,reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('export')), 'image/png'))
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url; a.download = `piads-${offer.id}.png`
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000)
-      trackOffer('use_case_offer_download', industry, { format: 'png', width: 1920, height: 1080 })
-      setDownloaded(true); setMessage('Your PNG is ready. If it opens in a new tab, save the image to your device.')
-    } catch { setMessage('We couldn’t export your board. Your edits are still here—please try again.'); trackOffer('use_case_offer_error', industry, { stage: 'export' }) }
-    finally { setBusy(false) }
+      const data = await photoData(file);
+      if (revision === assetRevision.current)
+        (kind === "photo" ? setPhoto : setLogo)(data);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Try another image.");
+    } finally {
+      if (revision === assetRevision.current) setAssetBusy(false);
+    }
   }
-  return <section id="free-starter" className={styles.section} aria-labelledby="starter-heading">
-    <div className={styles.intro}>
-      <p className={styles.eyebrow}>A LITTLE HEAD START. ON US.</p>
-      <h2 id="starter-heading">{offer.title}</h2>
-      <p>{offer.description}</p>
-      <div className={styles.perks}><span><Check size={15}/> No account needed</span><span><Check size={15}/> No credit card</span><span><Check size={15}/> Yours to keep</span></div>
-    </div>
-    <div className={styles.editor}>
-      <div className={styles.fields}>
-        <div className={styles.step}><span>01</span> Make it yours</div>
-        <label>Business name<input className="ph-no-capture" maxLength={48} value={content.business} onChange={e=>{edit();setContent({...content,business:e.target.value})}} /></label>
-        <label>Headline<input className="ph-no-capture" maxLength={70} value={content.heading} onChange={e=>{edit();setContent({...content,heading:e.target.value})}} /></label>
-        <fieldset><legend>Your three highlights</legend>{content.rows.map((row,i)=><div className={styles.row} key={i}>
-          <label>{offer.rowLabel} {i+1}<input className="ph-no-capture" maxLength={40} value={row.title} onChange={e=>{edit();setContent({...content,rows:content.rows.map((r,j)=>j===i?{...r,title:e.target.value}:r)})}} /></label>
-          <label>{offer.detailLabel}<input className="ph-no-capture" aria-label={`${offer.detailLabel} ${i+1}`} maxLength={22} value={row.detail} onChange={e=>{edit();setContent({...content,rows:content.rows.map((r,j)=>j===i?{...r,detail:e.target.value}:r)})}} /></label>
-        </div>)}</fieldset>
-        <label>Small note<input className="ph-no-capture" maxLength={90} value={content.footer} onChange={e=>{edit();setContent({...content,footer:e.target.value})}} /></label>
-        <p className={styles.note}>Sample content is for illustration. Replace it with your own details.{industry==='medical-dental-offices' ? ' Use general information only; do not enter patient details.' : ''} Edits stay in this page and reset when you leave.</p>
+  async function download(kind: "tv" | "print" | "social") {
+    if (busy || assetBusy) return;
+    setBusy(kind);
+    setMessage("");
+    setPlaying(false);
+    try {
+      if (kind === "print")
+        saveDownload(await printKit(art), `piads-${offer.id}-print-kit.pdf`);
+      else {
+        const width = kind === "tv" ? 1920 : 1080,
+          height = kind === "tv" ? 1080 : 1350;
+        const files = [];
+        for (let n = 0; n < 3; n++) {
+          const blob = await rasterize(
+            kitSvg({ ...art, slide: n, format: kind }),
+            width,
+            height,
+          );
+          files.push({
+            name: `${n + 1}-${kit.slides[n].toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`,
+            bytes: new Uint8Array(await blob.arrayBuffer()),
+          });
+        }
+        saveDownload(zipFiles(files), `piads-${offer.id}-${kind}.zip`);
+      }
+      trackOffer("use_case_offer_download", industry, {
+        format: kind === "print" ? "pdf" : `${kind}_png_zip`,
+        design_count: 3,
+      });
+      setMessage(
+        kind === "print"
+          ? "Your three-page PDF is ready. Print on US Letter or choose “Fit” for A4."
+          : "Your three matching images are ready in one ZIP. Open it in Files or Downloads to use the PNGs.",
+      );
+    } catch {
+      setMessage(
+        "We couldn’t create that download. Your edits are still here—please try again.",
+      );
+      trackOffer("use_case_offer_error", industry, { stage: "kit_export" });
+    } finally {
+      setBusy("");
+    }
+  }
+  const field = (
+    label: string,
+    key:
+      | "business"
+      | "location"
+      | "heading"
+      | "footer"
+      | "featureTitle"
+      | "featureBody"
+      | "featureDetail"
+      | "welcomeTitle"
+      | "qrLabel",
+    max: number,
+    multiline = false,
+  ) => (
+    <label>
+      {label}
+      {multiline ? (
+        <textarea
+          className="ph-no-capture"
+          maxLength={max}
+          rows={3}
+          value={content[key]}
+          onChange={(e) => update(key, e.target.value)}
+        />
+      ) : (
+        <input
+          className="ph-no-capture"
+          maxLength={max}
+          value={content[key]}
+          onChange={(e) => update(key, e.target.value)}
+        />
+      )}
+    </label>
+  );
+  return (
+    <section
+      id="free-starter"
+      className={styles.section}
+      aria-labelledby="starter-heading"
+    >
+      <div className={styles.intro}>
+        <p className={styles.eyebrow}>A GOOD FIRST IMPRESSION. ON US.</p>
+        <h2 id="starter-heading">
+          {kit.title}
+          <em>Made for your everyday.</em>
+        </h2>
+        <p>{kit.description}</p>
+        <div className={styles.perks}>
+          <span>
+            <Check size={15} /> Three matching designs
+          </span>
+          <span>
+            <Check size={15} /> Print + TV + social
+          </span>
+          <span>
+            <Check size={15} /> Free, without an account
+          </span>
+        </div>
       </div>
-      <div className={styles.preview}>
-        <div className={styles.previewTop}><div className={styles.step}><span>02</span> See it on screen</div><span><Monitor size={15}/> 16:9</span></div>
-        {/* The same SVG drives the preview and PNG export; no remote image dependencies. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt={`Live preview of your ${offer.title.toLowerCase()}`} width={1920} height={1080} className={`${styles.board} ph-no-capture`} />
-        <div className={styles.download}><div><strong>Ready for the big screen.</strong><p>1920 × 1080 PNG · Landscape · Free download</p></div><button type="button" disabled={busy} onClick={download}><ArrowDownToLine size={18}/>{busy?'Preparing…':'Download free PNG'}</button></div>
-        <p role="status" aria-live="polite" className={styles.status}>{message}</p>
-        <div className={styles.next}><p className={styles.eyebrow}>{downloaded ? 'YOUR BOARD IS READY. WHAT’S NEXT?' : 'WHEN YOU’RE READY TO GO LIVE'}</p><h3>Put it on your TV with PiAds.</h3><p>Upload the image to PiAds, connect a supported player, and manage your screen from your phone. TV playback is a separate step.</p><SignupLink href="https://app.piads.co/sign-up?role=venue_owner">Set up my screen <ArrowRight size={17}/></SignupLink><p className={styles.note}>The download is free without ads. The Free Partner plan requires enabled, approved ad slots on participating screens. <a href="/pricing">See plans and conditions</a>.</p></div>
+      <div className={styles.workspace}>
+        <div className={styles.stage}>
+          <div className={styles.toolbar}>
+            <div className={styles.formats} aria-label="Preview format">
+              {(
+                [
+                  ["tv", "TV", Monitor],
+                  ["print", "Print", FileText],
+                  ["social", "Social", Smartphone],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={format === value}
+                  onClick={() => {
+                    setFormat(value);
+                    setPlaying(false);
+                  }}
+                >
+                  <Icon size={15} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              className={styles.play}
+              type="button"
+              onClick={() => setPlaying(!playing)}
+              aria-label={playing ? "Pause preview" : "Play preview"}
+            >
+              {playing ? <Pause size={15} /> : <Play size={15} />}
+              <span>{playing ? "Pause" : "Play the kit"}</span>
+            </button>
+          </div>
+          <div
+            className={`${styles.canvas} ${format !== "tv" ? styles.portrait : ""}`}
+          >
+            {/* The preview and downloads share the exact same artwork renderer. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="ph-no-capture"
+              src={previews[slide]}
+              alt={`${kit.slides[slide]} — live ${format} preview`}
+              width={format === "tv" ? 1920 : 1200}
+              height={format === "tv" ? 1080 : format === "print" ? 1553 : 1500}
+            />
+          </div>
+          <div className={styles.slideTabs} aria-label="Kit designs">
+            {kit.slides.map((name, n) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={slide === n}
+                onClick={() => {
+                  setSlide(n);
+                  setPlaying(false);
+                }}
+              >
+                <span>0{n + 1}</span>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className={styles.downloads}>
+            <div>
+              <p className={styles.eyebrow}>YOUR WHOLE KIT. YOURS TO KEEP.</p>
+              <h3>From the screen to the counter.</h3>
+              <p>Download all three designs in the format you need.</p>
+            </div>
+            <div className={styles.downloadButtons}>
+              {(
+                [
+                  ["tv", "TV images", "3 PNGs · 1920 × 1080"],
+                  ["print", "Print-ready PDF", "3 pages · US Letter"],
+                  ["social", "Social images", "3 PNGs · 1080 × 1350"],
+                ] as const
+              ).map(([value, label, detail]) => (
+                <button
+                  key={value}
+                  type="button"
+                  disabled={!!busy || assetBusy}
+                  onClick={() => download(value)}
+                >
+                  <ArrowDownToLine size={18} />
+                  <span>
+                    <strong>{busy === value ? "Preparing…" : label}</strong>
+                    <small>{detail}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p role="status" aria-live="polite" className={styles.status}>
+              {message}
+            </p>
+          </div>
+        </div>
+        <div className={styles.editor}>
+          <div className={styles.editorHeading}>
+            <span className={styles.eyebrow}>MAKE IT FEEL LIKE YOU</span>
+            <h3>A few thoughtful details.</h3>
+            <p>
+              Start with our example. Every word, photo and link is yours to
+              change.
+            </p>
+          </div>
+          <div className={styles.fields}>
+            <details open>
+              <summary>
+                01 <span>Your brand</span>
+              </summary>
+              <div className={styles.detailBody}>
+                {field("Business name", "business", 48)}
+                {field("Location or short tagline", "location", 65)}
+                <fieldset>
+                  <legend>Choose a look</legend>
+                  <div className={styles.themes}>
+                    {kit.themes.map((name, n) => (
+                      <button
+                        type="button"
+                        key={name}
+                        aria-pressed={theme === n}
+                        onClick={() => {
+                          edit();
+                          setTheme(n);
+                        }}
+                      >
+                        <i style={{ background: kit.colors[n] }} />
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className={styles.uploads}>
+                  <label>
+                    <ImagePlus size={16} /> Your photo
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      aria-label="Upload your photo"
+                      onChange={(e) => upload(e.target.files?.[0], "photo")}
+                      disabled={assetBusy}
+                    />
+                  </label>
+                  <label>
+                    <ImagePlus size={16} /> Your logo
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      aria-label="Upload your logo"
+                      onChange={(e) => upload(e.target.files?.[0], "logo")}
+                      disabled={assetBusy}
+                    />
+                  </label>
+                </div>
+                {logo && (
+                  <button
+                    type="button"
+                    className={styles.textButton}
+                    onClick={() => {
+                      edit();
+                      setLogo("");
+                    }}
+                  >
+                    Remove logo
+                  </button>
+                )}
+                <p className={styles.note}>
+                  JPG, PNG or WebP · up to 8 MB. Your files stay in this
+                  browser.
+                </p>
+              </div>
+            </details>
+            <details onToggle={event => { if (event.currentTarget.open) { setSlide(0); setPlaying(false); } }}>
+              <summary>
+                02 <span>{kit.slides[0]}</span>
+              </summary>
+              <div className={styles.detailBody}>
+                {field("Title", "heading", 65, true)}
+                {content.rows.map((row, n) => (
+                  <fieldset className={styles.row} key={n}>
+                    <legend>Item {n + 1}</legend>
+                    {(["title", "detail", "note"] as const).map((key, k) => (
+                      <label key={key}>
+                        {kit.rowLabels[k]}
+                        <input
+                          className="ph-no-capture"
+                          maxLength={
+                            key === "note" ? 75 : key === "detail" ? 24 : 40
+                          }
+                          value={row[key]}
+                          onChange={(e) =>
+                            update(
+                              "rows",
+                              content.rows.map((r, j) =>
+                                j === n ? { ...r, [key]: e.target.value } : r,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    ))}
+                  </fieldset>
+                ))}
+                {field("Small print or helpful note", "footer", 110, true)}
+              </div>
+            </details>
+            <details onToggle={event => { if (event.currentTarget.open) { setSlide(1); setPlaying(false); } }}>
+              <summary>
+                03 <span>{kit.slides[1]}</span>
+              </summary>
+              <div className={styles.detailBody}>
+                {field("Feature headline", "featureTitle", 65, true)}
+                {field("Feature story", "featureBody", 175, true)}
+                {field("Offer or callout", "featureDetail", 65)}
+              </div>
+            </details>
+            <details onToggle={event => { if (event.currentTarget.open) { setSlide(2); setPlaying(false); } }}>
+              <summary>
+                04 <span>{kit.slides[2]} & QR</span>
+              </summary>
+              <div className={styles.detailBody}>
+                {field("Welcome title", "welcomeTitle", 65)}
+                {content.notes.map((note, n) => (
+                  <label key={n}>
+                    Helpful note {n + 1}
+                    <textarea
+                      rows={2}
+                      className="ph-no-capture"
+                      maxLength={110}
+                      value={note}
+                      onChange={(e) =>
+                        update(
+                          "notes",
+                          content.notes.map((v, j) =>
+                            j === n ? e.target.value : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+                {field("Call to action", "qrLabel", 42)}
+                <label>
+                  Your public link (optional)
+                  <input
+                    type="url"
+                    className="ph-no-capture"
+                    placeholder="https://your-business.com/book"
+                    maxLength={500}
+                    value={content.url}
+                    onChange={(e) => update("url", e.target.value)}
+                    aria-invalid={!!content.url && !url}
+                  />
+                </label>
+                {content.url && !url ? (
+                  <p className={styles.error}>
+                    Enter a complete http:// or https:// link to create your QR
+                    code.
+                  </p>
+                ) : (
+                  <p className={styles.note}>
+                    Add your booking, ordering or website link for a working QR
+                    code. Without a link, your sign invites visitors to ask your
+                    team.
+                  </p>
+                )}
+              </div>
+            </details>
+          </div>
+          <p className={styles.note}>
+            Examples are illustrative. Check your prices, hours, details and QR
+            destination before printing or playing.{" "}
+            {industry === "medical-dental-offices"
+              ? "Use general visitor information only, never patient details. "
+              : ""}
+            Edits reset when you leave; download your finished kit first.
+          </p>
+        </div>
       </div>
-    </div>
-  </section>
+      <div className={styles.next}>
+        <div>
+          <p className={styles.eyebrow}>
+            A BEAUTIFUL START. A SCREEN THAT KEEPS UP.
+          </p>
+          <h3>Your kit, on your TV.</h3>
+          <p>
+            Upload the three TV images to a PiAds playlist, connect a supported
+            player, and choose how long each design stays on screen. Update it
+            from your phone whenever things change.
+          </p>
+        </div>
+        <div>
+          <SignupLink href="https://app.piads.co/sign-up?role=venue_owner">
+            Set up my screen <ArrowRight size={17} />
+          </SignupLink>
+          <p className={styles.note}>
+            Downloads are free without ads. TV playback is a separate step.{" "}
+            <a href="/pricing">See screen plans and conditions</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
 }

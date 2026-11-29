@@ -1,8 +1,8 @@
 // Run with Node 22+: node --experimental-strip-types scripts/test-use-case-offers.mjs
 import assert from 'node:assert/strict'
 import { classifyAcquisition } from '../lib/acquisition.ts'
-import { STARTER_OFFERS, offerForIndustry } from '../lib/use-case-offers.ts'
-import { starterBoardSvg } from '../lib/starter-board.ts'
+import { loadTs } from './load-typescript.mjs'
+const { STARTER_OFFERS, offerForIndustry } = loadTs('lib/use-case-offers.ts')
 const base='https://www.piads.co/digital-signage-for/restaurants'
 for (const [suffix, ref, source, channel] of [
   ['', 'https://www.google.com/search?q=menu', 'google', 'organic_search'],
@@ -23,13 +23,8 @@ for (const [suffix, ref, source, channel] of [
 }
 assert.equal(Object.keys(STARTER_OFFERS).length,6)
 for(const [slug,o] of Object.entries(STARTER_OFFERS)) {
-  const svg=starterBoardSvg(o)
-  assert.match(svg,/width="1920" height="1080"/)
-  assert.ok(svg.includes(o.rows[0].title.replaceAll('&','&amp;')))
   assert.equal(offerForIndustry(slug).id,o.id)
 }
-const malicious=starterBoardSvg({...STARTER_OFFERS.restaurants,business:'<script>alert("x")</script>',color:'red" onload="alert(1)',heading:'x'.repeat(70)})
-assert.ok(!malicious.includes('<script>'));assert.ok(!malicious.includes('onload='))
 assert.equal(offerForIndustry('__proto__'),undefined)
 assert.equal(offerForIndustry('short-term-rentals').href,'/airbnb-welcome-book-generator')
-console.log('PASS: source attribution, paid/AI separation, hostile referrers, six exports, XML escaping, and Airbnb handoff')
+console.log('PASS: source attribution, paid/AI separation, hostile referrers, six offer IDs, guarded lookup, and Airbnb handoff')

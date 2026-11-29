@@ -25,7 +25,7 @@ function MarketingChromeContent({ children }: { children: React.ReactNode }) {
       <ConsentBanner />
     </div>
   );
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname === "/digital-signage-for/short-term-rentals";
   if (pathname === "/airbnb-welcome-book-generator/your-guide") {
     return (
       <div style={{ background: "#f8f9f5", minHeight: "100dvh" }}>

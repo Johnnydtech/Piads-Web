@@ -5,14 +5,14 @@ Implemented 2026-11-28 on the existing canonical industry URLs. No new duplicate
 | Audience | URL suffix under /digital-signage-for/ | Free offer |
 | --- | --- | --- |
 | Airbnb / short-term rentals | short-term-rentals | Existing welcome-guide generator |
-| Cafés | cafes-coffee-shops | Editable specials board |
-| Restaurants | restaurants | Editable menu board |
-| Gyms, Pilates, yoga | gyms-fitness-studios | Class board |
-| Salons / barbers | salons-barbershops | Service menu |
-| Retail | retail-stores | Promotion board |
-| Medical / dental | medical-dental-offices | General visitor welcome board |
+| Cafés | cafes-coffee-shops | Menu, daily special and counter kit |
+| Restaurants | restaurants | Menu, signature dish and table kit |
+| Gyms, Pilates, yoga | gyms-fitness-studios | Schedule, introduction offer and first-visit kit |
+| Salons / barbers | salons-barbershops | Service menu, signature treatment and booking kit |
+| Retail | retail-stores | Product collection, promotion and shop kit |
+| Medical / dental | medical-dental-offices | Reception, practice welcome and visit-information kit |
 
-The six new editors export a 1920×1080 PNG locally, without signup, card, backend storage, or ad enrollment. The existing Airbnb tool retains its email verification and delivery flow. These downloads are distinct from the Free Partner screen plan, which requires enabled, approved ad slots on participating screens. TV playback requires a supported player and setup.
+The six business offers now export complete, coordinated kits: three TV PNGs, three social PNGs, and a three-page printable PDF, all locally without signup, card, backend storage, or ad enrollment. See [kit details and research](use-case-kit-research.md). The existing Airbnb tool retains its email verification and delivery flow. These downloads are distinct from the Free Partner screen plan, which requires enabled, approved ad slots on participating screens. TV playback requires a supported player and setup.
 
 ## Measurement
 
@@ -22,10 +22,10 @@ Events:
 - `use_case_card_click`: directory selection.
 - `use_case_landing_view`: industry page or base Airbnb generator viewed, once per route visit.
 - `use_case_offer_open`: primary free-offer CTA clicked.
-- `use_case_offer_started`: first board edit / existing Airbnb generation submitted.
-- `use_case_offer_download`: successful PNG export initiated / existing Airbnb download email accepted. Browser saves cannot be confirmed; delivery=email distinguishes the Airbnb flow.
+- `use_case_offer_started`: first kit edit / existing Airbnb generation submitted.
+- `use_case_offer_download`: successful kit export initiated / existing Airbnb download email accepted. Browser saves cannot be confirmed; delivery=email distinguishes the Airbnb flow.
 - `use_case_signup_click`: signup handoff clicked, **not registration completed**.
-- `use_case_offer_error`: PNG export failed.
+- `use_case_offer_error`: Kit export failed.
 
 All have `industry`, `offer_id`, `acquisition_source`, `acquisition_channel`, `acquisition_landing_page`, and current `path`. Board text is excluded from event payloads and inputs/preview are marked `ph-no-capture`. The new events and session attribution persistence require analytics consent. The initial referral is retained in memory before consent; no events are backfilled. After acceptance it is stored in sessionStorage for that browser tab. Declining excludes the visitor from these metrics.
 

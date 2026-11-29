@@ -1,7 +1,9 @@
 "use client";
 
+import { SignupLink } from "@/components/signup-link";
 import { useState } from "react";
 import { useChristmasSeason } from "@/components/seasonal-brand";
+import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
 import {
   ArrowUpRight,
@@ -29,7 +31,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const SIGN_UP = `${APP_URL}/sign-up?role=venue_owner`;
 const GUIDE_URL = "/airbnb-welcome-book-generator";
 
-export function HomeContent() {
+export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boolean } = {}) {
   const festive = useChristmasSeason();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -52,7 +54,7 @@ export function HomeContent() {
             {festive ? "A warm welcome on every screen. Bring personal greetings, house guides and local favorites to your guests this Christmas, all from one simple dashboard." : "PiAds turns your TVs into digital guest welcome screens, with house guides and local recommendations. Manage one stay or a whole portfolio from one simple dashboard."}
           </p>
           <div className={styles.heroButtons}>
-            <a className={styles.buttonLime} href={GUIDE_URL} onClick={() => trackCta("Create your free welcome guide", "hero")}>
+            <a className={styles.buttonLime} href={GUIDE_URL} onClick={() => { trackCta("Create your free welcome guide", "hero"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"hero"}) }}>
               Create your free welcome guide <ArrowUpRight size={19} />
             </a>
             <a className={styles.heroDemo} href="#experience" onClick={() => trackCta("See it in action", "hero")}>
@@ -156,9 +158,9 @@ export function HomeContent() {
             One welcoming cabin or a whole collection of stays. Give every
             property the personal touch, without being everywhere at once.
           </p>
-          <a className={styles.textLink} href={SIGN_UP}>
+          <SignupLink className={styles.textLink} href={SIGN_UP}>
             Meet your new hosting sidekick <ArrowUpRight size={19} />
-          </a>
+          </SignupLink>
         </div>
         <div className={styles.hostingGrid}>
           <article>
@@ -286,9 +288,9 @@ export function HomeContent() {
             Offer qualifying marketplace ad slots, use PiAds free, and keep 70%
             of cleared ad revenue.
           </p>
-          <a className={styles.buttonLime} href={SIGN_UP}>
+          <SignupLink className={styles.buttonLime} href={SIGN_UP}>
             Put your screen to work <ArrowUpRight size={19} />
-          </a>
+          </SignupLink>
           <a className={styles.revenueDetails} href="/pricing">
             Explore all pricing options <ArrowUpRight size={15} />
           </a>
@@ -427,7 +429,7 @@ export function HomeContent() {
           <br />
           <em>how you made them feel.</em>
         </h2>
-        <a className={styles.buttonDark} href={GUIDE_URL} onClick={() => trackCta("Create your free welcome guide", "homepage_footer")}>
+        <a className={styles.buttonDark} href={GUIDE_URL} onClick={() => { trackCta("Create your free welcome guide", "homepage_footer"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"footer"}) }}>
           Create your free welcome guide <ArrowUpRight size={19} />
         </a>
         <p className={styles.ctaNote}>Start with a free guide. Bring it to your TV when you’re ready.</p>

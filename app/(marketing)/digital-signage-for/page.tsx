@@ -9,7 +9,7 @@ import { ArrowUpRight } from "lucide-react";
 export const metadata = {
   title: "Free Screen Templates & Digital Signage for Your Business",
   description:
-    "Free editable menus, class boards, service menus, store promotions, welcome boards, and Airbnb welcome guides. Find the PiAds setup for your business.",
+    "Free business kits with matching menus, schedules, welcome signs, TV images, printable PDFs and social designs. Plus the PiAds Airbnb welcome-book and guest-screen experience.",
   alternates: { canonical: "/digital-signage-for" },
 };
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
@@ -29,7 +29,7 @@ export default function IndustryIndexPage() {
           <em>A free place to start.</em>
         </h1>
         <p>
-          A welcome guide for your rental. A menu for your café. A class board for your studio.
+          A guest guide for your rental. A menu and counter kit for your café. A first-visit kit for your studio.
           Choose your space, make something useful for free, and see where PiAds fits.
         </p>
       </section>

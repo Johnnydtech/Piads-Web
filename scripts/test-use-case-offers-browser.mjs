@@ -23,9 +23,15 @@ for(const slug of slugs){
  await page.goto(base+'/digital-signage-for/'+slug,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.testEvents.some(e=>e.event==='use_case_landing_view'))
  await page.getByLabel('Business name').fill('PiAds Local Business')
- const promise=page.waitForEvent('download');await page.getByRole('button',{name:'Download free PNG'}).click();const d=await promise
- const path=artifacts+'/'+slug+'.png';await d.saveAs(path);const b=await fs.readFile(path)
- assert.equal(b.readUInt32BE(16),1920);assert.equal(b.readUInt32BE(20),1080)
+ const promise=page.waitForEvent('download');await page.getByRole('button',{name:/TV images/}).click();const d=await promise
+ const path=artifacts+'/'+slug+'.zip';await d.saveAs(path);const b=await fs.readFile(path)
+ let offset=0,count=0
+ while(b.readUInt32LE(offset)===0x04034b50){
+  const size=b.readUInt32LE(offset+18),start=offset+30+b.readUInt16LE(offset+26)+b.readUInt16LE(offset+28)
+  const png=b.subarray(start,start+size);assert.equal(png.readUInt32BE(16),1920);assert.equal(png.readUInt32BE(20),1080)
+  count++;offset=start+size
+ }
+ assert.equal(count,3)
  const events=await page.evaluate(()=>window.testEvents)
  assert(events.some(e=>e.event==='use_case_offer_download'&&e.props.industry===slug&&e.props.acquisition_source==='chatgpt.com'))
  console.log('PASS download & preserved source:',slug)
@@ -48,8 +54,8 @@ await declined.addInitScript(()=>{localStorage.setItem('piads_consent','declined
 const dp=await declined.newPage()
 await dp.goto(base+'/digital-signage-for/restaurants?utm_source=chatgpt.com')
 await dp.getByLabel('Business name').fill('Private test')
-await dp.getByRole('button',{name:'Download free PNG'}).click()
-await dp.getByRole('status').filter({hasText:'Your PNG is ready'}).waitFor()
+await dp.getByRole('button',{name:/TV images/}).click()
+await dp.getByRole('status').filter({hasText:'Your three matching images are ready'}).waitFor()
 assert.equal(await dp.evaluate(()=>window.testEvents.length),0)
 assert.equal(await dp.evaluate(()=>sessionStorage.getItem('piads_acquisition_v1')),null)
 assert(!(await dp.locator('#free-starter').getByRole('link',{name:'Set up my screen'}).getAttribute('href')).includes('utm_'))
