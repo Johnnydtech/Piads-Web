@@ -18,7 +18,7 @@ Each kit supports three color treatments, business/location text, local photo/lo
 
 Exports: three 1920×1080 TV PNGs in one ZIP; three 1080×1350 social PNGs in one ZIP; a three-page US Letter PDF (use Fit for A4). Print and portrait layouts are composed for their format, not cropped TV screenshots. The same SVG renderer drives previews and exports. PDFs contain raster artwork, not editable text. No photo or entered text is sent to a backend; edits reset on leaving. Photos, QR generation and PDF exports do not require an account. The existing hospitality guide's verification/delivery flow remains intact.
 
-These are marketing-site downloads. Businesses upload the TV images to their PiAds playlist after signup; this change does not install new native CMS template types or replace existing account content. Downloads are independent of screen plan eligibility.
+Downloads remain available without an account. Signup from a business use-case page now transfers the three rendered TV designs into PiAds automatically, including current edits, photos, logo and optional QR. After account creation, first-space setup uploads them through the checked-media pipeline and creates a three-item playlist on the first screen. Existing screens are never replaced. These remain image-based kits, not native editable CMS template types. Downloads are independent of screen plan eligibility.
 
 ## Research evidence
 Reviewed accessible marketplace and official template pages for product patterns, not for copying artwork or product descriptions:

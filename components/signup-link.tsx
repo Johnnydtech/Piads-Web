@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { startKitSignup } from '@/lib/business-kit-handoff'
 import { usePathname } from 'next/navigation'
 import { forwardRef, useEffect, useState, type ComponentProps } from 'react'
 import { acquisition, hasAnalyticsConsent, industryForPath, trackOffer } from '@/lib/use-case-tracking'
@@ -30,6 +31,8 @@ export const SignupLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Li
   const href = attributed?.base === baseHref ? attributed.href : baseHref
   return <Link {...props} ref={ref} href={href} onClick={event => {
     props.onClick?.(event)
-    if (!event.defaultPrevented && industry) trackOffer('use_case_signup_click', industry)
+    if (event.defaultPrevented) return
+    if (industry) trackOffer('use_case_signup_click', industry)
+    if (industry && startKitSignup(industry, href)) event.preventDefault()
   }} />
 })

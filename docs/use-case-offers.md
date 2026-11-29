@@ -47,3 +47,14 @@ Search metadata, visible offer FAQs, WebApplication schema for real editors, int
 - `node --experimental-strip-types scripts/test-use-case-offers.mjs`
 - `PIADS_BUILT_PAGES=.next/server/app node --experimental-strip-types scripts/test-signup-links.mjs`
 - Browser: actual PNG exports for all six editors; 1920×1080 signature; mobile overflow; consent gating; source retained through navigation and signup; no page errors. Analytics mocked, external requests blocked during local checks.
+
+
+## Automatic business-kit signup handoff
+
+All signup CTAs on the six business pages use the current editor artwork (or its initial kit if the visitor has not edited it). A new PiAds tab opens synchronously, and three 1920×1080 PNGs travel via a nonce-bound, exact-origin/window postMessage handshake. The receiving `/kit-import` page stores them in IndexedDB before acknowledging and continuing to signup. Artwork, business text and QR destinations are never URL parameters or analytics properties. Local drafts expire after 24 hours.
+
+The CMS signup carries an opaque draft ID through Clerk metadata for same-browser email-tab continuation. Account setup confirms the venue address, uploads each image with the normal checked-media pipeline, and stores progress for retry. The API verifies ownership, successful security inspection, image type and venue boundaries before creating a deterministic three-item playlist and first screen. The first screen loops the three images at 20 seconds each. Existing venues/screens are preserved. Airbnb continues to use its existing welcome-guide transfer.
+
+Deploy in order: **API → CMS → marketing**. The marketing handoff requires the CMS `/kit-import` receiver; the CMS requires API support for `starter_media_ids` and `kit_import_id`. No database migration or new production environment variable is needed. Complete signup in the same browser; a different device cannot access its local draft.
+
+Validation: `node scripts/test-business-kit.mjs`, existing artwork/acquisition/signup-link checks, marketing production build, API signup retry/ownership tests, and the CMS isolated `scripts/preview-business-kit.cjs` browser fixture (edited café kit, interrupted second upload + resume, default retail kit + reload). Local fixtures never create live accounts or upload customer data.

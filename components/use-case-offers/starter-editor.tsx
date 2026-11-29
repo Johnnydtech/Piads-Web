@@ -13,6 +13,9 @@ import {
   Pause,
   ImagePlus,
 } from "lucide-react";
+import { handoffBusinessKit, registerKitSignup } from '@/lib/business-kit-handoff';
+import { industrySignup } from '@/lib/signup-links';
+import type { KitUseCase } from '@/lib/business-kit';
 import { SignupLink } from "@/components/signup-link";
 import { trackOffer } from "@/lib/use-case-tracking";
 import {
@@ -107,6 +110,32 @@ export function StarterEditor({
     }),
     [content, kit.colors, kit.slides, theme, photo, logo, qr],
   );
+  // Ref keeps header/footer signup links on the latest edited artwork.
+  const latest = useRef({ art, assetBusy });
+  latest.current = { art, assetBusy };
+  const transferring = useRef(false);
+  useEffect(() => registerKitSignup(industry, (signupUrl) => {
+    if (transferring.current) return;
+    transferring.current = true;
+    setBusy("signup");
+    setPlaying(false);
+    setMessage("Preparing your three designs for your first screen…");
+    void handoffBusinessKit(signupUrl, async () => {
+      // A header click can arrive before the default photo or a selected logo finishes.
+      const deadline = Date.now() + 20000;
+      while (latest.current.assetBusy && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+      if (latest.current.assetBusy) throw new Error("Your photo is still loading. Please try again in a moment.");
+      const artwork = latest.current.art;
+      const designs = [];
+      for (let n = 0; n < 3; n++) designs.push({ name: kit.slides[n], image: await rasterize(kitSvg({ ...artwork, slide: n, format: "tv" }), 1920, 1080) });
+      return { version: 1, id: crypto.randomUUID(), createdAt: Date.now(), useCase: industrySignup(industry)!.useCase as KitUseCase, business: artwork.content.business.trim() || kit.content.business, designs };
+    }).then(() => {
+      setMessage("Your kit is saved in the signup tab. All three designs will be on your first screen.");
+    }).catch((error) => {
+      setMessage(error instanceof Error ? error.message : "Please try again. Your edits are still here.");
+      document.getElementById("free-starter")?.scrollIntoView({ behavior: "smooth" });
+    }).finally(() => { transferring.current = false; setBusy(""); });
+  }), [industry, kit]);
   const previews = useMemo(
     () =>
       [0, 1, 2].map(
@@ -413,8 +442,7 @@ export function StarterEditor({
                   </button>
                 )}
                 <p className={styles.note}>
-                  JPG, PNG or WebP · up to 8 MB. Your files stay in this
-                  browser.
+                  JPG, PNG or WebP · up to 8 MB. Your files stay in this browser until you choose to set up your screen.
                 </p>
               </div>
             </details>
@@ -521,7 +549,7 @@ export function StarterEditor({
             {industry === "medical-dental-offices"
               ? "Use general visitor information only, never patient details. "
               : ""}
-            Edits reset when you leave; download your finished kit first.
+            Keep this tab open until your kit is saved in PiAds, or download it to keep a copy.
           </p>
         </div>
       </div>
@@ -532,14 +560,12 @@ export function StarterEditor({
           </p>
           <h3>Your kit, on your TV.</h3>
           <p>
-            Upload the three TV images to a PiAds playlist, connect a supported
-            player, and choose how long each design stays on screen. Update it
-            from your phone whenever things change.
+            Sign up and your three customized designs will already be in a playlist on your first screen. No downloading or uploading. Connect a supported player whenever you’re ready.
           </p>
         </div>
         <div>
           <SignupLink href="https://app.piads.co/sign-up?role=venue_owner">
-            Set up my screen <ArrowRight size={17} />
+            {busy === "signup" ? "Preparing your kit…" : "Set up my screen"} <ArrowRight size={17} />
           </SignupLink>
           <p className={styles.note}>
             Downloads are free without ads. TV playback is a separate step.{" "}
