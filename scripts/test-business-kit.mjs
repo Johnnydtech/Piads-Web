@@ -39,3 +39,13 @@ assert.equal(startKitSignup('retail-stores','url'),false)
 assert.equal(startKitSignup('restaurants','url'),true);assert.equal(calls,1)
 unregister();unsubscribe();assert.deepEqual(readiness,['restaurants',undefined]);assert.equal(startKitSignup('restaurants','url'),false)
 console.log('PASS: popup opens before rendering, exact origin/window/nonce checks, saved acknowledgement, blocked popup, route registry cleanup')
+
+for (const [slug, kit] of Object.entries(EXPERIENCE_KITS)) {
+  const kind=industrySignup(slug).useCase
+  const source={version:1,kind,content:kit.content,theme:1,photo:'',logo:''}
+  const kitDraft={...valid,useCase:kind,source}
+  assert.deepEqual(validateBusinessKit(kitDraft)?.source,source,slug)
+  for(const patch of [{theme:3},{photo:'https://bad.test'},{logo:'data:image/svg+xml;base64,abc'},{content:{...source.content,rows:[]}}])
+    assert.equal(validateBusinessKit({...kitDraft,source:{...source,...patch}}),null)
+}
+console.log('PASS: all six editable sources survive handoff, invalid artwork rejected')

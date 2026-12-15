@@ -46,10 +46,16 @@ export async function photoData(file: Blob) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Image processing unavailable");
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL(
-      file.type === "image/jpeg" ? "image/jpeg" : "image/png",
-      0.88,
-    );
+    // Bound the two inline assets in the editable source. Keep alpha for logos.
+    const mime = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
+    let data = canvas.toDataURL(mime, 0.88);
+    while (data.length > 1_700_000) {
+      canvas.width = Math.max(1, Math.floor(canvas.width * 0.8));
+      canvas.height = Math.max(1, Math.floor(canvas.height * 0.8));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      data = canvas.toDataURL(mime, 0.88);
+    }
+    return data;
   } finally {
     URL.revokeObjectURL(url);
   }

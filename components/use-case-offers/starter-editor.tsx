@@ -152,11 +152,20 @@ export function StarterEditor({
                 1080,
               ),
             });
+          const useCase = industrySignup(industry)!.useCase as KitUseCase;
           return {
             version: 1,
+            source: {
+              version: 1,
+              kind: useCase,
+              content: artwork.content,
+              theme: kit.colors.indexOf(artwork.color),
+              photo: artwork.photo,
+              logo: artwork.logo,
+            },
             id: crypto.randomUUID(),
             createdAt: Date.now(),
-            useCase: industrySignup(industry)!.useCase as KitUseCase,
+            useCase,
             business: artwork.content.business.trim() || kit.content.business,
             sampleName:
               !artwork.content.business.trim() ||
@@ -652,8 +661,8 @@ export function StarterEditor({
           <h3>Play the designs on your TV</h3>
           <p>
             Finish signup in the new tab on this device within 24 hours. PiAds
-            saves all three designs as images in your first playlist. Connect a
-            supported player when you’re ready.
+            adds all three designs to your first playlist. Choose “Edit kit” on
+            the Screens page anytime to update your designs.
           </p>
         </div>
         <div>
