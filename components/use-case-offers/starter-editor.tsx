@@ -5,7 +5,6 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowDownToLine,
   ArrowRight,
-  Check,
   Monitor,
   FileText,
   Smartphone,
@@ -13,9 +12,12 @@ import {
   Pause,
   ImagePlus,
 } from "lucide-react";
-import { handoffBusinessKit, registerKitSignup } from '@/lib/business-kit-handoff';
-import { industrySignup } from '@/lib/signup-links';
-import type { KitUseCase } from '@/lib/business-kit';
+import {
+  handoffBusinessKit,
+  registerKitSignup,
+} from "@/lib/business-kit-handoff";
+import { industrySignup } from "@/lib/signup-links";
+import type { KitUseCase } from "@/lib/business-kit";
 import { SignupLink } from "@/components/signup-link";
 import { trackOffer } from "@/lib/use-case-tracking";
 import {
@@ -56,9 +58,11 @@ export function StarterEditor({
   const [busy, setBusy] = useState(""),
     [message, setMessage] = useState(""),
     [assetBusy, setAssetBusy] = useState(true);
+  const [interactive, setInteractive] = useState(false);
   const started = useRef(false),
     assetRevision = useRef(0);
   useEffect(() => {
+    setInteractive(true);
     const controller = new AbortController(),
       revision = assetRevision.current;
     fetch(kit.photo, { signal: controller.signal })
@@ -81,17 +85,23 @@ export function StarterEditor({
   }, [kit.photo]);
   useEffect(() => {
     if (!playing) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) {
-      setPlaying(false);
-      return;
-    }
     const timer = setInterval(() => {
       if (!document.hidden) setSlide((s) => (s + 1) % 3);
     }, 6500);
     return () => clearInterval(timer);
   }, [playing]);
   const url = safeKitUrl(content.url);
+  const linkField = useRef<HTMLInputElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  function validateLink() {
+    const input = linkField.current;
+    if (!input || !input.value.trim() || safeKitUrl(input.value)) return true;
+    const panel = input.closest("details");
+    if (panel) panel.open = true;
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ block: "center" });
+    return false;
+  }
   const qr = useMemo(
     () =>
       url
@@ -114,28 +124,74 @@ export function StarterEditor({
   const latest = useRef({ art, assetBusy });
   latest.current = { art, assetBusy };
   const transferring = useRef(false);
-  useEffect(() => registerKitSignup(industry, (signupUrl) => {
-    if (transferring.current) return;
-    transferring.current = true;
-    setBusy("signup");
-    setPlaying(false);
-    setMessage("Preparing your three designs for your first screen…");
-    void handoffBusinessKit(signupUrl, async () => {
-      // A header click can arrive before the default photo or a selected logo finishes.
-      const deadline = Date.now() + 20000;
-      while (latest.current.assetBusy && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
-      if (latest.current.assetBusy) throw new Error("Your photo is still loading. Please try again in a moment.");
-      const artwork = latest.current.art;
-      const designs = [];
-      for (let n = 0; n < 3; n++) designs.push({ name: kit.slides[n], image: await rasterize(kitSvg({ ...artwork, slide: n, format: "tv" }), 1920, 1080) });
-      return { version: 1, id: crypto.randomUUID(), createdAt: Date.now(), useCase: industrySignup(industry)!.useCase as KitUseCase, business: artwork.content.business.trim() || kit.content.business, designs };
-    }).then(() => {
-      setMessage("Your kit is saved in the signup tab. All three designs will be on your first screen.");
-    }).catch((error) => {
-      setMessage(error instanceof Error ? error.message : "Please try again. Your edits are still here.");
-      document.getElementById("free-starter")?.scrollIntoView({ behavior: "smooth" });
-    }).finally(() => { transferring.current = false; setBusy(""); });
-  }), [industry, kit]);
+  useEffect(
+    () =>
+      registerKitSignup(industry, (signupUrl) => {
+        if (transferring.current || !validateLink()) return;
+        transferring.current = true;
+        setBusy("signup");
+        setPlaying(false);
+        setMessage("Preparing your three designs for your first screen…");
+        void handoffBusinessKit(signupUrl, async () => {
+          // A header click can arrive before the default photo or a selected logo finishes.
+          const deadline = Date.now() + 20000;
+          while (latest.current.assetBusy && Date.now() < deadline)
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          if (latest.current.assetBusy)
+            throw new Error(
+              "Your photo is still loading. Please try again in a moment.",
+            );
+          const artwork = latest.current.art;
+          const designs = [];
+          for (let n = 0; n < 3; n++)
+            designs.push({
+              name: kit.slides[n],
+              image: await rasterize(
+                kitSvg({ ...artwork, slide: n, format: "tv" }),
+                1920,
+                1080,
+              ),
+            });
+          return {
+            version: 1,
+            id: crypto.randomUUID(),
+            createdAt: Date.now(),
+            useCase: industrySignup(industry)!.useCase as KitUseCase,
+            business: artwork.content.business.trim() || kit.content.business,
+            sampleName:
+              !artwork.content.business.trim() ||
+              artwork.content.business.trim() === kit.content.business,
+            designs,
+          };
+        })
+          .then(() => {
+            trackOffer("use_case_kit_transferred", industry, {
+              design_count: 3,
+            });
+            setMessage(
+              "Your kit is saved in the signup tab. Finish setup there to add it to your first screen.",
+            );
+          })
+          .catch((error) => {
+            trackOffer("use_case_offer_error", industry, {
+              stage: "kit_transfer",
+            });
+            setMessage(
+              error instanceof Error
+                ? error.message
+                : "Please try again. Your edits are still here.",
+            );
+            requestAnimationFrame(() =>
+              status.current?.scrollIntoView({ block: "center" }),
+            );
+          })
+          .finally(() => {
+            transferring.current = false;
+            setBusy("");
+          });
+      }),
+    [industry, kit],
+  );
   const previews = useMemo(
     () =>
       [0, 1, 2].map(
@@ -167,12 +223,15 @@ export function StarterEditor({
         (kind === "photo" ? setPhoto : setLogo)(data);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Try another image.");
+      requestAnimationFrame(() =>
+        status.current?.scrollIntoView({ block: "center" }),
+      );
     } finally {
       if (revision === assetRevision.current) setAssetBusy(false);
     }
   }
   async function download(kind: "tv" | "print" | "social") {
-    if (busy || assetBusy) return;
+    if (busy || assetBusy || !validateLink()) return;
     setBusy(kind);
     setMessage("");
     setPlaying(false);
@@ -256,26 +315,14 @@ export function StarterEditor({
       aria-labelledby="starter-heading"
     >
       <div className={styles.intro}>
-        <p className={styles.eyebrow}>A GOOD FIRST IMPRESSION. ON US.</p>
-        <h2 id="starter-heading">
-          {kit.title}
-          <em>Made for your everyday.</em>
-        </h2>
-        <p>{kit.description}</p>
-        <div className={styles.perks}>
-          <span>
-            <Check size={15} /> Three matching designs
-          </span>
-          <span>
-            <Check size={15} /> Print + TV + social
-          </span>
-          <span>
-            <Check size={15} /> Free, without an account
-          </span>
-        </div>
+        <h2 id="starter-heading">{kit.title}</h2>
+        <p>
+          Replace the examples with your details. Preview each design, then
+          download the set for free or add it to your first PiAds screen.
+        </p>
       </div>
       <div className={styles.workspace}>
-        <div className={styles.stage}>
+        <div id="kit-preview" className={styles.stage}>
           <div className={styles.toolbar}>
             <div className={styles.formats} aria-label="Preview format">
               {(
@@ -338,49 +385,23 @@ export function StarterEditor({
               </button>
             ))}
           </div>
-          <div className={styles.downloads}>
-            <div>
-              <p className={styles.eyebrow}>YOUR WHOLE KIT. YOURS TO KEEP.</p>
-              <h3>From the screen to the counter.</h3>
-              <p>Download all three designs in the format you need.</p>
-            </div>
-            <div className={styles.downloadButtons}>
-              {(
-                [
-                  ["tv", "TV images", "3 PNGs · 1920 × 1080"],
-                  ["print", "Print-ready PDF", "3 pages · US Letter"],
-                  ["social", "Social images", "3 PNGs · 1080 × 1350"],
-                ] as const
-              ).map(([value, label, detail]) => (
-                <button
-                  key={value}
-                  type="button"
-                  disabled={!!busy || assetBusy}
-                  onClick={() => download(value)}
-                >
-                  <ArrowDownToLine size={18} />
-                  <span>
-                    <strong>{busy === value ? "Preparing…" : label}</strong>
-                    <small>{detail}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p role="status" aria-live="polite" className={styles.status}>
-              {message}
-            </p>
-          </div>
+          <a className={styles.mobileLink} href="#kit-downloads">
+            Skip to downloads
+          </a>
         </div>
         <div className={styles.editor}>
           <div className={styles.editorHeading}>
-            <span className={styles.eyebrow}>MAKE IT FEEL LIKE YOU</span>
-            <h3>A few thoughtful details.</h3>
+            <h3>Edit your designs</h3>
             <p>
-              Start with our example. Every word, photo and link is yours to
-              change.
+              Start with your business name, then open each design to change its
+              text.
             </p>
           </div>
-          <div className={styles.fields}>
+          <fieldset
+            aria-label="Design details"
+            disabled={!interactive}
+            className={styles.fields}
+          >
             <details open>
               <summary>
                 01 <span>Your brand</span>
@@ -442,11 +463,22 @@ export function StarterEditor({
                   </button>
                 )}
                 <p className={styles.note}>
-                  JPG, PNG or WebP · up to 8 MB. Your files stay in this browser until you choose to set up your screen.
+                  JPG, PNG or WebP · up to 8 MB. Your files stay in this browser
+                  until you choose to set up your screen.
                 </p>
               </div>
+              <a href="#kit-preview" className={styles.mobileLink}>
+                Check preview
+              </a>
             </details>
-            <details onToggle={event => { if (event.currentTarget.open) { setSlide(0); setPlaying(false); } }}>
+            <details
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  setSlide(0);
+                  setPlaying(false);
+                }
+              }}
+            >
               <summary>
                 02 <span>{kit.slides[0]}</span>
               </summary>
@@ -479,8 +511,18 @@ export function StarterEditor({
                 ))}
                 {field("Small print or helpful note", "footer", 110, true)}
               </div>
+              <a href="#kit-preview" className={styles.mobileLink}>
+                Check preview
+              </a>
             </details>
-            <details onToggle={event => { if (event.currentTarget.open) { setSlide(1); setPlaying(false); } }}>
+            <details
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  setSlide(1);
+                  setPlaying(false);
+                }
+              }}
+            >
               <summary>
                 03 <span>{kit.slides[1]}</span>
               </summary>
@@ -489,8 +531,18 @@ export function StarterEditor({
                 {field("Feature story", "featureBody", 175, true)}
                 {field("Offer or callout", "featureDetail", 65)}
               </div>
+              <a href="#kit-preview" className={styles.mobileLink}>
+                Check preview
+              </a>
             </details>
-            <details onToggle={event => { if (event.currentTarget.open) { setSlide(2); setPlaying(false); } }}>
+            <details
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  setSlide(2);
+                  setPlaying(false);
+                }
+              }}
+            >
               <summary>
                 04 <span>{kit.slides[2]} & QR</span>
               </summary>
@@ -520,55 +572,97 @@ export function StarterEditor({
                   Your public link (optional)
                   <input
                     type="url"
+                    ref={linkField}
+                    aria-describedby="kit-link-help"
                     className="ph-no-capture"
                     placeholder="https://your-business.com/book"
                     maxLength={500}
                     value={content.url}
                     onChange={(e) => update("url", e.target.value)}
-                    aria-invalid={!!content.url && !url}
+                    aria-invalid={!!content.url.trim() && !url}
                   />
                 </label>
-                {content.url && !url ? (
-                  <p className={styles.error}>
-                    Enter a complete http:// or https:// link to create your QR
-                    code.
+                {content.url.trim() && !url ? (
+                  <p id="kit-link-help" role="alert" className={styles.error}>
+                    Use a shorter, complete link like https://example.com/book
+                    or clear the field to continue without a QR code.
                   </p>
                 ) : (
-                  <p className={styles.note}>
+                  <p id="kit-link-help" className={styles.note}>
                     Add your booking, ordering or website link for a working QR
                     code. Without a link, your sign invites visitors to ask your
                     team.
                   </p>
                 )}
               </div>
+              <a href="#kit-preview" className={styles.mobileLink}>
+                Check preview
+              </a>
             </details>
-          </div>
+          </fieldset>
           <p className={styles.note}>
-            Examples are illustrative. Check your prices, hours, details and QR
-            destination before printing or playing.{" "}
+            Check your prices, hours, details and QR destination before printing
+            or playing.{" "}
             {industry === "medical-dental-offices"
               ? "Use general visitor information only, never patient details. "
               : ""}
-            Keep this tab open until your kit is saved in PiAds, or download it to keep a copy.
+            Keep this tab open until your kit is saved in PiAds, or download it
+            to keep a copy.
+          </p>
+        </div>
+        <div id="kit-downloads" className={styles.downloads}>
+          <div>
+            <h3>Download your kit</h3>
+            <p>Each file includes all three designs. No account required.</p>
+          </div>
+          <div className={styles.downloadButtons}>
+            {(
+              [
+                ["tv", "TV images", "3 PNGs · 1920 × 1080"],
+                ["print", "Print-ready PDF", "3 pages · US Letter"],
+                ["social", "Social images", "3 PNGs · 1080 × 1350"],
+              ] as const
+            ).map(([value, label, detail]) => (
+              <button
+                key={value}
+                type="button"
+                disabled={!!busy || assetBusy}
+                onClick={() => download(value)}
+              >
+                <ArrowDownToLine size={18} />
+                <span>
+                  <strong>{busy === value ? "Preparing…" : label}</strong>
+                  <small>{detail}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p
+            ref={status}
+            role="status"
+            aria-live="polite"
+            className={styles.status}
+          >
+            {message}
           </p>
         </div>
       </div>
       <div className={styles.next}>
         <div>
-          <p className={styles.eyebrow}>
-            A BEAUTIFUL START. A SCREEN THAT KEEPS UP.
-          </p>
-          <h3>Your kit, on your TV.</h3>
+          <h3>Play the designs on your TV</h3>
           <p>
-            Sign up and your three customized designs will already be in a playlist on your first screen. No downloading or uploading. Connect a supported player whenever you’re ready.
+            Finish signup in the new tab on this device within 24 hours. PiAds
+            saves all three designs as images in your first playlist. Connect a
+            supported player when you’re ready.
           </p>
         </div>
         <div>
           <SignupLink href="https://app.piads.co/sign-up?role=venue_owner">
-            {busy === "signup" ? "Preparing your kit…" : "Set up my screen"} <ArrowRight size={17} />
+            {busy === "signup" ? "Preparing your kit…" : "Set up my screen"}{" "}
+            <ArrowRight size={17} />
           </SignupLink>
           <p className={styles.note}>
-            Downloads are free without ads. TV playback is a separate step.{" "}
+            TV playback requires a screen plan after the trial.{" "}
             <a href="/pricing">See screen plans and conditions</a>.
           </p>
         </div>

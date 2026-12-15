@@ -7,12 +7,13 @@ const { EXPERIENCE_KITS } = loadTs('lib/experience-kit.ts')
 const now=Date.now()
 const valid={version:1,id:randomUUID(),createdAt:now,useCase:'cafe',business:'Local Café',designs:Array.from({length:3},(_,n)=>({name:`Design ${n+1}`,image:new Blob(['png'],{type:'image/png'})}))}
 assert.ok(validateBusinessKit(valid))
+assert.equal(validateBusinessKit({...valid,sampleName:true}).sampleName,true)
 for(const patch of [{version:2},{id:'bad'},{createdAt:now-KIT_TTL-1},{createdAt:now+61000},{createdAt:NaN},{useCase:'unknown'},{business:''},{designs:valid.designs.slice(0,2)},{designs:valid.designs.map(d=>({...d,image:new Blob(['<svg/>'],{type:'image/svg+xml'})}))},{designs:valid.designs.map(d=>({...d,image:new Blob([new Uint8Array(8*1024*1024+1)],{type:'image/png'})}))}]) assert.equal(validateBusinessKit({...valid,...patch}),null)
 assert.deepEqual(validateBusinessKit({...valid,mediaIds:['untrusted'],owner:'someone'}),valid)
 for (const slug of Object.keys(EXPERIENCE_KITS)) assert.ok(KIT_USE_CASES.includes(industrySignup(slug)?.useCase),slug)
 console.log('PASS: six kit signup mappings, blob bounds, version/expiry checks, and untrusted metadata stripping')
 
-const {handoffBusinessKit,registerKitSignup,startKitSignup} = loadTs('lib/business-kit-handoff.ts')
+const {handoffBusinessKit,registerKitSignup,startKitSignup,activeKitIndustry,subscribeToKitSignup} = loadTs('lib/business-kit-handoff.ts')
 let listener, opened=false, sent=[]
 const popup={closed:false,location:{href:''},postMessage:(message,origin)=>sent.push({message,origin})}
 globalThis.window={location:{origin:'https://www.piads.co'},open:()=>{opened=true;return popup},addEventListener:(_,fn)=>listener=fn,removeEventListener:()=>{listener=undefined}}
@@ -30,8 +31,11 @@ listener({origin:'https://app.piads.co',source:popup,data:{type:'piads:kit-saved
 await transferred;assert.equal(listener,undefined)
 window.open=()=>null
 await assert.rejects(handoffBusinessKit('https://app.piads.co/sign-up',async()=>valid),/Allow a new tab/)
+const readiness=[]
+const unsubscribe=subscribeToKitSignup(()=>readiness.push(activeKitIndustry()))
+assert.equal(activeKitIndustry(),undefined)
 let calls=0;const unregister=registerKitSignup('restaurants',()=>calls++)
 assert.equal(startKitSignup('retail-stores','url'),false)
 assert.equal(startKitSignup('restaurants','url'),true);assert.equal(calls,1)
-unregister();assert.equal(startKitSignup('restaurants','url'),false)
+unregister();unsubscribe();assert.deepEqual(readiness,['restaurants',undefined]);assert.equal(startKitSignup('restaurants','url'),false)
 console.log('PASS: popup opens before rendering, exact origin/window/nonce checks, saved acknowledgement, blocked popup, route registry cleanup')

@@ -28,3 +28,23 @@ for(const [slug,o] of Object.entries(STARTER_OFFERS)) {
 assert.equal(offerForIndustry('__proto__'),undefined)
 assert.equal(offerForIndustry('short-term-rentals').href,'/airbnb-welcome-book-generator')
 console.log('PASS: source attribution, paid/AI separation, hostile referrers, six offer IDs, guarded lookup, and Airbnb handoff')
+
+// Distinguish a saved draft from a signup click without collecting the design or contact info.
+const { trackOffer } = loadTs('lib/use-case-tracking.ts')
+const events = []
+let consent = 'declined'
+globalThis.localStorage = { getItem: () => consent }
+globalThis.sessionStorage = { getItem: () => null, setItem: () => {} }
+globalThis.document = { referrer: 'https://www.google.com/search?q=restaurant' }
+globalThis.window = { location: new URL(base), posthog: { capture: (name, props) => events.push({ name, props }) } }
+const saved = () => trackOffer('use_case_kit_transferred','restaurants',{design_count:3})
+saved()
+assert.equal(events.length, 0)
+consent='accepted'
+saved()
+assert.equal(events.length, 1)
+assert.equal(events[0].props.design_count,3)
+assert.equal(events[0].props.acquisition_channel,'organic_search')
+assert.equal(events[0].props.industry,'restaurants')
+assert.deepEqual(Object.keys(events[0].props).sort(), ['acquisition_channel','acquisition_landing_page','acquisition_source','design_count','industry','offer_id','path'])
+console.log('PASS: consent and property allowlist for kit transfers')

@@ -41,11 +41,29 @@ await page.setViewportSize({width:390,height:844})
 await page.locator('#free-starter').scrollIntoViewIfNeeded()
 assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 await page.screenshot({path:artifacts+'/mobile.png',fullPage:true})
-let signupUrl='';await page.route('https://app.piads.co/**',async r=>{signupUrl=r.request().url();await r.fulfill({body:'signup test'})})
-await page.locator('#free-starter').getByRole('link',{name:'Set up my screen'}).click()
-await page.waitForURL(/app.piads.co/)
-assert.equal(new URL(signupUrl).searchParams.get('utm_source'),'chatgpt.com')
-assert.equal(new URL(signupUrl).searchParams.get('use_case'),'restaurant')
+// A new tab receives the artwork only after the origin and request id match.
+await context.route('https://app.piads.co/kit-import**', async route => {
+ await route.fulfill({ contentType: 'text/html', body: `<script>
+   const params = new URLSearchParams(location.search)
+   const request = params.get('request'), source = params.get('source')
+   window.addEventListener('message', event => {
+     if(event.source!==opener || event.origin!==source || event.data.request!==request) return
+     const {kit}=event.data
+     document.body.textContent = kit.useCase + ':' + kit.designs.length
+     opener.postMessage({type:'piads:kit-saved',request}, source)
+   })
+   window.onload=()=>opener.postMessage({type:'piads:kit-ready',request},source)
+ </script><body></body>` })
+})
+const [signup] = await Promise.all([
+ page.waitForEvent('popup'),
+ page.locator('#free-starter').getByRole('link',{name:'Set up my screen'}).click(),
+])
+await signup.getByText('restaurant:3').waitFor()
+assert.equal(new URL(signup.url()).searchParams.get('utm_source'),'chatgpt.com')
+await page.getByRole('status').filter({hasText:'saved in the signup tab'}).waitFor()
+await page.waitForFunction(()=>window.testEvents.some(e=>e.event==='use_case_kit_transferred'&&e.props.industry==='restaurants'&&e.props.design_count===3))
+await signup.close()
 assert.deepEqual(errors,[])
 console.log('PASS mobile overflow, accepted/absent consent, signup attribution, no page errors')
 const declined=await browser.newContext({viewport:{width:390,height:844}})

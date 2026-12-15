@@ -15,12 +15,10 @@ import { INDUSTRIES, industryBySlug } from "@/lib/industries";
 import {
   ArrowRight,
   Check,
-  Sparkles,
   Clock,
   Wrench,
   Palette,
   Wallet,
-  Tv,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -41,10 +39,10 @@ export function generateMetadata({ params }: { params: { industry: string } }) {
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 
 const reassurance = [
-  { icon: Clock, text: "Set up in minutes, not weeks" },
-  { icon: Wrench, text: "Works with TVs you already own" },
-  { icon: Palette, text: "No design skills needed" },
-  { icon: Wallet, text: "$0 with approved ad slots — and you keep 70%" },
+  { icon: Clock, text: "Schedule a playlist" },
+  { icon: Wrench, text: "Pair a supported TV player" },
+  { icon: Palette, text: "Customize the sample designs" },
+  { icon: Wallet, text: "Choose a screen plan" },
 ];
 
 export default function IndustryPage({
@@ -59,7 +57,10 @@ export default function IndustryPage({
 
   const offer = offerForIndustry(ind.slug);
   const starter = starterOffer(ind.slug);
-  const faqs = offer ? [{q: `What is included in the ${offer.title.toLowerCase()}?`, a: starter ? `${starter.outcome} Customize your details, brand, photos and optional QR link. Download three matching TV images, a three-page printable PDF, and portrait images for social posts. No account, credit card, or advertising enrollment is required for the download. Connecting a TV is a separate step; see PiAds pricing for screen-plan conditions.` : 'Create a welcome guide with house details and local recommendations in the Airbnb welcome-book generator. No PiAds account is required. Follow the generator’s email verification steps for delivery.'}, ...ind.faqs] : ind.faqs;
+  const faqs = offer ? [{q: `What is included in the ${offer.title.toLowerCase()}?`, a: starter ? `${starter.outcome} Customize your details, brand, photos and optional QR link. Download three matching TV images, a three-page printable PDF, and portrait images for social posts. No account, credit card, or advertising enrollment is required for the download. Connecting a TV is a separate step. See PiAds pricing for screen plans.` : 'Create a welcome guide with house details and local recommendations in the Airbnb welcome-book generator. No PiAds account is required. Follow the generator’s email verification steps for delivery.'}, {
+    q: "Can I edit the designs after signup?",
+    a: "PiAds saves three finished images to your media library. Keep the original editor tab open to make changes. Once your first screen is set up, download the revised images and replace the ones in your playlist."
+  }, ...ind.faqs] : ind.faqs;
 
   // FAQ rich-result schema. Static, first-party data only (lib/industries.ts),
   // serialized with JSON.stringify — no user or remote input reaches this.
@@ -89,21 +90,17 @@ export default function IndustryPage({
       {/* Hero */}
       <section className="container py-16 md:py-20 detail-hero">
         <nav className="detail-crumbs" aria-label="Breadcrumb">
-          <Link href="/digital-signage-for">ALL USE CASES</Link>
+          <Link href="/digital-signage-for">All use cases</Link>
           <span>/</span>
           <span>{ind.shortName}</span>
         </nav>
-        <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14 items-center">
+        <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-14 items-center">
           <div className="max-w-3xl">
-            <span className="hero-label inline-flex items-center gap-2 bg-accent/10 text-accent text-sm font-medium px-4 py-1.5 rounded-full mb-6">
-              <Tv className="h-4 w-4" />
-              Digital signage for {ind.shortName}
-            </span>
             <h1 className="text-4xl md:text-6xl font-bold font-display mb-6 leading-tight">
               {ind.h1}
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl">
-              {ind.subhead}
+              {starter?.description ?? ind.subhead}
             </p>
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-xl h-14 px-7" asChild>
@@ -120,7 +117,7 @@ export default function IndustryPage({
                 <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`}>Set up my screen</SignupLink>
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">{starter ? '3 TV designs · Printable kit · Social images · No signup needed' : 'Free guest welcome guide · No PiAds account needed'}</p>
+            <p className="mt-4 text-sm text-muted-foreground">{starter ? 'Download TV images, a printable PDF and social images without an account.' : 'Free guest welcome guide · No PiAds account needed'}</p>
           </div>
           <div className="rounded-3xl overflow-hidden border shadow-sm">
             <Image
@@ -197,9 +194,8 @@ export default function IndustryPage({
       <section className="container py-16 md:py-20">
         <div className="bg-accent text-white rounded-3xl p-10 md:p-14 max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <Sparkles className="h-6 w-6" />
             <h2 className="text-2xl md:text-3xl font-bold font-display">
-              The only signage that pays you back
+              How optional ads work
             </h2>
           </div>
           <p className="text-white/85 text-lg">{ind.earnAngle}</p>
@@ -209,7 +205,7 @@ export default function IndustryPage({
       {/* Reassurance band */}
       <section className="container pb-16 md:pb-20">
         <h2 className="text-2xl md:text-3xl font-bold font-display mb-8 text-center">
-          Built for {ind.persona}, not IT teams
+          What you need to get started
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
           {reassurance.map((r) => (
@@ -266,11 +262,10 @@ export default function IndustryPage({
       <section className="container pb-16 md:pb-24">
         <div className="bg-foreground text-background rounded-3xl p-10 md:p-16 text-center">
           <h2 className="text-3xl md:text-5xl font-bold font-display mb-4">
-            Screens up in minutes. Use the TV you already own.
+            Ready to connect your TV?
           </h2>
           <p className="text-background/70 text-lg mb-8 max-w-xl mx-auto">
-            $0 for participating screens with approved ad slots — and your venue
-            keeps 70% of cleared revenue.
+            Sign up to bring your three designs into PiAds. Check <Link href="/devices" className="underline">supported devices</Link> and <Link href="/pricing" className="underline">screen pricing</Link> before connecting.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button

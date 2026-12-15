@@ -45,13 +45,13 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         <div className={styles.heroShade} />
         <div className={styles.heroContent}>
           <p className={styles.eyebrow}>
-            {festive ? <><span aria-hidden="true">✦</span> THE CHRISTMAS EDIT · 2026</> : <><span className={styles.liveDot} /> FOR HOSTS & PROPERTY MANAGERS</>}
+            {festive ? <><span aria-hidden="true">✦</span> Holiday guide for rental hosts</> : <><span className={styles.liveDot} /> For hosts and property managers</>}
           </p>
           <h1 id="hero-title">
-            {festive ? <>Make room<br />for <em>Christmas.</em></> : <>A better stay<br />starts with <em>hello.</em></>}
+            A welcome guide<br />for your guests
           </h1>
           <p className={styles.heroDescription}>
-            {festive ? "A warm welcome on every screen. Bring personal greetings, house guides and local favorites to your guests this Christmas, all from one simple dashboard." : "PiAds turns your TVs into digital guest welcome screens, with house guides and local recommendations. Manage one stay or a whole portfolio from one simple dashboard."}
+            Share Wi-Fi, checkout instructions and local favorites in a printable welcome book and a phone guide. Add a personal greeting to your TV when you’re ready.
           </p>
           <div className={styles.heroButtons}>
             <a className={styles.buttonLime} href={GUIDE_URL} onClick={() => { trackCta("Create your free welcome guide", "hero"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"hero"}) }}>
@@ -65,7 +65,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
             </a>
           </div>
           <p className={styles.heroNote}>
-            <Check size={14} /> Free guide. No account needed. Connect a TV when you’re ready.
+            <Check size={14} /> Verify your email to download the free guide. No account needed.
           </p>
         </div>
         {!festive && <a

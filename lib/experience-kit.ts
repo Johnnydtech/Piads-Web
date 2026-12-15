@@ -29,7 +29,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   "cafes-coffee-shops": {
     title: "The neighborhood café kit",
     description:
-      "A considered menu, a daily-special feature, and a counter welcome with your own ordering link. One look, from the TV to the table.",
+      "Show six drinks or snacks with prices, feature today’s special and add an ordering link to a counter sign.",
     outcome:
       "A menu, daily special and QR counter sign, ready for your screen and printer.",
     photo: "/guest-demo/cafe.jpg",
@@ -91,7 +91,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   restaurants: {
     title: "The neighborhood kitchen kit",
     description:
-      "A complete six-dish menu, a signature-dish feature, and a table card for reservations or ordering. Designed to feel as good as your food.",
+      "Build a six-dish menu, feature a house special and make a table sign with a QR code for orders or reservations.",
     outcome:
       "A dining menu, signature-dish feature and QR table sign for print and TV.",
     photo: "/guest-demo/restaurant.jpg",
@@ -153,7 +153,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   "gyms-fitness-studios": {
     title: "The studio welcome kit",
     description:
-      "A weekly class schedule, an introductory-offer screen, and a first-visit guide. Help new members know where to go, what to bring, and how to book.",
+      "List six classes with times, introduce a membership offer and show new members how to book their first visit.",
     outcome:
       "A weekly schedule, introduction offer and first-visit guide with a booking QR.",
     photo: "/guest-demo/coast.jpg",
@@ -215,7 +215,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   "salons-barbershops": {
     title: "The salon service kit",
     description:
-      "A service menu with appointment lengths, a signature-treatment feature, and a booking card. Give your reception and mirrors the same thoughtful finish.",
+      "List services, prices and appointment lengths. Feature a treatment and make a sign clients can scan to book.",
     outcome:
       "A service menu, treatment feature and booking sign with visit information.",
     photo: "/use-cases/salons-barbershops/wide.jpg",
@@ -277,7 +277,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   "retail-stores": {
     title: "The shop launch kit",
     description:
-      "A new-arrivals edit, a collection spotlight, and a shop-and-follow counter sign. Create a consistent window display, printed lookbook, and social post.",
+      "Show six new arrivals, feature one collection and add a link to your online shop or social profile.",
     outcome: "A product edit, collection spotlight and shop/follow QR sign.",
     photo: "/use-cases/retail-stores/wide.jpg",
     slides: ["The collection", "In the spotlight", "Shop & connect"],
@@ -338,7 +338,7 @@ export const EXPERIENCE_KITS: Record<string, KitDefinition> = {
   "medical-dental-offices": {
     title: "The calm reception kit",
     description:
-      "A visitor information board, a practice welcome, and a take-home appointment card. Clear directions and a reassuring first impression, without patient details.",
+      "Give visitors check-in instructions, introduce your practice and make a take-home visit card. Leave out patient details.",
     outcome:
       "A reception board, practice welcome and printable visit-information sign.",
     photo: "/use-cases/medical-dental-offices/wide.jpg",
@@ -409,6 +409,7 @@ export function safeKitUrl(value: string) {
     const url = new URL(value.trim());
     return ["https:", "http:"].includes(url.protocol) &&
       !!url.hostname &&
+      url.href.length <= 1500 &&
       !url.username &&
       !url.password
       ? url.href

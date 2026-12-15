@@ -1,3 +1,5 @@
+import { PLAN_ANSWER } from "./product-answers"
+
 // Content for /digital-signage-for/{industry} template pages.
 // Adding an industry = adding an entry here; the template renders the rest.
 // Use-case blocks follow the feature-as-noun pattern (name the artifact the
@@ -38,6 +40,8 @@ export interface Industry {
 
 // fal-generated venue photography (see ~/Desktop/Piads-videos/src/site-images.ts).
 // One image per hero and per use-case block; never reused within a page; no dashboard screenshots.
+const OPTIONAL_ADS = "Choose the screens and times you want to offer. Review requests yourself or turn on Instant Book for automatic approval. You keep 70% of cleared ad revenue. Bookings aren’t guaranteed."
+
 const img = (slug: string, name: string) => `/use-cases/${slug}/${name}.jpg`
 
 export const INDUSTRIES: Industry[] = [
@@ -77,7 +81,7 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Local Ad Slots",
-        body: "The yoga studio next door and the bookshop across the street want to reach your regulars. Approve their ads, set when they run, and keep 70% of every booking — most cafes cover the subscription with a single ad.",
+        body: "Choose when local ads can run so your menu stays visible during the morning rush.",
         screenshot: img("cafes-coffee-shops", "closeup"),
         alt: "Cafe screen with this week's specials and a local yoga studio ad card",
       },
@@ -88,15 +92,14 @@ export const INDUSTRIES: Industry[] = [
         alt: "Coffee shop with three screens showing different content: window, menu board, and seating area",
       },
     ],
-    earnAngle:
-      "A cafe screen has spare minutes between your own promos — and local businesses will pay for them. PiAds is the only signage platform with a built-in local advertising marketplace: you approve every ad, decide when they run, and keep 70% of the revenue. For most cafes, one ad booking a month turns the menu board from a cost into a profit line.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Can I show a menu that changes by time of day?", a: "Yes — build one playlist per daypart (breakfast, lunch, afternoon) and schedule them on the weekly grid. The screen switches automatically at the times you set, every day." },
       { q: "What hardware do I need?", a: "A TV and either the Fire TV Stick you may already own (PiAds is a native Fire TV app), an Android device, a Raspberry Pi, or just a browser. No proprietary player to buy." },
       { q: "How do I update the menu when a price changes?", a: "Edit the image or item in your dashboard from any device — the screen updates within seconds. Most owners do it from their phone." },
       { q: "Can I design my menu in Canva?", a: "Yes. Design in Canva (or any tool), export the image, and drop it into your playlist. TVs are 1920×1080 — use a landscape template and it fills the screen edge to edge." },
       { q: "Do I have to run ads?", a: "No. Ads are entirely optional and every ad requires your approval. Many cafes start with their own content only and open ad slots later once they see how it works." },
-      { q: "How much does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Cafes keep 70% of cleared ad revenue." },
+      { q: "How much does it cost?", a: PLAN_ANSWER },
       { q: "What happens if the Wi-Fi drops?", a: "The player keeps playing from its cache and re-syncs when the connection returns. Your menu never goes dark during service." },
       { q: "Can I show my Instagram on the screen?", a: "You can add social content and image posts into any playlist alongside your menu — a great way to show off latte art and bring the feed into the room." },
     ],
@@ -130,7 +133,7 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Class Timetable Display",
-        body: "Today's classes, times, and coaches on the lobby screen, updating automatically from your weekly schedule. Cancel or move a class and the screen reflects it in seconds.",
+        body: "Show class times and coaches in the lobby. When a class changes, replace the schedule image in your playlist.",
         screenshot: img("gyms-fitness-studios", "closeup"),
         alt: "Close-up of a gym screen with today's classes and a bring-a-friend promo",
       },
@@ -148,21 +151,20 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Local Sponsor Slots",
-        body: "The smoothie bar, the physio clinic, the running store — businesses your members already use will pay to be on your screens. You approve everything and keep 70% of each booking.",
+        body: "Reserve the time before class for instructions and choose other times for approved local ads.",
         screenshot: img("gyms-fitness-studios", "sponsor"),
         alt: "Gym screen running an approved local physio sponsor slot",
       },
     ],
-    earnAngle:
-      "Gym screens have captive, repeat attention — exactly what local advertisers want. With PiAds' built-in marketplace, the physio next door or the meal-prep service down the street books slots on your screens, you approve what runs, and 70% of the money is yours. Many gyms cover all their screens with one or two sponsors.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Can each room show different content?", a: "Yes — every screen is managed individually. Give the lobby a promo loop, the main floor the WOD, and the studio its class plan, all scheduled independently." },
       { q: "How do I update the WOD every day?", a: "Upload it from your phone or laptop — a photo, a designed image, or a slide. It's on every screen you choose within seconds." },
       { q: "What hardware works?", a: "Any TV with a Fire TV Stick (native PiAds app), Android device, Raspberry Pi, or a browser. Most gyms use the sticks already plugged into their TVs." },
       { q: "Can I schedule class-time content automatically?", a: "Yes. The weekly schedule grid runs different playlists at different times — morning classes, open-gym hours, evening promos — hands-free after you set it." },
       { q: "Do members' distractions worry you — can I keep it minimal?", a: "You control every second of the loop and every screen. Many owners run a single clean board on the floor and save promos for the lobby." },
-      { q: "How does ad revenue work?", a: "Local businesses request slots through PiAds, you approve or decline each one, and you keep 70% of the booking. Ads only run where and when you allow them." },
-      { q: "What does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Gyms keep 70% of cleared ad revenue." },
+      { q: "How does ad revenue work?", a: "Local businesses request slots through PiAds, you approve or decline each one, and you keep 70% of cleared ad revenue. Ads only run where and when you allow them." },
+      { q: "What does it cost?", a: PLAN_ANSWER },
       { q: "What if the internet cuts out mid-class?", a: "Screens keep playing cached content and re-sync automatically. The WOD stays up." },
     ],
     relatedPosts: [
@@ -213,20 +215,19 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Neighbor Ad Slots",
-        body: "The nail studio, the boutique, the juice bar nearby — they want your chair time's attention. Approve their ads, and keep 70% of every booking. Waiting-room screens are prime local inventory.",
+        body: "Review local promotions before they appear alongside your services and booking information.",
         screenshot: img("salons-barbershops", "neighbor-ad"),
         alt: "Salon screen running an approved ad for the nail studio next door",
       },
     ],
-    earnAngle:
-      "A salon waiting area is one of the few places people sit and look at a screen with time to spare. PiAds turns that attention into income: local businesses book ad slots through the marketplace, you approve each one, and 70% of the revenue is yours. One booking usually covers the screen's cost for the month.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Can I update prices without reprinting anything?", a: "Yes — edit your menu image or item in the dashboard and the screen updates in seconds. No more laminate, no more stickers over old prices." },
       { q: "What do I need to get started?", a: "The TV in your waiting area plus a Fire TV Stick, Android device, Raspberry Pi, or a browser. If there's already a stick in the TV, you're minutes away." },
       { q: "Can I show my Instagram work?", a: "Yes — add your posts and photos into playlists alongside the menu. Before-and-after content is the strongest booking driver salons see." },
       { q: "Do ads make my shop look cluttered?", a: "You approve every single ad and control how often they appear. Most salons run 80% their own content with a couple of tasteful local spots mixed in." },
       { q: "Can I schedule seasonal promotions ahead of time?", a: "Yes — build the promo now and schedule it for the season. Holiday gift-card pushes and wedding-season packages can be set up months early." },
-      { q: "How much does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Shops keep 70% of cleared ad revenue." },
+      { q: "How much does it cost?", a: PLAN_ANSWER },
       { q: "Who updates it day to day?", a: "Anyone you invite — it's as simple as posting a photo. Most owners update from their phone between clients." },
       { q: "Does it work with the TV I already have?", a: "Any TV with an HDMI port works. The screen doesn't need to be 'smart' — the stick or player does the work." },
     ],
@@ -278,21 +279,20 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Off-Hours Ad Revenue",
-        body: "Your screens face the street even when the kitchen's closed. Local businesses book those hours through the PiAds marketplace — you approve every ad and keep 70%.",
+        body: "Keep the menu on during service and offer ad slots on a separate street-facing screen.",
         screenshot: img("restaurants", "closeup"),
         alt: "Menu board with tonight's specials and a local brewery ad card",
       },
     ],
-    earnAngle:
-      "Restaurant screens work long hours — including hours when you're not selling. PiAds' built-in local ad marketplace fills the gaps you choose with paid spots from neighborhood businesses. You approve everything, schedule when ads may run, and keep 70% of each booking. The menu board becomes a second till.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Can menus change automatically between breakfast, lunch, and dinner?", a: "Yes — that's the core of it. One playlist per daypart, scheduled on the weekly grid; the boards switch on your clock, every day, without anyone touching them." },
-      { q: "How fast can I remove a sold-out item?", a: "Seconds. Edit from any phone or laptop and every board you choose updates immediately." },
+      { q: "How fast can I remove a sold-out item?", a: "Update the menu image and replace it in your playlist. Connected screens pick up the change when they sync." },
       { q: "What hardware do menu boards need?", a: "Any TV plus a Fire TV Stick (PiAds runs natively), Android device, or Raspberry Pi. For a multi-screen menu wall, Pi players give you 24/7 reliability." },
       { q: "Can I design menus in Canva?", a: "Yes — design at 1920×1080, export, and drop into the playlist. Update the design any time and the boards refresh in seconds." },
       { q: "Will ads show during dinner service?", a: "Only if you allow it. You control ad windows completely — many restaurants run ads only during off-hours or on the street-facing screen." },
-      { q: "What does it cost per board?", a: "$0 for participating screens that enable approved marketplace ad slots. Restaurants keep 70% of cleared ad revenue." },
-      { q: "What if the internet goes down during service?", a: "Boards keep playing cached menus and re-sync when the connection returns. Service never sees it." },
+      { q: "What does it cost per board?", a: PLAN_ANSWER },
+      { q: "What if the internet goes down during service?", a: "Boards keep playing cached menus and re-sync when the connection returns. New content needs a connection to download." },
       { q: "Can my manager update it without me?", a: "Yes — invite your team, and anyone you trust can update specials and menus from their own login." },
     ],
     relatedPosts: [
@@ -343,20 +343,19 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Local Ad Partnerships",
-        body: "Complementary local businesses — the tailor, the cafe next door, the framer — will pay to be on your screens. Approve what fits your brand and keep 70% of every booking.",
+        body: "Choose promotions that complement your products and decide which screens can show them.",
         screenshot: img("retail-stores", "partner-ad"),
         alt: "Store screen running an approved ad for the tailor next door",
       },
     ],
-    earnAngle:
-      "Retail screens see real foot traffic, and PiAds is built to monetize it: the local ad marketplace lets nearby businesses book time on your screens, with every ad subject to your approval and 70% of revenue staying with you. A single window screen facing a busy sidewalk is genuinely valuable inventory.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Can I run a screen facing the street window?", a: "Yes — a standard TV behind the glass with brightness turned up works well for most storefronts. Schedule street-facing content separately from in-store screens." },
       { q: "How do sale changeovers work?", a: "Build the sale content ahead of time and schedule it. At the start time, every screen you selected switches together — and switches back when the sale ends." },
       { q: "What hardware do I need?", a: "TVs you own plus a Fire TV Stick, Android device, Raspberry Pi, or browser per screen. No proprietary players." },
       { q: "Can head office manage multiple locations?", a: "Yes — all screens across locations live in one dashboard, each with live status, and you can update any of them from anywhere." },
       { q: "Do I need a designer?", a: "No — most stores use Canva templates or supplier-provided assets. Upload an image and it's on screen." },
-      { q: "What does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Retailers keep 70% of cleared ad revenue." },
+      { q: "What does it cost?", a: PLAN_ANSWER },
       { q: "Can I control exactly which ads appear?", a: "Every ad requires your approval before it runs, and you choose which screens and hours are open to ads at all." },
       { q: "What happens if a screen loses connection?", a: "It keeps playing cached content and reconnects automatically — and the dashboard shows you the moment any screen goes offline." },
     ],
@@ -408,20 +407,19 @@ export const INDUSTRIES: Industry[] = [
       },
       {
         name: "Trusted Local Partners",
-        body: "The pharmacy, the optician, the physical therapist nearby — practices you'd refer to anyway can book screen time you approve. You keep 70% of each booking.",
+        body: "Keep check-in directions visible at reception and review any ads before they run in the waiting room.",
         screenshot: img("medical-dental-offices", "closeup"),
         alt: "Waiting-room screen with a now-seeing notice and a trusted local pharmacy card",
       },
     ],
-    earnAngle:
-      "Waiting rooms hold attention longer than almost any other venue — 15 quiet minutes on average. PiAds lets you use that time for the practice first (education, reminders, services), and optionally open approved slots to trusted local health businesses, keeping 70% of the revenue. Every ad is your call; nothing runs without approval.",
+    earnAngle: OPTIONAL_ADS,
     faqs: [
       { q: "Is this appropriate for a healthcare setting?", a: "You control 100% of what appears. Most practices run their own education and announcements, with ads either off entirely or limited to approved local health partners." },
-      { q: "Can we replace cable TV entirely?", a: "Yes — most practices do. A curated loop of practice content and calming visuals reads as more professional than daytime TV, and there's no awkward news channel in the room." },
+      { q: "Can we replace cable TV entirely?", a: "Yes. Schedule a playlist of practice announcements, general visitor information and images." },
       { q: "How hard is it for the front desk to update?", a: "As easy as posting a photo. Anyone you invite can update announcements from their computer — no IT ticket needed." },
       { q: "What hardware do we need?", a: "The waiting-room TV you have plus a Fire TV Stick, Android device, Raspberry Pi, or browser. Installation is plugging in a stick." },
       { q: "Can different rooms show different content?", a: "Yes — every screen is independent. Waiting room, hygiene bays, and checkout can each run their own loop and schedule." },
-      { q: "What does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Practices keep 70% of cleared ad revenue." },
+      { q: "What does it cost?", a: PLAN_ANSWER },
       { q: "Does patient privacy come into play?", a: "The screens only play content you publish — nothing patient-specific. It's one-way signage, not a patient-data system." },
       { q: "Can we schedule content by season?", a: "Yes — build seasonal campaigns in advance and schedule them for the right months. The screen follows your calendar automatically." },
     ],
@@ -501,7 +499,7 @@ export const INDUSTRIES: Industry[] = [
       { q: "Can guests still watch Netflix?", a: "Yes. PiAds runs as an app on the stick — guests switch to it or back to their streaming apps like any other input. Many hosts set the welcome screen as the default on power-on." },
       { q: "I manage multiple properties — can I see them all?", a: "Every unit's screen lives in one dashboard with live online status. Update one property or push a change to all of them at once." },
       { q: "Will ads bother my guests?", a: "You approve every ad and choose when they appear. Most hosts run their own content 90% of the time with a couple of genuinely useful local partners mixed in — the same places they'd recommend anyway." },
-      { q: "What does it cost?", a: "$0 for participating screens that enable approved marketplace ad slots. Hosts keep 70% of cleared ad revenue." },
+      { q: "What does it cost?", a: PLAN_ANSWER },
       { q: "What if the unit's Wi-Fi drops?", a: "The player keeps showing cached content and re-syncs when the connection returns. The Wi-Fi card stays on screen — which is exactly when guests need it." },
     ],
     relatedPosts: [

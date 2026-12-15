@@ -8,6 +8,7 @@ assert.equal(Object.keys(EXPERIENCE_KITS).length,6)
 assert.equal(experienceKit('__proto__'),undefined)
 for(const invalid of ['javascript:alert(1)','data:text/html,hey','https://user:pass@example.com','example.com'])assert.equal(safeKitUrl(invalid),'')
 assert.equal(safeKitUrl(' https://example.com/book?day=Mon&lang=fr '),'https://example.com/book?day=Mon&lang=fr')
+assert.equal(safeKitUrl('https://example.org/'+'🌯'.repeat(210)), '', 'Reject links exceeding QR capacity after encoding')
 for(const kit of Object.values(EXPERIENCE_KITS)) {
   assert.ok(existsSync(`public${kit.photo}`),kit.photo)
   assert.equal(kit.content.rows.length,6)

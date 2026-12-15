@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { startKitSignup } from '@/lib/business-kit-handoff'
+import { activeKitIndustry, subscribeToKitSignup, startKitSignup } from '@/lib/business-kit-handoff'
 import { usePathname } from 'next/navigation'
-import { forwardRef, useEffect, useState, type ComponentProps } from 'react'
+import { forwardRef, useEffect, useState, useSyncExternalStore, type ComponentProps } from 'react'
 import { acquisition, hasAnalyticsConsent, industryForPath, trackOffer } from '@/lib/use-case-tracking'
 import { hostSignupUrl, signupUseCaseForPath } from '@/lib/signup-links'
 
@@ -13,6 +13,9 @@ export const SignupLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Li
   const baseHref = hostSignupUrl(process.env.NEXT_PUBLIC_APP_URL || 'https://app.piads.co', signupUseCaseForPath(pathname || ''))
   const [attributed, setAttributed] = useState<{ base: string; href: string }>()
   const industry = industryForPath(pathname || '')
+  // Don't leave the editor via a plain signup link before it can send the artwork.
+  const activeKit = useSyncExternalStore(subscribeToKitSignup, activeKitIndustry, () => undefined)
+  const waiting = !!industry && industry !== 'short-term-rentals' && !!signupUseCaseForPath(pathname || '') && activeKit !== industry
   useEffect(() => {
     function update() {
       if (!industry || !hasAnalyticsConsent()) { setAttributed(undefined); return }
@@ -29,7 +32,12 @@ export const SignupLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Li
     return () => window.removeEventListener('piads-consent-decided', update)
   }, [baseHref, industry])
   const href = attributed?.base === baseHref ? attributed.href : baseHref
-  return <Link {...props} ref={ref} href={href} onClick={event => {
+  return <Link {...props} ref={ref} href={href}
+    aria-disabled={waiting || undefined} aria-busy={waiting || undefined}
+    tabIndex={waiting ? -1 : props.tabIndex}
+    style={waiting ? { ...props.style, pointerEvents: 'none', opacity: 0.6 } : props.style}
+    onClick={event => {
+    if (waiting) { event.preventDefault(); return }
     props.onClick?.(event)
     if (event.defaultPrevented) return
     if (industry) trackOffer('use_case_signup_click', industry)

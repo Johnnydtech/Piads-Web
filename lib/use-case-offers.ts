@@ -24,7 +24,7 @@ export function starterOffer(slug: string): StarterOffer | undefined {
 export function offerForIndustry(slug: string) {
   if (slug === 'short-term-rentals') return {
     id: 'airbnb-welcome-guide', title: 'Free Airbnb welcome guide', cta: 'Create my free welcome guide',
-    description: 'A beautifully matched printed welcome book, phone guide, and personal TV welcome with house details and local favorites.',
+    description: 'Make a printable welcome book, phone guide and TV greeting with house details and local favorites. Verify your email to download the guide.',
     href: '/airbnb-welcome-book-generator',
   }
   const offer=starterOffer(slug)

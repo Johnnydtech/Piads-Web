@@ -2,10 +2,21 @@ import { validateBusinessKit, type BusinessKit } from './business-kit'
 
 type Handler = (signupUrl: string) => void
 let active: { industry: string; handler: Handler } | null = null
+const listeners = new Set<() => void>()
+export function subscribeToKitSignup(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+export function activeKitIndustry() { return active?.industry }
 export function registerKitSignup(industry: string, handler: Handler) {
   const entry = { industry, handler }
   active = entry
-  return () => { if (active === entry) active = null }
+  listeners.forEach(notify => notify())
+  return () => {
+    if (active !== entry) return
+    active = null
+    listeners.forEach(notify => notify())
+  }
 }
 export function startKitSignup(industry: string, signupUrl: string): boolean {
   if (active?.industry !== industry) return false
@@ -50,6 +61,9 @@ export function handoffBusinessKit(signupUrl: string, prepare: () => Promise<Bus
       kit = validateBusinessKit(value)
       if (!kit) throw new Error('Could not prepare all three designs. Please try again.')
       send()
-    }).catch(error => finish(error instanceof Error ? error : new Error('Could not prepare your kit. Please try again.')))
+    }).catch(error => {
+      if (!settled) popup.close()
+      finish(error instanceof Error ? error : new Error('Could not prepare your kit. Please try again.'))
+    })
   })
 }
