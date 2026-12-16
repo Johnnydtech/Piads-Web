@@ -46,6 +46,7 @@ export default function IndustryIndexPage() {
                   alt={ind.heroAlt}
                   width={1600}
                   height={900}
+                  sizes={index === 0 ? "(max-width: 640px) 100vw, (max-width: 1280px) 55vw, 680px" : "(max-width: 640px) 100vw, (max-width: 900px) 50vw, (max-width: 1280px) 33vw, 400px"}
                   priority={index === 0}
                 />
               </div>

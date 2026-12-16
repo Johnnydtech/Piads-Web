@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 23px;
+  gap: 24px;
   min-height: 34px;
   font-size: 0.75rem;
   padding: 7px 20px;
@@ -24,7 +24,7 @@
 }
 .headerRow {
   max-width: 1440px;
-  min-height: 93px;
+  min-height: 80px;
   margin: auto;
   padding: 16px 4.5%;
   display: flex;
@@ -44,7 +44,7 @@
 .desktopNav {
   display: flex;
   align-items: center;
-  gap: 23px;
+  gap: 24px;
   font-size: 0.875rem;
 }
 .desktopNav button {
@@ -216,7 +216,7 @@
 .footerCta {
   display: flex;
   align-items: center;
-  gap: 23px;
+  gap: 24px;
   color: #d7f171;
   font-size: 0.875rem;
   padding: 10px 0;
@@ -315,7 +315,7 @@
     display: block;
   }
   .headerRow {
-    min-height: 83px;
+    min-height: 72px;
     padding-block: 10px;
   }
   .mobileNav {

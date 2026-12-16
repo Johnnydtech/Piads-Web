@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
-import { SeasonalMessage, ChristmasTrim, useChristmasSeason } from "@/components/seasonal-brand";
+import { SeasonalMessage, useChristmasSeason } from "@/components/seasonal-brand";
 import { Brand } from "./brand";
 import { footerColumns } from "@/lib/navigation";
 import styles from "./site-shell.module.css";
@@ -16,7 +16,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const groups = [
   {
     label: "Platform",
-    intro: "Every screen. More possibilities.",
+    intro: "Manage your TVs and schedule content.",
     links: [
       ...footerColumns[0].links.filter((link) => link.name !== "Pricing"),
       ...footerColumns[1].links.slice(0, 4),
@@ -24,7 +24,7 @@ const groups = [
   },
   {
     label: "Use cases",
-    intro: "A personal touch, in every space.",
+    intro: "Find a starter kit for your business.",
     links: [
       {
         name: "For property managers",
@@ -35,7 +35,7 @@ const groups = [
   },
   {
     label: "Compare",
-    intro: "Find the right fit for your screens.",
+    intro: "See how PiAds compares with other signage platforms.",
     links: [
       { name: "All comparisons", href: "/alternative-to" },
       ...footerColumns[4].links,
@@ -43,7 +43,7 @@ const groups = [
   },
   {
     label: "Resources",
-    intro: "A little know-how goes a long way.",
+    intro: "Get help setting up PiAds.",
     links: [...footerColumns[3].links, ...footerColumns[5].links.slice(0, 2)],
   },
 ];
@@ -103,7 +103,6 @@ export function Header() {
         </Link>
       </div>
       <div className={styles.headerRow}>
-        <ChristmasTrim />
         <Brand />
         <nav className={styles.desktopNav} aria-label="Main navigation">
           {groups.map((group) => (

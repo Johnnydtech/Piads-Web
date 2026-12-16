@@ -10,11 +10,11 @@ export const metadata = {
 
 export default function KnowledgeBasePage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
       <header className="max-w-3xl">
         <p className="mb-4 flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="h-5 w-5" aria-hidden="true" />PiAds knowledge base</p>
-        <h1 className="text-4xl sm:text-6xl">A little help. A clear next step.</h1>
-        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">From your first local ad to your first connected TV. Find practical answers, understand your booking, and get back to what you do best.</p>
+        <h1 className="text-4xl sm:text-6xl">Help with screens and ads</h1>
+        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Connect a TV, schedule a playlist or check the status of an ad booking.</p>
       </header>
       <KnowledgeBase />
       <div className="mt-10 grid gap-5 sm:grid-cols-2">

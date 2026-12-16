@@ -9,7 +9,6 @@ import {
   Building2,
   Check,
   CircleDollarSign,
-  HandCoins,
   ShieldCheck,
   Store,
 } from "lucide-react"
@@ -82,38 +81,34 @@ export default function PricingPage() {
     <div className="bg-background">
       <JsonLd data={graph(faqPage(faqs), breadcrumbs([{ name: "Home", path: "/" }, { name: "Pricing", path: "/pricing" }]))} />
       <section className="relative overflow-hidden pb-20 pt-44 text-center md:pb-28 md:pt-52">
-        <div className="absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(circle_at_50%_0%,rgba(215,241,113,0.48),transparent_60%)]" />
         <div className="container relative max-w-4xl">
-          <span className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue/20 bg-blue/5 px-4 py-2 text-sm font-semibold text-blue">
-            <HandCoins className="h-4 w-4" /> Pricing that works for your venue
-          </span>
-          <h1 className="font-display text-5xl font-bold leading-[1] tracking-[-0.045em] text-gray-950 md:text-7xl">Try it free. Choose how your screens work.</h1>
+          <h1 className="font-display text-5xl font-bold leading-[1] tracking-[-0.045em] text-gray-950 md:text-7xl">Pricing per screen</h1>
           <p className="mx-auto mt-7 max-w-2xl text-xl leading-relaxed text-gray-600">{PLAN_ANSWER}</p>
         </div>
       </section>
 
       <section className="pb-24 md:pb-32">
         <div className="container max-w-6xl">
-          <div className="overflow-hidden rounded-[34px] border border-gray-200 bg-gray-950 text-white shadow-[0_35px_100px_rgba(17,24,39,0.16)]">
+          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-950 text-white">
             <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
               <div className="flex flex-col border-b border-white/10 p-8 md:p-12 lg:border-b-0 lg:border-r">
                 <div className="mb-12 flex items-center justify-between">
-                  <span className="rounded-full bg-coral px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-gray-950">Partner plan</span>
-                  <Building2 className="h-6 w-6 text-white/45" />
+                  <span className="rounded-full bg-coral px-4 py-2 text-xs font-semibold text-gray-950">Partner plan</span>
+                  <Building2 className="h-6 w-6 text-white/75" />
                 </div>
                 <div>
                   <p className="font-display text-8xl font-bold tracking-[-0.06em]">$0</p>
-                  <p className="mt-3 text-lg text-white/55">per participating screen</p>
+                  <p className="mt-3 text-lg text-white/75">per participating screen</p>
                 </div>
-                <p className="mt-8 max-w-md text-xl leading-relaxed text-white/80">The complete signage platform, funded by ad slots you control.</p>
+                <p className="mt-8 max-w-md text-xl leading-relaxed text-white/80">Offer ad slots on your screen to use PiAds for free. You choose which ads can run.</p>
                 <Button className="mt-10 h-14 w-full rounded-xl bg-white text-base font-semibold text-gray-950 hover:bg-white/90" asChild>
                   <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`}>Start free <ArrowRight className="ml-2 h-5 w-5" /></SignupLink>
                 </Button>
-                <p className="mt-4 text-center text-sm text-white/45">No card required to try · Ad-free plans available</p>
+                <p className="mt-4 text-center text-sm text-white/75">No card required to try · Ad-free plans available</p>
               </div>
 
               <div className="bg-white/[0.04] p-8 md:p-12">
-                <p className="mb-7 text-sm font-semibold uppercase tracking-[0.18em] text-white/45">Everything included</p>
+                <p className="mb-7 text-sm font-semibold uppercase tracking-[0.18em] text-white/75">Everything included</p>
                 <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
                   {venueFeatures.map((feature) => (
                     <div key={feature} className="flex items-start gap-3 text-white/85"><Check className="mt-0.5 h-5 w-5 shrink-0 text-coral" /><span>{feature}</span></div>
@@ -122,7 +117,7 @@ export default function PricingPage() {
                 <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.06] p-6">
                   <div className="flex items-center justify-between gap-5">
                     <div><p className="text-sm text-white/50">Venue revenue share</p><p className="mt-1 text-4xl font-bold text-coral">70%</p></div>
-                    <p className="max-w-xs text-right text-sm leading-relaxed text-white/55">Your venue receives 70% of cleared ad revenue. Bookings and earnings depend on demand and delivery.</p>
+                    <p className="max-w-xs text-right text-sm leading-relaxed text-white/75">Your venue receives 70% of cleared ad revenue. Bookings and earnings depend on demand and delivery.</p>
                   </div>
                 </div>
               </div>

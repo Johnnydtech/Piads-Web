@@ -10,7 +10,6 @@ import {
   Check,
   ChevronDown,
   Wifi,
-  MapPin,
   Monitor,
   Smartphone,
   Play,
@@ -45,7 +44,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         <div className={styles.heroShade} />
         <div className={styles.heroContent}>
           <p className={styles.eyebrow}>
-            {festive ? <><span aria-hidden="true">✦</span> Holiday guide for rental hosts</> : <><span className={styles.liveDot} /> For hosts and property managers</>}
+            {festive ? "Holiday guide for rental hosts" : <><span className={styles.liveDot} /> For hosts and property managers</>}
           </p>
           <h1 id="hero-title">
             A welcome guide<br />for your guests
@@ -102,10 +101,6 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
             </div>
           </div>
         </a>}
-        {festive && <div className={styles.christmasSignature}><span aria-hidden="true">✦</span><span>A season of<br /><em>thoughtful little touches.</em></span></div>}
-        <div className={styles.heroCaption}>
-          <MapPin size={13} /> A better guest experience, wherever you host.
-        </div>
         <a
           href="#experience"
           className={styles.scrollCue}
@@ -148,7 +143,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="hosting-title"
       >
         <div className={styles.hostingIntro}>
-          <p className={styles.kicker}>MADE FOR THE WAY YOU HOST</p>
+          <p className={styles.kicker}>Guest information</p>
           <h2 id="hosting-title">
             Less managing.
             <br />
@@ -230,7 +225,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
       >
         <div className={styles.sectionHeading}>
           <div>
-            <p className={styles.kicker}>02 / FROM TV TO THOUGHTFUL</p>
+            <p className={styles.kicker}>Your welcome screen</p>
             <h2 id="setup-title">
               Ready before
               <br />
@@ -277,7 +272,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="revenue-title"
       >
         <div className={styles.revenueCopy}>
-          <p className={styles.kicker}>03 / A LITTLE EXTRA FROM EVERY SCREEN</p>
+          <p className={styles.kicker}>Local advertising</p>
           <h2 id="revenue-title">
             Good for your guests.
             <br />
@@ -345,7 +340,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="faq-title"
       >
         <div>
-          <p className={styles.kicker}>A FEW THINGS YOU MIGHT BE WONDERING</p>
+          <p className={styles.kicker}>Host questions</p>
           <h2 id="faq-title">
             Good questions.
             <br />
@@ -423,7 +418,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         <span className={styles.ctaIcon}>
           <Monitor size={28} />
         </span>
-        <p className={styles.kicker}>THE NEXT CHECK-IN COULD FEEL DIFFERENT</p>
+        <p className={styles.kicker}>Your first guest guide</p>
         <h2>
           They’ll remember
           <br />

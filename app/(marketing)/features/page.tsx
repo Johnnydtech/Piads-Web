@@ -16,7 +16,6 @@ import {
   CreditCard,
   LineChart,
   ArrowRight,
-  Sparkles,
 } from "lucide-react"
 
 export const metadata = {
@@ -111,20 +110,11 @@ export default function FeaturesPage() {
       {/* Hero */}
       <section className="py-24 md:py-32">
         <div className="container max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 bg-secondary px-4 py-2 rounded-full mb-8">
-            <Sparkles className="h-4 w-4 text-blue" />
-            <span className="text-sm font-medium">Features</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 font-display">
-            Powerful Tools for{" "}
-            <br />
-            <span className="text-blue">Venues & Advertisers</span>
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-            Everything you need to manage screens, run campaigns, and track performance
-            in one integrated platform.
+          <h1 className="mb-6 font-display">Run your screens or book a local ad</h1>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+            Schedule menus and videos on your TVs, or find nearby venues and see how often your ad plays.
           </p>
-          <div className="flex gap-4 justify-center">
+          <div className="flex flex-wrap gap-4 justify-center">
             <Button size="lg" className="h-14 px-8 text-base rounded-xl" asChild>
               <Link href={`${APP_URL}/sign-up`}>Get Started Free</Link>
             </Button>

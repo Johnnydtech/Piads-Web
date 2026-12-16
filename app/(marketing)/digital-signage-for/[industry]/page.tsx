@@ -119,12 +119,13 @@ export default function IndustryPage({
             </div>
             <p className="mt-4 text-sm text-muted-foreground">{starter ? 'Download TV images, a printable PDF and social images without an account.' : 'Free guest welcome guide · No PiAds account needed'}</p>
           </div>
-          <div className="rounded-3xl overflow-hidden border shadow-sm">
+          <div className="rounded-2xl overflow-hidden border bg-secondary">
             <Image
               src={ind.heroImage}
               alt={ind.heroAlt}
               width={1600}
               height={900}
+              sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 50vw, 608px"
               priority
               className="w-full h-auto"
             />
@@ -176,9 +177,10 @@ export default function IndustryPage({
                 </h2>
                 <p className="text-muted-foreground text-lg">{uc.body}</p>
               </div>
-              <div className="rounded-3xl overflow-hidden border shadow-sm bg-white">
+              <div className="rounded-2xl overflow-hidden border bg-white">
                 <Image
                   src={uc.screenshot}
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 50vw, 608px"
                   alt={uc.alt}
                   width={1600}
                   height={900}
