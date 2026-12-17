@@ -27,6 +27,7 @@ export interface GuideDraft {
   artwork?: string | null
   useArtwork?: boolean
   artDescription?: string
+  panelStyle?: 'glass' | 'modern'
   bookTheme?: 'forest' | 'coast' | 'clay'
   paperSize?: 'letter' | 'a4'
   excludedPages?: string[]

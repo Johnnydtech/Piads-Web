@@ -1592,3 +1592,11 @@
 .readyPages article { flex:0 0 244.8px; scroll-snap-align:start; }
 .readyPage { width:244.8px; height:316.8px; overflow:hidden; border-radius:4px; box-shadow:0 8px 24px #173f3318; margin-bottom:12px; }
 .quickExtras { display:flex; flex-wrap:wrap; gap:18px; padding-top:20px; border-top:1px solid #dce3d8; margin-top:24px; }
+
+.tvSample {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 0 clamp(20px, 4vw, 32px) 72px;
+  color: #183d32;
+  scroll-margin-top: 100px;
+}

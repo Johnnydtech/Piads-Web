@@ -59,7 +59,7 @@ export default function GuideSplash(p: Props) {
     <figure className={s.product}>
       <div className={s.productLabel}>YOUR GUIDE, IN YOUR STYLE</div>
       <BookCollection style={p.theme}/>
-      <figcaption>Style example with optional artwork and Wi-Fi details.<br/>{LISTING_IMPORT ? "Your listing or address makes it yours, with places to explore nearby." : "Your guide starts with your address and nearby places."}</figcaption>
+      <figcaption><a href="#sample-books" className={s.previewLink}>Preview TV panel styles ↓</a><br/>Style example with optional artwork and Wi-Fi details.<br/>{LISTING_IMPORT ? "Your listing or address makes it yours, with places to explore nearby." : "Your guide starts with your address and nearby places."}</figcaption>
     </figure>
   </section>;
 }

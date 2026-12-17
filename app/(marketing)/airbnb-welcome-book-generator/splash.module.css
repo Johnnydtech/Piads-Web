@@ -38,3 +38,5 @@
 @media(prefers-reduced-motion:reduce) { .spin { animation:none; } }
 
 .sourceHelp { color:#647168; font-size:12px; line-height:1.5; margin:-7px 0 16px; }
+
+.previewLink { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:600; color:#183d32; text-decoration:underline; text-underline-offset:4px; }

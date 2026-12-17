@@ -9,6 +9,8 @@ import LocalFavoritesGallery from "@/components/LocalFavoritesGallery";
 import GeneratorAccess, { generatorRequest } from "./GeneratorAccess";
 import FocusedGuide from "./FocusedGuide";
 import GuidePreviewPanel from "./GuidePreviewPanel";
+import { GuestPanelPicker, type GuestPanelStyle } from "@/components/GuestPanelPicker";
+import { GuestTVSample } from "@/components/home-guide-preview";
 import GuideSplash from "./GuideSplash";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -138,6 +140,7 @@ export function WelcomeBookGenerator({
     rules: [],
     checkoutSteps: [],
   });
+  const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
   const [bookTheme, setBookTheme] = useState<BookTheme>("forest");
   const [paperSize, setPaperSize] = useState<PaperSize>("letter");
   const [excludedPages, setExcludedPages] = useState<string[]>([]);
@@ -188,6 +191,7 @@ export function WelcomeBookGenerator({
         if (draft.kit) setKit(draft.kit);
         setPhoto(draft.photo || null); setArtwork(draft.artwork || null);
         setUseArtwork(draft.useArtwork ?? true); setArtDescription(draft.artDescription || "");
+        setPanelStyle(draft.panelStyle === "modern" ? "modern" : "glass");
         setBookTheme(draft.bookTheme || "forest"); setPaperSize(draft.paperSize || "letter");
         setExcludedPages(draft.excludedPages || []); setStep(draft.step ?? 5);
         setPropertySection(draft.propertySection ?? 0); setGuestSection(draft.guestSection ?? 0);
@@ -195,6 +199,13 @@ export function WelcomeBookGenerator({
         setMarketingOptIn(draft.marketingOptIn === true);
         setRequestEmail(draft.deliveryEmail || ""); setDeliveryHasPhone(draft.deliveryHasPhone ?? false);
         if (workspace && draft.requestDelivery) { setPendingAction("kit"); setAutoRequestEmail(true); }
+      }
+      if (!workspace) {
+        const params = new URLSearchParams(window.location.search);
+        const panel = params.get("panel");
+        const theme = params.get("theme");
+        if (panel === "glass" || panel === "modern") setPanelStyle(panel);
+        if (theme === "forest" || theme === "coast" || theme === "clay") setBookTheme(theme);
       }
       setLoaded(true);
     });
@@ -206,13 +217,13 @@ export function WelcomeBookGenerator({
     setDraftStatus("saving");
     const timer = window.setTimeout(() => {
       void saveDraft({ version: 3, createdAt, result, guestName, propertyName, message, checkout, picks,
-        neutralBackground, kit, photo, artwork, useArtwork, artDescription, bookTheme, paperSize,
+        neutralBackground, kit, photo, artwork, useArtwork, artDescription, bookTheme, panelStyle, paperSize,
         excludedPages, step, propertySection, guestSection, deliveryToken, deliveryEmail, deliveryHasPhone, marketingOptIn,
       }).then(saved => { if (!cancelled) setDraftStatus(saved ? "saved" : "failed"); });
     }, 200);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [workspace, loaded, result, createdAt, guestName, propertyName, message, checkout, picks,
-      neutralBackground, kit, photo, artwork, useArtwork, artDescription, bookTheme, paperSize,
+      neutralBackground, kit, photo, artwork, useArtwork, artDescription, bookTheme, panelStyle, paperSize,
       excludedPages, step, propertySection, guestSection, deliveryToken, deliveryEmail, deliveryHasPhone, marketingOptIn]);
   useEffect(() => {
     if (draftStatus === "saved") return;
@@ -285,7 +296,7 @@ export function WelcomeBookGenerator({
         checkout: DEFAULT_CHECKOUT,
         picks: data.picks,
         neutralBackground: false,
-        bookTheme, marketingOptIn, step: 5, deliveryEmail: requestEmail.trim(), requestDelivery: true,
+        bookTheme, panelStyle, marketingOptIn, step: 5, deliveryEmail: requestEmail.trim(), requestDelivery: true,
         kit: { ...DEFAULT_KIT, hostContact: "Message your host through your booking app.",
           arrival: "Check your booking messages for arrival instructions and access details.",
           customRules: data.listing?.rules.join("\n") || "" },
@@ -336,6 +347,7 @@ export function WelcomeBookGenerator({
     }));
   }
   const screen: WelcomeScreenData = {
+    guest_panel_style: panelStyle,
     guest_name: guestName.trim(),
     property_name: propertyName.trim(),
     welcome_message: message.trim(),
@@ -522,7 +534,7 @@ export function WelcomeBookGenerator({
         ...kit.checkoutSteps.map(item => `Before checkout: ${item}`), kit.customCheckout && `Checkout: ${kit.customCheckout}`,
       ].filter(Boolean);
       const form = new FormData();
-      form.append("draft", JSON.stringify({ guide_style: draft.guideStyle, guest_name: draft.guestName,
+      form.append("draft", JSON.stringify({ guest_panel_style: panelStyle, guide_style: draft.guideStyle, guest_name: draft.guestName,
         welcome_message: draft.message, checkout_text: draft.checkout, picks: draft.picks,
         wifi_ssid: kit.wifiName, wifi_password: kit.wifiPassword,
         wifi_security: kit.wifiPassword ? "WPA" : "nopass", house_notes: notes }));
@@ -586,10 +598,15 @@ export function WelcomeBookGenerator({
     handoffCleanup.current = cleanup;
   }
 
-  if (!workspace) return <GuideSplash marketingOptIn={marketingOptIn} onMarketingOptIn={setMarketingOptIn} address={address} email={requestEmail} theme={bookTheme}
+  if (!workspace) return <>
+    <GuideSplash marketingOptIn={marketingOptIn} onMarketingOptIn={setMarketingOptIn} address={address} email={requestEmail} theme={bookTheme}
     listingAuthorized={listingAuthorized} onListingAuthorized={setListingAuthorized}
     onAddress={value => { setAddress(value); setListingAuthorized(false); }} onEmail={setRequestEmail} onTheme={setBookTheme} busy={busy} error={error}
-    onSubmit={generate} onToken={onToken} captchaReset={captchaReset} />;
+    onSubmit={generate} onToken={onToken} captchaReset={captchaReset} />
+    <section id="sample-books" aria-labelledby="tv-sample-title" className={styles.tvSample}>
+      <GuestTVSample style={bookTheme} panelStyle={panelStyle} onPanelChange={setPanelStyle} />
+    </section>
+  </>;
 
   if (!loaded)
     return (
@@ -678,6 +695,7 @@ export function WelcomeBookGenerator({
               className={styles.previewColumn}
               label="Preview your TV welcome"
             >
+              <GuestPanelPicker value={panelStyle} onChange={setPanelStyle} />
               <div className={styles.tv}>
                 <div className={styles.tvScreen}>
                   <WelcomeScreen data={screen} sampleGuideUrl={`https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=${bookTheme}`} />
