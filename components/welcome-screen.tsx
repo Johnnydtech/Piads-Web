@@ -32,6 +32,7 @@ export interface WelcomeScreenData {
   welcome_message: string
   property_name: string
   checkout_text: string
+  guest_panel_style?: 'glass' | 'modern'
   background_url: string | null
   picks: WelcomePick[]
   utc_offset_minutes?: number | null
@@ -162,7 +163,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
             </div>}
           </div>
 
-          <GuestGuidePanel sample frozen={frozen} url={sampleGuideUrl || SAMPLE_QR_VALUE} checkout={data.checkout_text} />
+          <GuestGuidePanel panelStyle={data.guest_panel_style} sample frozen={frozen} url={sampleGuideUrl || SAMPLE_QR_VALUE} checkout={data.checkout_text} />
         </div>
 
         {picks.length > 0 ? (

@@ -2,6 +2,7 @@ import { Clock, Scan, Wifi } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 
 interface GuestGuidePanelProps {
+  panelStyle?: string
   url?: string | null
   checkout?: string
   sample?: boolean
@@ -10,10 +11,11 @@ interface GuestGuidePanelProps {
 
 // Shared by the CMS, TV web player and landing page. A missing live URL
 // must never send guests to a sample property.
-export function GuestGuidePanel({ url, checkout, sample, frozen }: GuestGuidePanelProps) {
+export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: GuestGuidePanelProps) {
+  const modern = panelStyle === 'modern'
   const ready = url && new TextEncoder().encode(url).length <= 2331
   return (
-    <div className="gw-guide">
+    <div className="gw-guide" data-panel-style={modern ? 'modern' : 'glass'}>
       {/* Static CSS only. React 18 escapes CSS selectors in server-rendered text children. */}
       <style dangerouslySetInnerHTML={{ __html: panelStyles }} />
       {!frozen && (
@@ -27,8 +29,8 @@ export function GuestGuidePanel({ url, checkout, sample, frozen }: GuestGuidePan
                 size={256}
                 level="M"
                 marginSize={4}
-                fgColor="#061d19"
-                bgColor="#e1f2ea"
+                fgColor={modern ? '#061d19' : '#101116'}
+                bgColor={modern ? '#e1f2ea' : '#f1f2f4'}
               />
               <div className="gw-hint">
                 <Scan aria-hidden="true" />
@@ -96,7 +98,6 @@ const panelStyles = `
   height: auto;
   margin: calc(.93 * var(--u)) auto 0;
   border-radius: 13%;
-  background: #e1f2ea;
 }
 .gw-hint {
   margin-top: calc(.85 * var(--u));
@@ -122,6 +123,35 @@ const panelStyles = `
   -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* Keep the code opaque. Blur only the host's photo behind the panels. */
+.gw-guide[data-panel-style="glass"] .gw-panel {
+  color: white;
+  background: rgba(24, 27, 33, .76);
+  text-shadow: 0 .06em .26em rgba(0,0,0,.55);
+  box-shadow: inset 0 0 0 max(.6px, .075 * var(--u)) rgba(255,255,255,.34),
+              inset 0 calc(.085 * var(--u)) 0 rgba(255,255,255,.32),
+              0 calc(.55 * var(--u)) calc(1.9 * var(--u)) rgba(0,0,0,.22);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gw-guide[data-panel-style="glass"] .gw-panel {
+    -webkit-backdrop-filter: blur(calc(1.18 * var(--u))) saturate(145%) brightness(.68);
+    backdrop-filter: blur(calc(1.18 * var(--u))) saturate(145%) brightness(.68);
+    background: linear-gradient(140deg, rgba(255,255,255,.13), transparent 42%, rgba(0,0,0,.14)),
+                rgba(16,18,24,.32);
+  }
+}
+.gw-guide[data-panel-style="glass"] .gw-heading svg,
+.gw-guide[data-panel-style="glass"] .gw-hint svg,
+.gw-guide[data-panel-style="glass"] .gw-hint,
+.gw-guide[data-panel-style="glass"] .gw-instructions { color: #fff; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .gw-guide[data-panel-style] .gw-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #132d28;
+  }
+  .gw-guide[data-panel-style="glass"] .gw-panel { background: #282b30; }
 }
 @container (orientation: portrait) {
   .gw-top {

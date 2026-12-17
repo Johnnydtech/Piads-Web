@@ -323,14 +323,18 @@
   width: 296px;
   border-radius: 13px;
   padding: 22px 23px 18px;
-  background: linear-gradient(135deg, rgba(38,75,67,.9), rgba(10,21,23,.96));
-  backdrop-filter: blur(15px);
-  border: 1px solid #ffffff40;
+  background: linear-gradient(140deg, #ffffff20, transparent 45%, #0002), #1012186b;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) brightness(.68);
+  backdrop-filter: blur(20px) saturate(145%) brightness(.68);
+  border: 1px solid #ffffff62;
   color: #f8f9f1;
   transform: rotate(3deg);
   box-shadow: 0 20px 70px #10251930;
   transition: transform 0.3s;
   animation: cardAppear 0.9s ease-out both;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .arrivalCard { background: #282b30; }
 }
 .arrivalCard:hover {
   transform: rotate(0deg) translateY(-5px);

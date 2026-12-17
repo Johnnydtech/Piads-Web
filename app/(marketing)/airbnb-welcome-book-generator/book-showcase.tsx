@@ -1,5 +1,6 @@
 'use client'
 
+import { GuestPanelPicker, type GuestPanelStyle } from '@/components/GuestPanelPicker'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { WelcomeScreen } from '@/components/welcome-screen'
@@ -12,6 +13,7 @@ import { SampleDownload } from './sample-download'
 const base = '/airbnb-welcome-book-generator'
 export function BookShowcase() {
   const [style, setStyle] = useState<SampleStyle>('forest')
+  const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass")
   const [paused, setPaused] = useState(false)
   const [origin, setOrigin] = useState('')
   useEffect(() => setOrigin(window.location.origin), [])
@@ -49,8 +51,9 @@ export function BookShowcase() {
           <div className={styles.scanAction}>{origin && <QRCodeSVG value={origin + demoUrl} size={144} fgColor="#061d19" bgColor="#e1f2ea" level="M" marginSize={4} title="Scan to open this sample guest guide" />}<div><span className={styles.eyebrow}>Give it a little scan</span><a className={styles.tryPhone} href={demoUrl}>Or open the phone guide ↗</a><span className={styles.qrHint}>Wi-Fi, house notes & local favorites.</span></div></div>
         </div>
         <div className={styles.devices}>
+          <GuestPanelPicker value={panelStyle} onChange={setPanelStyle} />
           <div className={styles.tv}>
-            <WelcomeScreen data={{ ...DEMO_WELCOME, property_name: book.propertyName, background_url: book.photo || null, picks: book.picks }} paused={paused} sampleGuideUrl={origin ? origin + demoUrl : undefined} />
+            <WelcomeScreen data={{ ...DEMO_WELCOME, guest_panel_style: panelStyle, property_name: book.propertyName, background_url: book.photo || null, picks: book.picks }} paused={paused} sampleGuideUrl={origin ? origin + demoUrl : undefined} />
           </div>
           <div className={styles.storyPhone}><PhoneMockup style={style} /></div>
           <span className={styles.scanLabel}>TV → QR → phone</span>

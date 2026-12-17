@@ -1,5 +1,6 @@
 "use client";
 
+import { GuestPanelPicker, type GuestPanelStyle } from '@/components/GuestPanelPicker'
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, FileText, Monitor, Smartphone } from "lucide-react";
 import { BookCollection } from "@/app/(marketing)/airbnb-welcome-book-generator/sample-experience";
@@ -13,6 +14,7 @@ const GUIDE_URL = "/airbnb-welcome-book-generator";
 
 export function HomeGuidePreview() {
   const [style, setStyle] = useState<SampleStyle>("forest");
+  const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass")
   const [paused, setPaused] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
 
@@ -85,8 +87,9 @@ export function HomeGuidePreview() {
           <p className={styles.note}>The PDF is free. Live TV setup requires a PiAds account and a screen plan. <a href="/pricing">See screen options.</a></p>
         </div>
         <div className={styles.tvExample}>
+          <GuestPanelPicker value={panelStyle} onChange={style => { setAutoRotate(false); setPanelStyle(style) }} />
           <div className={styles.tv}>
-            <WelcomeScreen data={{ ...DEMO_WELCOME, property_name: book.propertyName, background_url: book.photo || null, picks: book.picks }} paused={paused} sampleGuideUrl={`https://www.piads.co${phoneUrl}`} />
+            <WelcomeScreen data={{ ...DEMO_WELCOME, guest_panel_style: panelStyle, property_name: book.propertyName, background_url: book.photo || null, picks: book.picks }} paused={paused} sampleGuideUrl={`https://www.piads.co${phoneUrl}`} />
           </div>
           <div className={styles.caption}>
             <span>Fictional property & local favorites · Real guide templates</span>
