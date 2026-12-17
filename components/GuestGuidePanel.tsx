@@ -14,7 +14,8 @@ export function GuestGuidePanel({ url, checkout, sample, frozen }: GuestGuidePan
   const ready = url && new TextEncoder().encode(url).length <= 2331
   return (
     <div className="gw-guide">
-      <style>{panelStyles}</style>
+      {/* Static CSS only. React 18 escapes CSS selectors in server-rendered text children. */}
+      <style dangerouslySetInnerHTML={{ __html: panelStyles }} />
       {!frozen && (
         <div className="gw-panel gw-invite">
           <div className="gw-heading"><Wifi aria-hidden="true" />Wi-Fi &amp; house guide</div>
