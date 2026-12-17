@@ -87,7 +87,7 @@
 
 .phone { --sample-heading-size:34px; }
 .scanAction { display:flex; align-items:center; gap:16px; margin-top:22px; }
-.scanAction > svg { flex-shrink:0; border-radius:12px; background:white; }
+.scanAction > svg { flex-shrink:0; border-radius:20px; background:#e1f2ea; box-shadow:0 0 0 7px #173e32, 0 8px 24px #0a15172e; }
 .scanAction .eyebrow { font-size:9px; }
 .scanAction .tryPhone { margin:5px 0 10px; font-size:13px; }
 .qrHint { color:#637269; font-size:12px; }

@@ -46,7 +46,7 @@ export function BookShowcase() {
           <div className={styles.tabs} aria-label="TV and phone sample style">
             {SAMPLE_STYLES.map(s => <button key={s.key} aria-pressed={style === s.key} onClick={() => setStyle(s.key)}>{s.title}</button>)}
           </div>
-          <div className={styles.scanAction}>{origin && <QRCodeSVG value={origin + demoUrl} size={144} level="M" marginSize={4} title="Scan to open this sample guest guide" />}<div><span className={styles.eyebrow}>Give it a little scan</span><a className={styles.tryPhone} href={demoUrl}>Or open the phone guide ↗</a><span className={styles.qrHint}>Wi-Fi, house notes & local favorites.</span></div></div>
+          <div className={styles.scanAction}>{origin && <QRCodeSVG value={origin + demoUrl} size={144} fgColor="#061d19" bgColor="#e1f2ea" level="M" marginSize={4} title="Scan to open this sample guest guide" />}<div><span className={styles.eyebrow}>Give it a little scan</span><a className={styles.tryPhone} href={demoUrl}>Or open the phone guide ↗</a><span className={styles.qrHint}>Wi-Fi, house notes & local favorites.</span></div></div>
         </div>
         <div className={styles.devices}>
           <div className={styles.tv}>

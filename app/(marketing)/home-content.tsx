@@ -95,8 +95,11 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
             <div className={styles.miniQr}>
               <QRCodeSVG
                 value="https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=forest"
-                size={45}
-                fgColor="#183d32"
+                size={84}
+                marginSize={4}
+                level="M"
+                bgColor="#e1f2ea"
+                fgColor="#061d19"
                 title="Open the sample phone guide"
               />
             </div>

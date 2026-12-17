@@ -323,9 +323,10 @@
   width: 296px;
   border-radius: 13px;
   padding: 22px 23px 18px;
-  background: #f8f9f1f2;
+  background: linear-gradient(135deg, rgba(38,75,67,.9), rgba(10,21,23,.96));
   backdrop-filter: blur(15px);
-  color: var(--ink);
+  border: 1px solid #ffffff40;
+  color: #f8f9f1;
   transform: rotate(3deg);
   box-shadow: 0 20px 70px #10251930;
   transition: transform 0.3s;
@@ -347,7 +348,7 @@
   letter-spacing: 0.1em;
 }
 .arrivalTop .liveDot {
-  background: #67804e;
+  background: #bfefd3;
 }
 .arrivalCard > p {
   font-size: 1.65rem;
@@ -362,7 +363,7 @@
   font-weight: 400;
 }
 .arrivalBottom {
-  border-top: 1px solid #1b3d3222;
+  border-top: 1px solid #ffffff35;
   padding-top: 15px;
   display: flex;
   align-items: center;
@@ -377,10 +378,13 @@
   line-height: 1.55;
 }
 .miniQr {
-  padding: 5px;
-  background: white;
-  border-radius: 5px;
-  flex-shrink: 0;
+  flex: none;
+  transform: rotate(-3deg);
+}
+.miniQr svg {
+  display: block;
+  background: #e1f2ea;
+  border-radius: 13%;
 }
 .heroCaption {
   position: absolute;
@@ -1519,8 +1523,8 @@
     font-size: 0.75rem;
   }
   .miniQr svg {
-    height: 35px;
-    width: 35px;
+    height: 68px;
+    width: 68px;
   }
   .heroCaption {
     bottom: 22px;

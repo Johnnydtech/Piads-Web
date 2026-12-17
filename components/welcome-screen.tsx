@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
+import { GuestGuidePanel } from './GuestGuidePanel'
 
 // The Guest Welcome screen, as the TV renders it. A port of the CMS preview
 // (PiAds components/GuestWelcomePreview.tsx), which mirrors the web player's
@@ -15,9 +15,7 @@ import { QRCodeSVG } from 'qrcode.react'
 // - `frozen` lays the first picks out in a still row instead of the marquee,
 //   for the PNG export (a frame grabbed mid-scroll looks broken);
 // - fonts come from the site's next/font variables instead of loading again;
-// - radii, QR padding and borders are in container units equal to their 1080p
-//   pixel size (22px at 1920 wide = 1.146cqw), so the PNG export matches the
-//   TV exactly and a phone-sized preview scales instead of turning tiles into pills.
+// - container units scale the artwork for phone previews and PNG export.
 
 export interface WelcomePick {
   place_id: string
@@ -43,32 +41,16 @@ export interface WelcomeScreenData {
 const SECONDS_PER_PICK = 14
 const FROZEN_PICKS = 4
 
-/** Warm, boutique-hotel palette - identical to the player's renderer. */
 const INK = '#17130F'
-const CARD = '#FBF9F6'
 const BRASS = '#B08D57'
-const MUTED = '#6E6259'
 const WARM_WHITE = '#FFF8F0'
 const FALLBACK_BG = 'linear-gradient(150deg, #2A2118 0%, #4A3B2C 55%, #7C6A56 100%)'
 
 const SERIF = 'var(--font-editorial), "Instrument Serif", Georgia, "Times New Roman", serif'
 const SANS = 'var(--font-sans), "Instrument Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
 
-const CARD_SHADOW =
-  '0 1px 2px rgba(23,19,15,.12), 0 10px 24px -8px rgba(23,19,15,.22), 0 40px 72px -28px rgba(23,19,15,.50)'
-const CARD_EDGE = 'inset 0 0 0 1px rgba(255,255,255,.75)'
-
-const QR_LOGO =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">` +
-      `<rect width="48" height="48" rx="13" fill="${BRASS}"/>` +
-      `<path d="M24 12.5 12.5 22h3.2v13.5h6.1v-7.4h4.4v7.4h6.1V22h3.2z" fill="${CARD}"/>` +
-      `</svg>`
-  )
-
 // On a real screen the code is minted per screen; here it is a stable sample.
-const SAMPLE_QR_VALUE = 'https://piads.co/guest-guide/sample'
+const SAMPLE_QR_VALUE = 'https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=forest'
 
 function formatters(offsetKnown: boolean) {
   const zone = offsetKnown ? 'UTC' : undefined
@@ -152,7 +134,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
       <div style={styles.vignette} />
 
       <div style={styles.content}>
-        <div style={styles.top}>
+        <div className="gw-top" style={styles.top}>
           <div style={styles.greetingBlock}>
             <div style={styles.greeting}>{greeting}</div>
             {data.welcome_message ? <div style={styles.message}>{data.welcome_message}</div> : null}
@@ -180,42 +162,11 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
             </div>}
           </div>
 
-          <div style={styles.column}>
-            {!frozen && <div style={styles.card}>
-              <div style={styles.cardEyebrow}>Scan for</div>
-              <div style={styles.cardTitle}>Wi-Fi &amp; house guide</div>
-              <div style={styles.qrWrap}>
-                <div style={styles.qrFrame}>
-                  <QRCodeSVG
-                    value={sampleGuideUrl || SAMPLE_QR_VALUE}
-                    size={220}
-                    style={{ width: '100%', height: 'auto', display: 'block' }}
-                    level="H"
-                    marginSize={0}
-                    fgColor={INK}
-                    bgColor={CARD}
-                    imageSettings={{ src: QR_LOGO, height: 46, width: 46, excavate: true }}
-                  />
-                  <span style={{ ...styles.bracket, ...styles.bracketTL }} />
-                  <span style={{ ...styles.bracket, ...styles.bracketTR }} />
-                  <span style={{ ...styles.bracket, ...styles.bracketBL }} />
-                  <span style={{ ...styles.bracket, ...styles.bracketBR }} />
-                </div>
-              </div>
-              <div style={styles.cardHint}>{sampleGuideUrl ? 'Scan to open this sample guide' : 'Sample — the real code is generated per screen'}</div>
-            </div>}
-
-            {data.checkout_text ? (
-              <div style={styles.cardSmall}>
-                <div style={styles.cardLabel}>Checkout</div>
-                <div style={styles.cardBody}>{data.checkout_text}</div>
-              </div>
-            ) : null}
-          </div>
+          <GuestGuidePanel sample frozen={frozen} url={sampleGuideUrl || SAMPLE_QR_VALUE} checkout={data.checkout_text} />
         </div>
 
         {picks.length > 0 ? (
-          <div style={styles.picksRow}>
+          <div className="gw-picks" style={styles.picksRow}>
             <div style={styles.picksLabel}>Local picks from your host</div>
             {frozen ? (
               <div style={styles.frozenRow}>
@@ -256,13 +207,13 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'absolute',
     inset: 0,
     background:
-      'linear-gradient(102deg, rgba(15,11,8,.78) 0%, rgba(15,11,8,.52) 32%, rgba(15,11,8,.18) 58%, rgba(15,11,8,.06) 78%)',
+      'linear-gradient(102deg, rgba(15,11,8,.78) 0%, rgba(15,11,8,.62) 32%, rgba(15,11,8,.24) 58%, rgba(15,11,8,.06) 78%)',
   },
   vignette: {
     position: 'absolute',
     inset: 0,
     background:
-      'radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 45%, rgba(12,9,6,.42) 100%), linear-gradient(0deg, rgba(12,9,6,.55) 0%, rgba(12,9,6,0) 32%)',
+      'radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 45%, rgba(12,9,6,.42) 100%), linear-gradient(0deg, rgba(12,9,6,.78) 0%, rgba(12,9,6,0) 44%)',
   },
   content: {
     position: 'absolute',
@@ -273,9 +224,10 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '5.5cqh 4.2cqw',
   },
   top: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '3cqw' },
-  greetingBlock: { maxWidth: '54cqw', paddingTop: '1.5cqh' },
+  greetingBlock: { maxWidth: 'var(--gw-story, 54cqw)', paddingTop: '1.5cqh' },
   greeting: {
-    fontSize: '5.6cqw',
+    overflowWrap: 'anywhere',
+    fontSize: 'var(--gw-greeting, 5.6cqw)',
     fontWeight: 400,
     lineHeight: 0.96,
     letterSpacing: '-0.018em',
@@ -284,20 +236,20 @@ const styles: Record<string, React.CSSProperties> = {
   },
   message: {
     fontFamily: SANS,
-    fontSize: '1.65cqw',
+    fontSize: 'var(--gw-message, 1.65cqw)',
     fontWeight: 400,
-    marginTop: '2.4cqh',
+    marginTop: 'var(--gw-spacing, 2.4cqh)',
     lineHeight: 1.4,
     color: 'rgba(255,248,240,.84)',
-    maxWidth: '42cqw',
+    maxWidth: 'var(--gw-measure, 42cqw)',
     textShadow: '0 1px 16px rgba(0,0,0,.35)',
   },
-  nowBlock: { marginTop: '4.5cqh' },
+  nowBlock: { marginTop: 'var(--gw-clock-gap, 4.5cqh)' },
   nowLine: {
     display: 'flex',
     alignItems: 'baseline',
     gap: '1.1cqw',
-    fontSize: '3.1cqw',
+    fontSize: 'var(--gw-time, 3.1cqw)',
     lineHeight: 1,
     color: WARM_WHITE,
     letterSpacing: '-0.01em',
@@ -307,8 +259,8 @@ const styles: Record<string, React.CSSProperties> = {
   nowSep: {
     width: '0.42cqw',
     height: '0.42cqw',
-    minWidth: 3,
-    minHeight: 3,
+    minWidth: 1,
+    minHeight: 1,
     borderRadius: '50%',
     background: BRASS,
     alignSelf: 'center',
@@ -316,75 +268,33 @@ const styles: Record<string, React.CSSProperties> = {
   },
   nowMeta: {
     fontFamily: SANS,
-    fontSize: '0.95cqw',
+    fontSize: 'var(--gw-meta, 0.95cqw)',
     fontWeight: 600,
     textTransform: 'uppercase',
     letterSpacing: '0.24em',
-    color: 'rgba(255,248,240,.72)',
+    color: 'rgba(255,248,240,.88)',
     marginTop: '1.4cqh',
     textShadow: '0 1px 14px rgba(0,0,0,.4)',
   },
   nowMetaDim: { color: 'rgba(255,248,240,.5)' },
-  propertyRow: { display: 'flex', alignItems: 'center', gap: '0.9cqw', marginTop: '3cqh' },
+  propertyRow: { display: 'flex', alignItems: 'center', gap: '0.9cqw', marginTop: 'var(--gw-spacing, 3cqh)' },
   propertyRule: { display: 'block', width: '3.2cqw', height: 1, background: 'rgba(255,248,240,.45)' },
   property: {
     fontFamily: SANS,
-    fontSize: '0.88cqw',
+    fontSize: 'var(--gw-meta, 0.88cqw)',
     fontWeight: 600,
     textTransform: 'uppercase',
     letterSpacing: '0.28em',
-    color: 'rgba(255,248,240,.62)',
+    color: 'rgba(255,248,240,.84)',
   },
-  column: { display: 'flex', flexDirection: 'column', gap: '1.8cqh', width: '25cqw' },
-  card: {
-    background: CARD,
-    color: INK,
-    borderRadius: '1.146cqw',
-    padding: '2.6cqh 1.6cqw 2.2cqh',
-    boxShadow: `${CARD_SHADOW}, ${CARD_EDGE}`,
-    textAlign: 'center',
-  },
-  cardEyebrow: {
-    fontFamily: SANS,
-    fontSize: '0.62cqw',
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '0.3em',
-    color: BRASS,
-  },
-  cardTitle: { fontSize: '1.5cqw', lineHeight: 1.15, marginTop: '0.5cqh', color: INK },
-  qrWrap: { display: 'flex', justifyContent: 'center', margin: '2cqh 0 1.6cqh' },
-  qrFrame: { position: 'relative', padding: '0.729cqw', borderRadius: '0.833cqw', background: CARD, width: '13cqw' },
-  bracket: { position: 'absolute', width: '0.9375cqw', height: '0.9375cqw', borderColor: BRASS, borderStyle: 'solid', borderWidth: 0 },
-  bracketTL: { top: 0, left: 0, borderTopWidth: 'max(1px, 0.104cqw)', borderLeftWidth: 'max(1px, 0.104cqw)', borderTopLeftRadius: '0.3125cqw' },
-  bracketTR: { top: 0, right: 0, borderTopWidth: 'max(1px, 0.104cqw)', borderRightWidth: 'max(1px, 0.104cqw)', borderTopRightRadius: '0.3125cqw' },
-  bracketBL: { bottom: 0, left: 0, borderBottomWidth: 'max(1px, 0.104cqw)', borderLeftWidth: 'max(1px, 0.104cqw)', borderBottomLeftRadius: '0.3125cqw' },
-  bracketBR: { bottom: 0, right: 0, borderBottomWidth: 'max(1px, 0.104cqw)', borderRightWidth: 'max(1px, 0.104cqw)', borderBottomRightRadius: '0.3125cqw' },
-  cardHint: { fontFamily: SANS, fontSize: '0.78cqw', lineHeight: 1.5, color: MUTED },
-  cardSmall: {
-    background: 'rgba(251,249,246,.94)',
-    color: INK,
-    borderRadius: '0.833cqw',
-    padding: '1.8cqh 1.4cqw',
-    boxShadow: `${CARD_SHADOW}, ${CARD_EDGE}`,
-  },
-  cardLabel: {
-    fontFamily: SANS,
-    fontSize: '0.62cqw',
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '0.3em',
-    color: BRASS,
-  },
-  cardBody: { fontFamily: SANS, fontSize: '1.02cqw', marginTop: '0.3125cqw', lineHeight: 1.45, color: '#2C2620' },
   picksRow: { display: 'flex', flexDirection: 'column', gap: '1.6cqh' },
   picksLabel: {
     fontFamily: SANS,
-    fontSize: '0.8cqw',
+    fontSize: 'var(--gw-meta, 0.8cqw)',
     fontWeight: 600,
     textTransform: 'uppercase',
     letterSpacing: '0.28em',
-    color: 'rgba(255,248,240,.72)',
+    color: 'rgba(255,248,240,.88)',
     textShadow: '0 1px 10px rgba(0,0,0,.5)',
   },
   // No card behind a pick: the photograph sits on the backdrop with its own
@@ -405,8 +315,8 @@ const styles: Record<string, React.CSSProperties> = {
     willChange: 'transform',
   },
   frozenRow: { display: 'flex', gap: '1.6cqw' },
-  tile: { width: '21cqw', flex: '0 0 auto' },
-  tilePhotoWrap: { position: 'relative', width: '100%', height: '15.5cqh' },
+  tile: { width: 'var(--gw-tile, 21cqw)', flex: '0 0 auto' },
+  tilePhotoWrap: { position: 'relative', width: '100%', height: 'var(--gw-photo, 15.5cqh)' },
   tilePhoto: {
     width: '100%',
     height: '100%',
@@ -429,9 +339,9 @@ const styles: Record<string, React.CSSProperties> = {
   tileCaption: {
     fontFamily: SANS,
     marginTop: '2.6cqh',
-    fontSize: '0.95cqw',
+    fontSize: 'var(--gw-caption, 0.95cqw)',
     lineHeight: 1.35,
-    color: 'rgba(255,248,240,.72)',
+    color: 'rgba(255,248,240,.88)',
     textShadow: '0 1px 10px rgba(0,0,0,.55)',
     whiteSpace: 'nowrap',
     overflow: 'hidden',

@@ -680,7 +680,7 @@ export function WelcomeBookGenerator({
             >
               <div className={styles.tv}>
                 <div className={styles.tvScreen}>
-                  <WelcomeScreen data={screen} />
+                  <WelcomeScreen data={screen} sampleGuideUrl={`https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=${bookTheme}`} />
                 </div>
               </div>
               <p className={styles.tvCaption}>
