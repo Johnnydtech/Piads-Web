@@ -15,7 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts()
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/knowledge-base`, lastModified: new Date("2026-11-14"), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/knowledge-base/chromecast-setup`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/knowledge-base`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.8 },
     {
       url: baseUrl,
       lastModified: new Date(PRODUCT_REVIEWED_AT),

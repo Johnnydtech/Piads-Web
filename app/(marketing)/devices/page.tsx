@@ -33,6 +33,8 @@ const players = [
     body: "Install PiAds Player from Google Play on a compatible device, open the player, and enter its pairing code in your PiAds dashboard.",
     href: "https://play.google.com/store/apps/details?id=co.piads.kiosk",
     label: "Open Google Play",
+    guide: "/knowledge-base/chromecast-setup",
+    guideLabel: "Chromecast setup guide",
   },
   {
     icon: Monitor,
@@ -103,7 +105,7 @@ export default function DevicesPage() {
         </p>
       </section>
       <section className="container grid gap-6 pb-16 md:grid-cols-2">
-        {players.map(({ icon: Icon, name, body, href, label, guide }) => (
+        {players.map(({ icon: Icon, name, body, href, label, guide, guideLabel }) => (
           <article
             key={name}
             className="flex flex-col rounded-3xl border bg-white p-7 md:p-9"
@@ -123,7 +125,7 @@ export default function DevicesPage() {
                   className="font-semibold underline underline-offset-4"
                   href={guide}
                 >
-                  Setup details
+                  {guideLabel ?? "Setup details"}
                 </Link>
               )}
             </div>

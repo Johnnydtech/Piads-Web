@@ -1468,6 +1468,10 @@ export default function GetStartedPage() {
                 </a>
               ))}
             </div>
+            <Link href="/knowledge-base/chromecast-setup" className="mt-5 inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
+              Set up Chromecast with Google TV and prevent sleep
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
