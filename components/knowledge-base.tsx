@@ -16,11 +16,21 @@ const articles = [
   { id: "refunds", category: "Payments & approval", title: "Where are receipts, refunds, and payment details?", paragraphs: ["Open advertiser Settings → Payments to view your bookings and payments. Expand a payment to see the available payment details and receipt links. Use Export CSV to download your records.", "Refund history is a separate section. Check the amount and status there; venue approval status and refund processing are different. For cancellation eligibility and applicable conditions, read the Terms or contact PiAds with your booking reference.", "If you believe delivery fell short, include the campaign name, booking reference, and affected dates when contacting support. Do not submit another payment just to resolve a reporting question."], link: { href: "/terms", label: "Read the Terms of Service" } },
   { id: "results", category: "Reporting", title: "What do plays, QR scans, and screen status mean?", paragraphs: ["Recorded plays count playback reported by screens. They are not a count of people, unique viewers, or verified attention. Estimates shown before booking are planning figures; use the campaign report to see recorded delivery.", "QR scans record interactions with your ad’s QR link. A scan does not confirm a purchase or sale.", "Online status describes a screen’s connection. It does not prove your ad played. Compare the report’s date range and campaign filters when checking results."] },
   {
+    id: "fire-tv",
+    category: "TV setup",
+    title: "How do I download PiAds on Fire TV and keep it awake?",
+    paragraphs: [
+      "On a compatible Fire TV Stick (Firestick), Cube or TV, search for PiAds in the Amazon Appstore. Choose Get, open the app and pair your screen.",
+      "For sleep mode, check Screen Saver or Ambient Experience, the Still Watching prompt and the TV’s own sleep timer. Available settings vary by model.",
+    ],
+    link: { href: "/knowledge-base/fire-tv-setup", label: "Open Fire TV setup and app downloads" },
+  },
+  {
     id: "chromecast",
     category: "TV setup",
     title: "How do I set up Chromecast with Google TV and keep PiAds awake?",
     paragraphs: [
-      "On Chromecast with Google TV (HD or 4K), install PiAds Player from Google Play. Use the pairing code on the TV to connect your screen.",
+      "On Chromecast with Google TV (HD or 4K), download and install PiAds Player from Google Play. Use the pairing code on the TV to connect your screen.",
       "To prevent sleep mode, open Power & Energy and set Turn off display to Never. If a screensaver appears, reopen PiAds Player. Check the TV’s own sleep timer too.",
     ],
     link: { href: "/knowledge-base/chromecast-setup", label: "Follow the step-by-step guide with screenshots" },

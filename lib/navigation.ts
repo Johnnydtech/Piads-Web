@@ -18,7 +18,7 @@ export const footerColumns: {
       { name: "Fire TV Stick", href: "/players/fire-tv" },
       {
         name: "Fire TV Setup Guide",
-        href: "/blog/fire-tv-stick-digital-signage-setup-guide",
+        href: "/knowledge-base/fire-tv-setup",
       },
       {
         name: "Browser-Based Signage",

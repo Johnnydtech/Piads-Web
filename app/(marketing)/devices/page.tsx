@@ -1,3 +1,4 @@
+import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL } from "@/lib/app-downloads";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SignupLink } from "@/components/signup-link";
@@ -23,15 +24,16 @@ const players = [
     icon: Tv,
     name: "Fire TV",
     body: "Install the PiAds player from the Amazon Appstore on a compatible Fire TV device. Use the pairing code to connect it to your screen in the dashboard.",
-    href: "https://www.amazon.com/dp/B0GTRC4JTN",
+    href: AMAZON_APPSTORE_URL,
     label: "Open Amazon Appstore",
-    guide: "/players/fire-tv",
+    guide: "/knowledge-base/fire-tv-setup",
+    guideLabel: "Fire TV setup guide",
   },
   {
     icon: Tv,
     name: "Android TV & Google TV",
     body: "Install PiAds Player from Google Play on a compatible device, open the player, and enter its pairing code in your PiAds dashboard.",
-    href: "https://play.google.com/store/apps/details?id=co.piads.kiosk",
+    href: GOOGLE_PLAY_URL,
     label: "Open Google Play",
     guide: "/knowledge-base/chromecast-setup",
     guideLabel: "Chromecast setup guide",
@@ -144,7 +146,7 @@ export default function DevicesPage() {
             rentals. You can also manage your screens through the web dashboard.
           </p>
           <Button variant="outline" asChild>
-            <Link href="https://apps.apple.com/us/app/piads/id6759892788">
+            <Link href={APP_STORE_URL}>
               Get PiAds for iPhone & iPad
             </Link>
           </Button>

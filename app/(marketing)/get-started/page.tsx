@@ -1,5 +1,6 @@
 "use client"
 
+import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL } from "@/lib/app-downloads"
 import { ADVERTISER_PRICE_ANSWER } from "@/lib/product-answers"
 import { useState } from "react"
 import Link from "next/link"
@@ -28,10 +29,6 @@ import { cn } from "@/lib/utils"
 import { PLAN_ANSWER } from "@/lib/product-answers"
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co"
-// Store listings — keep in step with players/fire-tv and the homepage hero.
-const AMAZON_APPSTORE_URL = "https://www.amazon.com/dp/B0GTRC4JTN"
-const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=co.piads.kiosk"
-const APP_STORE_URL = "https://apps.apple.com/us/app/piads/id6759892788"
 
 // Guide data structure
 const venueGuides = [
@@ -1468,10 +1465,16 @@ export default function GetStartedPage() {
                 </a>
               ))}
             </div>
-            <Link href="/knowledge-base/chromecast-setup" className="mt-5 inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
-              Set up Chromecast with Google TV and prevent sleep
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-x-8">
+              <Link href="/knowledge-base/fire-tv-setup" className="inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
+                Set up Fire TV and prevent sleep
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link href="/knowledge-base/chromecast-setup" className="inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
+                Set up Chromecast with Google TV and prevent sleep
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

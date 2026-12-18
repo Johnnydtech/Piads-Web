@@ -1,3 +1,4 @@
+import { AMAZON_APPSTORE_URL } from "@/lib/app-downloads"
 import { PLAN_ANSWER, APPROVAL_ANSWER, REVENUE_ANSWER } from "@/lib/product-answers"
 
 import { SignupLink } from "@/components/signup-link";
@@ -24,8 +25,6 @@ export const metadata = {
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co"
 
-// Live Amazon Appstore listing (approved Aug 2026; APK + Vega in one listing)
-const AMAZON_APPSTORE_URL = "https://www.amazon.com/dp/B0GTRC4JTN"
 const FIRE_STICK_BUY_URL = "https://www.amazon.com/all-new-amazon-fire-tv-stick-4k-max/dp/B0BP9SNVH9"
 
 const benefits = [
@@ -144,7 +143,8 @@ export default function FireTvPlayerPage() {
               className="text-blue underline underline-offset-2"
             >
               Get the PiAds app on the Amazon Appstore
-            </a>
+            </a>{" · "}
+            <Link className="text-blue underline underline-offset-2" href="/knowledge-base/fire-tv-setup">Pair Fire TV and check sleep settings</Link>
           </p>
         </div>
       </section>
