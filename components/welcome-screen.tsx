@@ -96,10 +96,11 @@ function detailFor(p: WelcomePick): string {
   return `open till ${p.closes_at}`
 }
 
-function PickTile({ pick, preview }: { pick: WelcomePick; preview?: boolean }) {
+function PickTile({ pick, preview, open }: { pick: WelcomePick; preview?: boolean; open?: () => void }) {
   const detail = detailFor(pick)
   return (
     <div style={styles.tile}>
+      {open && <button type="button" data-open-pick aria-label={`View ${pick.name}`} aria-haspopup="dialog" tabIndex={-1} onClick={open} />}
       <div style={styles.tilePhotoWrap}>
         {pick.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -127,7 +128,8 @@ function PickTile({ pick, preview }: { pick: WelcomePick; preview?: boolean }) {
   )
 }
 
-export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background }: {
+export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background, onPick }: {
+  onPick?: (index: number) => void
   data: WelcomeScreenData
   frozen?: boolean
   paused?: boolean
@@ -208,7 +210,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
                 <div data-welcome-marquee style={{ ...styles.track, animationDuration: `${picks.length * SECONDS_PER_PICK}s`, animationPlayState: paused ? 'paused' : 'running' }}>
                   {/* Rendered twice so the -50% translate loops with no seam. */}
                   {[...picks, ...picks].map((p, i) => (
-                    <PickTile key={`${i}-${p.place_id}`} pick={p} preview={guideUrl !== undefined} />
+                    <PickTile key={`${i}-${p.place_id}`} pick={p} preview={guideUrl !== undefined} open={onPick ? () => onPick(i % picks.length) : undefined} />
                   ))}
                 </div>
               </div>

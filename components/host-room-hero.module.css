@@ -500,8 +500,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.personal,
-.loading {
+.personal {
   position: absolute;
   inset: 0;
 }
@@ -528,23 +527,6 @@
   color: white;
   text-shadow: 0 1px 4px #000;
 }
-.loading {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1em;
-  background: #0c211bd9;
-  color: white;
-  font-size: 3.6cqw;
-  backdrop-filter: blur(5px);
-}
-.loading i {
-  width: 5em;
-  height: 4px;
-  background: linear-gradient(90deg, #ffffff40, #eff8b7, #ffffff40);
-  background-size: 200%;
-  border-radius: 5px;
-}
 .phoneDialog {
   width: min(96vw, 430px);
   border: 0;
@@ -568,16 +550,8 @@
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .loading i {
-    animation: shimmer 1.3s linear infinite;
-  }
   .personal {
     animation: appear 0.65s ease-out;
-  }
-}
-@keyframes shimmer {
-  to {
-    background-position: 200%;
   }
 }
 @keyframes appear {
@@ -651,4 +625,146 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.personal {
+  pointer-events: none;
+  z-index: 1;
+}
+.personal [data-welcome-marquee] > div {
+  position: relative;
+}
+.personal [data-open-pick] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: zoom-in;
+  border-radius: 1cqw;
+}
+.personal [data-open-pick]:hover {
+  box-shadow: inset 0 0 0 2px #fff9ee;
+}
+.personal [data-welcome-marquee]:hover {
+  animation-play-state: paused !important;
+}
+.story .cue {
+  position: absolute;
+  left: calc(100% + clamp(22px, 4vw, 86px));
+  top: 50%;
+  transform: translateY(-50%) rotate(-5deg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font:
+    italic 400 25px/1.1 var(--font-editorial),
+    Georgia,
+    serif;
+  color: #102f24;
+  text-shadow:
+    0 0 5px #fffae6,
+    0 0 14px #fffae6,
+    0 0 20px #fffae6;
+}
+.story .controls .cue svg {
+  width: 53px;
+  height: 50px;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px #fffae6);
+}
+.placeDialog {
+  width: min(92vw, 580px);
+  max-height: 92dvh;
+  overflow: auto;
+  background: none;
+  border: none;
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+}
+.placeDialog::backdrop {
+  background: #081c16b8;
+  backdrop-filter: blur(7px);
+}
+:global(html):has(.placeDialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 780px) {
+  .story .cue {
+    left: auto;
+    color: #fffbea;
+    text-shadow:
+      0 1px 4px #211207,
+      0 0 12px #201000;
+    right: 2%;
+    top: calc(100% + 8px);
+    transform: rotate(-4deg);
+    font-size: 23px;
+  }
+  .story .controls .cue svg {
+    filter: drop-shadow(0 1px 3px #201000);
+    width: 44px;
+    height: 44px;
+  }
+  .stage:has(.cue) {
+    padding-bottom: 96px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .placeDialog[open] {
+    animation: lift 0.36s cubic-bezier(0.2, 0.85, 0.34, 1);
+  }
+  .cue {
+    animation: cueIn 0.4s 0.63s both;
+  }
+  .cue path {
+    stroke-dasharray: 1;
+    animation:
+      sketch 0.8s 0.8s both,
+      nudge 1.6s 1.6s ease-in-out 3;
+  }
+  .personal [data-welcome-marquee] > div {
+    transition: transform 0.22s;
+  }
+  .personal [data-welcome-marquee] > div:hover {
+    transform: scale(1.035);
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0.3;
+    transform: translateY(5vh) scale(0.84);
+  }
+}
+@keyframes cueIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sketch {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nudge {
+  50% {
+    opacity: 0.42;
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .tv {
+    transition: scale 0.85s cubic-bezier(0.22, 0.72, 0.18, 1);
+  }
+  .tv:has(.personal) {
+    scale: 1.09;
+  }
 }

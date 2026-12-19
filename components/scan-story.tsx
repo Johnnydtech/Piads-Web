@@ -18,6 +18,7 @@ import {
   type SampleStyle,
 } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import type { RoomPreview } from "@/lib/room-preview";
+import { Neighborhood } from "./neighborhood";
 import s from "./scan-story.module.css";
 
 const scenes = [
@@ -129,9 +130,7 @@ export function ScanStory({
           title: "A first look",
           accent: "at the neighborhood.",
           text: first
-            ? "Visitors can find " +
-              first.name +
-              " and other nearby places on the TV."
+            ? "Explore the places your guests can find on the TV and take with them on their phones."
             : "You can add your favorite nearby places when you set up your guide.",
         },
         {
@@ -213,8 +212,15 @@ export function ScanStory({
         screen.inert = !showPhone;
         active = showPhone;
       }
-      section.style.setProperty("--focus", String(step(p / 0.19)));
-      section.style.setProperty("--turn", String(step((p - 0.215) / 0.16)));
+      const gallery = !!preview && !!first;
+      section.style.setProperty(
+        "--focus",
+        String(step(p / (gallery ? 0.125 : 0.19))),
+      );
+      section.style.setProperty(
+        "--turn",
+        String(step((p - (gallery ? 0.24 : 0.215)) / (gallery ? 0.135 : 0.16))),
+      );
       section.style.setProperty("--scan", String(step((p - 0.31) / 0.1)));
       section.style.setProperty("--open", String(step((p - 0.39) / 0.085)));
       section.style.setProperty("--progress", String(p));
@@ -222,7 +228,7 @@ export function ScanStory({
       setChapter(
         !pinned
           ? 0
-          : p < 0.25
+          : p < (preview && first ? 0.31 : 0.25)
             ? 0
             : p < 0.435
               ? 1
@@ -287,6 +293,8 @@ export function ScanStory({
   return (
     <section
       className={s.story}
+      id={preview ? "guest-neighborhood" : undefined}
+      tabIndex={preview ? -1 : undefined}
       ref={root}
       aria-label={
         preview ? "Your guest experience" : "A stay at The Willow House"
@@ -347,15 +355,8 @@ export function ScanStory({
           </div>
           {preview ? (
             first && (
-              <div className={s.bakery} aria-hidden="true">
-                {first.photo_url && <img src={first.photo_url} alt="" />}
-                <span>Nearby</span>
-                <strong>{first.name}</strong>
-                <b>
-                  {preview.phone.picks[0].credit
-                    ? preview.phone.picks[0].credit + " · Google Maps"
-                    : "Local pick"}
-                </b>
+              <div className={s.neighborhood} hidden={chapter !== 0}>
+                <Neighborhood picks={preview.phone.picks} />
               </div>
             )
           ) : (

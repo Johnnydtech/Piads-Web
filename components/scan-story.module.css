@@ -17,7 +17,7 @@
   overflow: clip;
 }
 .words > span,
-.copy :is(a,button) {
+.copy :is(a, button) {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -45,7 +45,7 @@
 .words blockquote {
   margin: 0;
 }
-.copy :is(a,button) {
+.copy :is(a, button) {
   min-height: 46px;
   width: fit-content;
   margin-top: 20px;
@@ -200,7 +200,10 @@
   color: #e1f78d;
   margin-top: 1.1cqw;
 }
-.bakery b svg { width: 3cqw; height: 3cqw; }
+.bakery b svg {
+  width: 3cqw;
+  height: 3cqw;
+}
 .bakery strong {
   font-size: 4.15cqw;
   letter-spacing: -0.05em;
@@ -370,7 +373,7 @@
     font-size: 15px;
     max-width: 40ch;
   }
-  .copy :is(a,button) {
+  .copy :is(a, button) {
     margin: 5px auto 0;
     font-size: 14px;
     min-height: 40px;
@@ -397,7 +400,9 @@
   .bakery span {
     font-size: 2.8cqw;
   }
-  .bakery b { font-size: 2.8cqw; }
+  .bakery b {
+    font-size: 2.8cqw;
+  }
   .bakery small {
     font-size: 3cqw;
   }
@@ -465,5 +470,33 @@
   }
   .stage {
     gap: 8px;
+  }
+}
+.neighborhood {
+  position: absolute;
+  width: min(85%, 66svh, 530px);
+  left: 50%;
+  top: 50%;
+  transform-origin: bottom left;
+  transform: translate(
+      calc(-92% + 42% * var(--focus)),
+      calc(-69% + 19% * var(--focus))
+    )
+    scale(calc(0.28 + 0.72 * var(--focus)));
+  opacity: calc(1 - var(--turn));
+}
+.phone:has(.display[inert]) {
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .neighborhood {
+    width: min(98%, 52svh, 415px);
+  }
+}
+@media (prefers-reduced-motion: reduce),
+  (max-height: 659px),
+  (min-width: 761px) and (max-width: 940px) and (max-height: 684px) {
+  .neighborhood {
+    display: none;
   }
 }

@@ -18,6 +18,7 @@ import {
 import { GuestPanelPicker, type GuestPanelStyle } from "./GuestPanelPicker";
 import { GuideScreen } from "./home-guide-preview";
 import { RoomSource } from "./room-source";
+import { Discovery, Neighborhood } from "./neighborhood";
 import { WelcomeScreen } from "./welcome-screen";
 import type { RoomPreview } from "@/lib/room-preview";
 import GuestGuide from "@/app/(marketing)/airbnb-welcome-book-generator/sample-guest-guide";
@@ -110,7 +111,7 @@ function useRoomZoom(onTourChange: Props["onTourChange"]) {
         1,
         Math.min(
           (viewport.clientWidth * 0.94) / room.offsetWidth,
-          (height - 125) / room.offsetHeight,
+          (height - 164) / room.offsetHeight,
         ),
       );
       if (pinned) {
@@ -165,6 +166,31 @@ export function HostRoomHero({
   const current = tour.findIndex((item) => item.key === style);
   const phoneUrl = `/airbnb-welcome-book-generator/guest-demo?style=${style}`;
   const [loading, setLoading] = useState(false);
+  const places = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  function openPlace(index: number) {
+    setSelected(index);
+  }
+  useEffect(() => {
+    if (selected !== null) places.current?.showModal();
+  }, [selected]);
+  function scrollToPlaces() {
+    const story = document.getElementById("guest-neighborhood");
+    const stage = story?.firstElementChild;
+    if (!story || !stage) return;
+    const distance = story.clientHeight - stage.clientHeight;
+    if (!distance && preview?.tv.picks.length) {
+      openPlace(0);
+      return;
+    }
+    window.scrollBy({
+      top:
+        story.getBoundingClientRect().top +
+        distance * (preview?.tv.picks.length ? 0.17 : 0.48),
+      behavior: distance ? "smooth" : "instant",
+    });
+    story.focus({ preventScroll: true });
+  }
   const phone = useRef<HTMLDialogElement>(null);
   const share = preview?.key
     ? location.origin + "/stay-preview#" + preview.key
@@ -219,7 +245,8 @@ export function HostRoomHero({
       <div className={styles.personal} data-ph-mask>
         <WelcomeScreen
           data={{ ...preview.tv, guest_panel_style: panelStyle }}
-          paused={paused || (!large && expanded)}
+          paused={paused || selected !== null || (!large && expanded)}
+          onPick={openPlace}
           guideUrl={share}
         />
         {preview.credit && (
@@ -370,12 +397,7 @@ export function HostRoomHero({
                 }
               />
             )}
-            {loading && (
-              <div role="status" className={styles.loading}>
-                <i />
-                Finding your rental and local picks…
-              </div>
-            )}
+            {loading && <Discovery />}
             <button
               disabled={loading}
               className={styles.screenTarget}
@@ -387,6 +409,21 @@ export function HostRoomHero({
           </div>
         </div>
         <div className={styles.controls} ref={controls}>
+          {preview && (
+            <button
+              className={styles.cue}
+              type="button"
+              onClick={scrollToPlaces}
+            >
+              <span>Scroll to explore</span>
+              <svg viewBox="0 0 68 64" fill="none" aria-hidden="true">
+                <path
+                  pathLength="1"
+                  d="M5 5C28 3 46 12 45 23C44 34 25 32 27 23C29 14 61 18 53 55M41 43Q48 49 53 58Q59 49 65 45"
+                />
+              </svg>
+            </button>
+          )}
           {remote}
           <button
             disabled={loading}
@@ -431,6 +468,9 @@ export function HostRoomHero({
           </div>
           <div className={styles.dialogActions}>
             {remote}
+            {!!preview?.tv.picks.length && (
+              <button onClick={() => openPlace(0)}>Nearby places</button>
+            )}
             {!preview && (
               <a href={phoneUrl} target="_blank" rel="noreferrer">
                 Open phone guide <ArrowUpRight />
@@ -441,6 +481,23 @@ export function HostRoomHero({
             </button>
           </div>
         </div>
+      </dialog>
+      <dialog
+        ref={places}
+        className={styles.placeDialog}
+        aria-label="Nearby places"
+        onClose={() => setSelected(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) places.current?.close();
+        }}
+      >
+        {preview && selected !== null && (
+          <Neighborhood
+            initial={selected}
+            picks={preview.phone.picks}
+            close={() => places.current?.close()}
+          />
+        )}
       </dialog>
       <dialog
         ref={phone}
