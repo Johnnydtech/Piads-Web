@@ -437,7 +437,11 @@
   font-size: 16px;
   color: #14382e;
   border: none;
-  outline: 0;
+}
+/* The address field and pin share one focus ring. The button has its own. */
+.form .search input:focus-visible,
+.search:has(> button:focus) {
+  outline: none;
 }
 .search input::placeholder {
   color: #53685f;
