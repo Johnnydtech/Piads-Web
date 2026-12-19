@@ -8,6 +8,7 @@ import { SITE_URL } from "@/lib/site";
 import {
   AMAZON_APPSTORE_URL,
   GOOGLE_PLAY_URL,
+  GUEST_URL,
   APP_STORE_URL,
   APPLE_TV_URL,
   WEB_PLAYER_URL,
@@ -23,7 +24,10 @@ const commonSteps = [
     title: "Pair the screen from your phone",
     text: (
       <>
-        Sign in to{" "}
+        <strong>Rental hosts</strong> · Open <a className={link} href={GUEST_URL}>PiAds Guest</a> and choose
+        {" "}TV screens → Pair a TV. Select the property, room and design. Enter the TV code and choose Pair TV.
+        <br /><br />
+        <strong>Venues</strong> · Sign in to{" "}
         <a className={link} href={app + "/venue/screens"}>
           PiAds Screens
         </a>
@@ -36,7 +40,9 @@ const commonSteps = [
     title: "Check your content",
     text: (
       <>
-        Confirm the screen is online and look for your playlist on the display. If it’s empty, choose{" "}
+        <strong>Rental hosts</strong> · Check the welcome screen on your TV. Use Guest guides in PiAds Guest to make changes.
+        <br /><br />
+        <strong>Venues</strong> · Confirm the screen is online and look for your playlist on the display. If it’s empty, choose{" "}
         <strong>Assign media</strong> on the screen card, select an image, video or playlist, and choose{" "}
         <strong>Assign to screen</strong>.
       </>
@@ -91,8 +97,9 @@ export function TvGuide({
   ];
   const downloads = [
     { title: deviceName + " player", store, href },
-    { title: "Manage on iPhone or iPad", store: "Apple App Store", href: APP_STORE_URL },
-    { title: "Manage from any browser", store: "Open PiAds Screens", href: app + "/venue/screens" },
+    { title: "Venues on iPhone or iPad", store: "Apple App Store", href: APP_STORE_URL },
+    { title: "Manage venue screens", store: "Open PiAds Screens", href: app + "/venue/screens" },
+    { title: "Manage a rental", store: "Open PiAds Guest", href: GUEST_URL },
   ];
   return (
     <article className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
@@ -160,10 +167,10 @@ export function TvGuide({
       <section id="setup" className="py-12 sm:py-16">
         <h2 className={heading}>{startLabel}</h2>
         <p className="mt-3 leading-relaxed">
-          {nativeApp && "Install PiAds Player on the TV. "}Manage your screen from your phone’s browser or the
-          optional PiAds app for iPhone and iPad.
+          {nativeApp && "Install PiAds Player on the TV. "}For a rental, open PiAds Guest on your phone.
+          For a business, use PiAds Screens or the iPhone and iPad app.
         </p>
-        <ul className="my-7 grid gap-3 md:grid-cols-3">
+        <ul className="my-7 grid gap-3 md:grid-cols-2">
           {downloads.map(({ title, store, href }) => (
             <li key={href}>
               <a

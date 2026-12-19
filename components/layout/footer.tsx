@@ -1,4 +1,5 @@
 
+import { GUEST_URL } from "@/lib/app-downloads";
 import { SignupLink } from "@/components/signup-link";
 import Link from "next/link";
 import { ArrowUpRight, Sun } from "lucide-react";
@@ -8,7 +9,7 @@ import { footerColumns } from "@/lib/navigation";
 import styles from "./site-shell.module.css";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
-export function Footer() {
+export function Footer({ hostLanding, walkthrough }: { hostLanding?: boolean; walkthrough?: boolean }) {
   return (
     <footer className={styles.footer}>
       <ChristmasTrim />
@@ -21,12 +22,15 @@ export function Footer() {
             For hosts, property managers, and places people gather.
           </p>
         </div>
-        <SignupLink
-          href={`${APP_URL}/sign-up?role=venue_owner`}
-          className={styles.footerCta}
-        >
-          Make every screen matter <ArrowUpRight size={20} />
-        </SignupLink>
+        {walkthrough || hostLanding ? (
+          <a className={styles.footerCta} href={walkthrough ? "#main-content" : "/get-started#guest"}>
+            {walkthrough ? "Choose a setup guide" : "Set up PiAds Guest"} <ArrowUpRight size={20} />
+          </a>
+        ) : (
+          <SignupLink href={`${APP_URL}/sign-up?role=venue_owner`} className={styles.footerCta}>
+            Make every screen matter <ArrowUpRight size={20} />
+          </SignupLink>
+        )}
       </div>
       <div className={styles.footerColumns}>
         {footerColumns.map((column) => (
@@ -45,7 +49,7 @@ export function Footer() {
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} PiAds. All rights reserved.</span>
         <div>
-          <Link href={APP_URL}>Sign in</Link>
+          {!walkthrough && <Link href={hostLanding ? GUEST_URL : APP_URL}>Sign in</Link>}
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <span>

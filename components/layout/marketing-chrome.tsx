@@ -25,7 +25,7 @@ function MarketingChromeContent({ children }: { children: React.ReactNode }) {
       <ConsentBanner />
     </div>
   );
-  const isHome = pathname === "/" || pathname === "/digital-signage-for/short-term-rentals";
+  const floatingHeader = pathname === "/get-started" || pathname === "/" || pathname === "/digital-signage-for/short-term-rentals";
   if (pathname === "/airbnb-welcome-book-generator/your-guide") {
     return (
       <div style={{ background: "#f8f9f5", minHeight: "100dvh" }}>
@@ -40,14 +40,14 @@ function MarketingChromeContent({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
-      <Header room={isHome} />
+      <Header room={floatingHeader} />
       <main
         id="main-content"
-        className={isHome ? "min-h-screen" : "min-h-screen marketing-page"}
+        className={floatingHeader ? "min-h-screen" : "min-h-screen marketing-page"}
       >
         {children}
       </main>
-      <Footer />
+      <Footer hostLanding={floatingHeader && pathname !== "/get-started"} walkthrough={pathname === "/get-started"} />
       <ConsentBanner />
     </>
   );

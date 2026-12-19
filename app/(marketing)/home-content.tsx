@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { deviceGuides, guidePath, type PlayerDevice } from "@/lib/device-guides";
-import { SignupLink } from "@/components/signup-link";
+import { GUEST_URL } from "@/lib/app-downloads";
 import { useState } from "react";
 import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
@@ -30,8 +30,6 @@ import { INDUSTRIES } from "@/lib/industries";
 import { HomeGuidePreview } from "@/components/home-guide-preview";
 import { PRODUCT_FAQS } from "@/lib/product-answers";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
-const SIGN_UP = `${APP_URL}/sign-up?role=venue_owner`;
 
 const guideIcons: Record<PlayerDevice, typeof Monitor> = {
   "fire-tv": Tv,
@@ -100,9 +98,9 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
           <p>
             Set up a welcome screen for each rental and update it from home.
           </p>
-          <SignupLink className={styles.textLink} href={SIGN_UP}>
+          <a className={styles.textLink} href={GUEST_URL} onClick={() => trackCta("Open PiAds Guest", "homepage")}>
             Set up a screen <ArrowUpRight size={19} />
-          </SignupLink>
+          </a>
         </div>
         <div className={styles.hostingGrid}>
           <article>
@@ -179,7 +177,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
               <em>they check in.</em>
             </h2>
           </div>
-          <a className={styles.buttonOutline} href="/get-started">
+          <a className={styles.buttonOutline} href="/get-started#guest">
             See the setup guide <ArrowUpRight size={18} />
           </a>
         </div>
@@ -187,18 +185,18 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
           {[
             {
               icon: Home,
-              title: "Tell us about your space",
-              text: "Create your account and enter your space details. PiAds prepares your first screen and starter playlist.",
+              title: "Add your rental",
+              text: "Open PiAds Guest, choose a single rental or portfolio, and enter your property details.",
             },
             {
               icon: Check,
-              title: "Make it feel like you",
-              text: "Add your welcome, Wi-Fi, house notes, and favorite local spots. Use Play preview to check it in your dashboard.",
+              title: "Prepare for your first stay",
+              text: "Set your time zone and check-in and checkout times. Add a stay and choose how to greet your guests.",
             },
             {
               icon: Monitor,
               title: "Connect your TV",
-              text: "Open the player on a supported device. Choose Connect to TV in your dashboard and enter the player's pairing code.",
+              text: "Open PiAds Player on the TV. In Guest, choose TV screens → Pair a TV, pick a design and enter the code.",
             },
           ].map((step, index) => (
             <article key={step.title}>
@@ -230,9 +228,9 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
             Offer qualifying marketplace ad slots, use PiAds free, and keep 70%
             of cleared ad revenue.
           </p>
-          <SignupLink className={styles.buttonLime} href={SIGN_UP}>
+          <a className={styles.buttonLime} href={GUEST_URL} onClick={() => trackCta("Open PiAds Guest", "homepage")}>
             Put your screen to work <ArrowUpRight size={19} />
-          </SignupLink>
+          </a>
           <a className={styles.revenueDetails} href="/pricing">
             Explore all pricing options <ArrowUpRight size={15} />
           </a>
