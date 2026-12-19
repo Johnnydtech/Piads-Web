@@ -6,8 +6,9 @@ import type { SampleStyle } from "@/app/(marketing)/airbnb-welcome-book-generato
 import type { RoomPreview } from "@/lib/room-preview";
 import { GuideScreen } from "./home-guide-preview";
 import { WelcomeScreen } from "./welcome-screen";
-import { StayRemote, TVView, type Controls } from "./stay-remote";
-import { chapters, useRemoteTour } from "./remote-tour";
+import StayBook from "./stay-book";
+import type { PhoneGuide } from "./phone-guide";
+import { chapters, useGuideTour } from "./guide-tour";
 import { useScrollScenes } from "./use-scroll-scenes";
 import { Neighborhood } from "./neighborhood";
 import s from "./scan-story.module.css";
@@ -21,23 +22,11 @@ export function ScanStory({
   theme: SampleStyle;
   preview: RoomPreview | null;
   connect: () => void;
-  controls: Controls;
+  controls: PhoneGuide;
 }) {
-  const { track, index, running } = useRemoteTour(!!controls.manual);
+  const [manual, takeOver] = useState(false);
+  const { track, index, running } = useGuideTour(manual);
   const [view, title, subtitle, detail] = chapters[running ? index : 0];
-  // The scroll preview shows a readable excerpt. Manual controls always use
-  // the complete guide, including every recommendation.
-  const screen = running
-    ? {
-        ...controls,
-        view,
-        guide: {
-          ...controls.guide,
-          house_notes: controls.guide.house_notes.slice(0, 2),
-          picks: controls.guide.picks.slice(0, 3),
-        },
-      }
-    : controls;
   const sponsor = useScrollScenes(1);
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, select] = useState<number | null>(null);
@@ -61,21 +50,21 @@ export function ScanStory({
         <section
           className={s.story}
           data-chapter={index}
-          id="guest-remote"
+          id="guest-phone"
           tabIndex={-1}
-          aria-labelledby="remote-title"
+          aria-labelledby="guide-tour-title"
           data-ph-mask
         >
-          <div className={s.stage} data-home={screen.view === "home"}>
+          <div className={s.stage} data-home={index === 0}>
             <div className={s.lead}>
               <div className={s.words}>
-                <h2 id="remote-title">
+                <h2 id="guide-tour-title">
                   {title} <em>{subtitle}</em>
                 </h2>
                 <p>
                   {running
                     ? detail
-                    : "Tap the controls on the phone to change what’s on screen."}
+                    : "Try Wi-Fi, open the guest book, then browse nearby recommendations."}
                 </p>
               </div>
               <div className={s.tv}>
@@ -83,22 +72,25 @@ export function ScanStory({
                   <WelcomeScreen
                     data={preview.tv}
                     guideUrl={controls.url}
-                    remote
-                    paused={screen.view !== "home"}
+                    paused={false}
                   />
                 ) : (
                   <GuideScreen
                     style={theme}
                     panelStyle="glass"
-                    remoteUrl={controls.url}
-                    paused={screen.view !== "home"}
+                    phoneUrl={controls.url}
+                    paused={false}
                   />
                 )}
-                <TVView controls={screen} />
               </div>
             </div>
             <div className={s.device}>
-              <StayRemote controls={screen} touring={running} />
+              <StayBook
+                guide={controls.guide}
+                demo
+                tour={running ? view : undefined}
+                onInteract={() => takeOver(true)}
+              />
             </div>
             {running && (
               <div className={s.tourLine}>

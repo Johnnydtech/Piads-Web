@@ -40,8 +40,8 @@ export function GuestTVSample({ style, panelStyle, onPanelChange }: {
   );
 }
 
-export function GuideScreen({ style, panelStyle, paused, background, remoteUrl, onPick }: {
-  remoteUrl?: string | null;
+export function GuideScreen({ style, panelStyle, paused, background, phoneUrl, onPick }: {
+  phoneUrl?: string | null;
   onPick?: (index:number)=>void;
   background?: React.ReactNode;
   style: SampleStyle;
@@ -66,8 +66,7 @@ export function GuideScreen({ style, panelStyle, paused, background, remoteUrl, 
       paused={paused}
       background={background}
       onPick={onPick}
-      remote={remoteUrl!==undefined}
-      guideUrl={remoteUrl}
+      guideUrl={phoneUrl}
       sampleGuideUrl={`${(process.env.NEXT_PUBLIC_SITE_URL || "https://www.piads.co").replace(/\/$/, "")}${GUIDE_URL}/guest-demo?style=${style}`}
     />
   );

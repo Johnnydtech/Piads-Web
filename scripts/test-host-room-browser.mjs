@@ -14,7 +14,7 @@ try {
   const preview = button('View guest guide on a larger TV')
   const remote = button('Expand TV preview')
   const dialog = page.getByRole('dialog', { name: 'Guest TV preview' })
-  const phone = page.locator('section[aria-labelledby=hero-title]').getByRole('link', { name: 'Try the remote', exact: true })
+  const phone = page.locator('section[aria-labelledby=hero-title]').getByRole('link', { name: 'Try the phone guide', exact: true })
   const builder = button('Preview my TV')
   const scroll = y => page.evaluate(async y => {
     window.scrollTo({ top: y, behavior: 'instant' })
@@ -22,7 +22,7 @@ try {
   }, y)
   const expectStyle = async (theme, title) => {
     await page.getByRole('group', {name: 'TV preview controls'}).getByText(title, {exact:true}).waitFor()
-    assert.equal(await phone.getAttribute('href'), '#guest-remote')
+    assert.equal(await phone.getAttribute('href'), '#guest-phone')
     assert(await builder.isVisible())
   }
   for (const path of ['/', '/digital-signage-for/short-term-rentals']) {
@@ -126,8 +126,8 @@ try {
     await dialog.waitFor({ state: 'hidden' })
   }
   await phone.click()
-  await page.waitForURL('**/#guest-remote')
-  await page.getByRole('navigation',{name:'TV remote'}).waitFor()
+  await page.waitForURL('**/#guest-phone')
+  await page.getByRole('navigation',{name:'Guide sections'}).waitFor()
   await page.goto(base+'/airbnb-welcome-book-generator/guest-demo?style=clay')
   await page.getByRole('link', {name:'Explore', exact:true}).click()
   const card = page.getByRole('article').filter({ has: page.getByText('Sponsored', {exact:true}) }).last()

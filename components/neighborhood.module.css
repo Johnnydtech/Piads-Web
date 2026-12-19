@@ -210,3 +210,24 @@
   border-radius: 50%;
   box-shadow: 0 2px 14px #12231530;
 }
+.offer {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  border: 1px dashed #688457;
+  background: #eef5dc;
+  border-radius: 14px;
+  color: #123c2e;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.offer strong {
+  font-weight: 650;
+  font-size: 1.12em;
+}
+.offer b {
+  letter-spacing: 0.09em;
+}
+.offer small {
+  font-size: 0.83em;
+}

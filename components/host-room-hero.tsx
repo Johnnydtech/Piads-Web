@@ -21,14 +21,14 @@ import { RoomSource } from "./room-source";
 import { Discovery, Neighborhood } from "./neighborhood";
 import { WelcomeScreen } from "./welcome-screen";
 import type { RoomPreview } from "@/lib/room-preview";
-import { TVView, type Controls } from "./stay-remote";
+import { type PhoneGuide } from "./phone-guide";
 import { sampleBook } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import { SAMPLE_SPONSOR } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
 import { trackCta } from "@/lib/analytics";
 import styles from "./host-room-hero.module.css";
 
 type Props = {
-  controller: Controls;
+  controller: PhoneGuide;
   style: SampleStyle;
   onStyleChange: (style: SampleStyle) => void;
   onTourChange: (style: SampleStyle) => void;
@@ -170,7 +170,7 @@ export function HostRoomHero({
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
   const current = tour.findIndex((item) => item.key === style);
-  const phoneUrl = "#guest-remote";
+  const phoneUrl = "#guest-phone";
   const picks =
     preview?.phone.picks ??
     sampleBook(style).picks.map((pick) =>
@@ -194,7 +194,7 @@ export function HostRoomHero({
   function showPhone() {
     arrival.current?.abort();
     dialog.current?.close();
-    const section = document.getElementById("guest-remote");
+    const section = document.getElementById("guest-phone");
     section?.scrollIntoView({
       block: "center",
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -311,7 +311,6 @@ export function HostRoomHero({
           data={{ ...preview.tv, guest_panel_style: panelStyle }}
           paused={paused || selected !== null || (!large && expanded)}
           onPick={openPlace}
-          remote
           guideUrl={controller.url}
         />
         {preview.credit && (
@@ -335,8 +334,8 @@ export function HostRoomHero({
       </button>
       <button
         type="button"
-        aria-label="Try the remote"
-        title="Try the remote"
+        aria-label="Try the phone guide"
+        title="Try the phone guide"
         onClick={showPhone}
       >
         <Smartphone />
@@ -413,7 +412,7 @@ export function HostRoomHero({
             <div className={styles.options}>
               <button onClick={edit}>Change rental</button>
               <button onClick={showPhone}>
-                <Smartphone /> Try the remote
+                <Smartphone /> Try the phone guide
               </button>
             </div>
           ) : (
@@ -441,7 +440,7 @@ export function HostRoomHero({
               personalScreen(false)
             ) : (
               <GuideScreen
-                remoteUrl={controller.url}
+                phoneUrl={controller.url}
                 onPick={openPlace}
                 style={style}
                 panelStyle={panelStyle}
@@ -464,7 +463,7 @@ export function HostRoomHero({
                 }
               />
             )}
-            {!loading && <TVView controls={controller} />}
+
             {loading && <Discovery />}
             <button
               disabled={loading}
@@ -482,7 +481,7 @@ export function HostRoomHero({
               className={styles.cue}
               type="button"
               onClick={showPhone}
-              aria-label="Explore the TV remote"
+              aria-label="Explore the phone guide"
             >
               <svg viewBox="0 0 68 64" fill="none" aria-hidden="true">
                 <path
@@ -528,14 +527,13 @@ export function HostRoomHero({
                 personalScreen(true)
               ) : (
                 <GuideScreen
-                  remoteUrl={controller.url}
+                  phoneUrl={controller.url}
                   onPick={openPlace}
                   style={style}
                   panelStyle={panelStyle}
                   paused={paused}
                 />
               ))}
-            {expanded && <TVView controls={controller} />}
           </div>
           <div className={styles.dialogActions}>
             {remote}
@@ -544,7 +542,7 @@ export function HostRoomHero({
             )}
             {!preview && (
               <a href={phoneUrl} onClick={() => dialog.current?.close()}>
-                Try the remote <ArrowUpRight />
+                Try the phone guide <ArrowUpRight />
               </a>
             )}
             <button className={styles.action} onClick={edit}>

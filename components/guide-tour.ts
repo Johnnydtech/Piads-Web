@@ -1,65 +1,50 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { RemoteView } from "@/lib/remote-view";
-
-// The animation previews views locally. It never issues a command to a paired phone.
+import type { BookStep } from "./stay-book";
 export const chapters = [
   [
-    "home",
+    "wifi",
     "One scan.",
-    "Your phone is the remote.",
-    "Scan the code on the TV or try the phone here.",
-  ],
-  [
-    "remote",
-    "Take control.",
-    "Right from your phone.",
-    "Use the arrows and OK to choose an app, or jump straight to the guide.",
-  ],
-  [
-    "youtube",
-    "Movie night.",
-    "One tap back.",
-    "Guests can open supported apps and return to PiAds without scanning again.",
-  ],
-  [
-    "guides",
-    "The house guide.",
-    "Always at hand.",
-    "Check the house rules and checkout time without searching through messages.",
+    "Wi-Fi first.",
+    "Guests scan the TV code to see the network and password on their phone.",
   ],
   [
     "wifi",
-    "Getting online?",
     "Copy the password.",
-    "Guests can find the network and copy its password into Wi-Fi settings.",
+    "Join in Settings.",
+    "Guests connect in their phone’s Wi-Fi settings, then return to the same page.",
+  ],
+  [
+    "guides",
+    "Open the guest book.",
+    "Feel at home.",
+    "Your welcome, house notes and checkout details stay together on their phone.",
   ],
   [
     "nearby",
-    "Step outside.",
-    "Find a local favorite.",
-    "Explore the places around your rental, right from the sofa.",
+    "Your favorite places.",
+    "A tap away.",
+    "Share the places you recommend. Guests open directions straight from the guide.",
   ],
   [
     "offer",
     "Breakfast nearby.",
-    "A little extra.",
-    "Open the bakery offer and show the code at the counter.",
+    "A guest perk.",
+    "A labeled bakery offer sits alongside your picks. Guests can show the code at breakfast.",
   ],
   [
-    "home",
-    "Back home.",
-    "Ready to explore?",
-    "Try the remote yourself or browse the neighborhood below.",
+    "nearby",
+    "Out the door.",
+    "Guide in hand.",
+    "Guests keep your local picks on their phone. Try the guide or explore the neighborhood below.",
   ],
-] as const satisfies readonly (readonly [RemoteView, string, string, string])[];
-
+] as const satisfies readonly (readonly [BookStep, string, string, string])[];
 const ease = (n: number) => {
   const t = Math.min(1, Math.max(0, n));
   return t * t * (3 - 2 * t);
 };
 
-export function useRemoteTour(manual: boolean) {
+export function useGuideTour(manual: boolean) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [running, setRunning] = useState(false);
@@ -103,7 +88,7 @@ export function useRemoteTour(manual: boolean) {
       style.setProperty("--depth", String(depth));
       style.setProperty("--pair", String(zoom));
       style.setProperty("--enter", String(entry));
-      style.setProperty("--played", String(0.1 + 0.81 * fraction));
+
       style.setProperty(
         "--read",
         String(

@@ -20,7 +20,7 @@ try {
       : route.abort(),
   );
   page.on("pageerror", (error) => errors.push(error.message));
-  const story = page.locator("#guest-remote");
+  const story = page.locator("#guest-phone");
   for (const [width, height] of [
     [1280, 850],
     [1440, 740],
@@ -42,7 +42,7 @@ try {
         fraction,
       );
       await page.waitForFunction((f) => {
-        const el = document.querySelector("#guest-remote").parentElement;
+        const el = document.querySelector("#guest-phone").parentElement;
         return (
           Math.abs(el.getBoundingClientRect().top - f * innerHeight) < 2 &&
           Math.abs(
@@ -65,7 +65,7 @@ try {
             .querySelector("[data-home]")
             .firstElementChild.lastElementChild.getBoundingClientRect();
           const phone = el
-            .querySelector('[aria-label="Phone"]')
+            .querySelector('[aria-label="Your guest guide"]')
             .getBoundingClientRect();
           return {
             zoom: new DOMMatrix(getComputedStyle(qr).transform).a,
@@ -99,70 +99,59 @@ try {
     await page.waitForFunction(
       () =>
         document
-          .querySelector('#guest-remote [aria-label="Phone"]')
+          .querySelector('#guest-phone [aria-label="Your guest guide"]')
           ?.getBoundingClientRect().height > 0,
     );
-    const phone = story.getByRole("region", { name: "Phone" });
-    const navRemote = phone.getByRole("navigation", { name: "TV remote" });
-    const states = [
-      "home",
-      "remote",
-      "youtube",
-      "guides",
-      "wifi",
-      "nearby",
-      "offer",
-      "home",
-    ];
-    const visit = async (index) => {
-      await story.evaluate((stage, i) => {
-        const track = stage.parentElement;
-        const dy =
-          track.getBoundingClientRect().top +
-          ((i + 0.51) / 8) * (track.offsetHeight - stage.offsetHeight);
-        window.scrollBy({ top: dy, behavior: "instant" });
-      }, index);
-      await story.locator('[data-tour="' + states[index] + '"]').waitFor();
-      assert.equal(await story.getAttribute("data-chapter"), String(index));
-      const fits = await phone.evaluate(async (el) => {
-        await Promise.allSettled(
-          el.getAnimations({ subtree: true }).map((a) => a.finished),
-        );
-        const body = el.children[1],
-          panel = body.getBoundingClientRect();
-        return (
-          panel.left > 0 &&
-          panel.right < innerWidth &&
-          panel.bottom <= innerHeight &&
-          body.scrollHeight <= body.clientHeight + 1 &&
-          el.lastChild.getBoundingClientRect().bottom <= innerHeight
-        );
+    const phone = story.getByRole("article", { name: "Your guest guide" });
+    const navGuide = phone.getByRole("navigation", { name: "Guide sections" });
+    const states = ["wifi", "wifi", "guides", "nearby", "offer", "nearby"];
+    for (const [index, view] of states.entries()) {
+      await story.evaluate(
+        (el, p) => {
+          const track = el.parentElement;
+          window.scrollBy({
+            top:
+              track.getBoundingClientRect().top +
+              p * (track.offsetHeight - el.offsetHeight),
+            behavior: "instant",
+          });
+        },
+        (index + 0.51) / states.length,
+      );
+      await story.locator('[data-tour="' + view + '"]').waitFor();
+      await page.waitForFunction(
+        (i) =>
+          document.getElementById("guest-phone").dataset.chapter === String(i),
+        index,
+      );
+      await sleep(460);
+      if (process.env.SNAP_DIR)
+        await page.screenshot({
+          path: process.env.SNAP_DIR + "/book" + width + "-" + index + ".jpg",
+        });
+      const fit = await phone.evaluate((el) => {
+        const body = el.firstElementChild,
+          nav = el.lastElementChild.getBoundingClientRect(),
+          page = body.lastElementChild.getBoundingClientRect();
+        return [
+          body.scrollHeight - body.clientHeight,
+          page.left,
+          innerWidth - page.right,
+          nav.top - page.bottom,
+          innerHeight - nav.bottom,
+        ];
       });
-      assert(fits, "panel clipped " + states[index] + " at " + width);
-    };
-    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 5, 1]) await visit(i);
-    await phone.getByRole("button", { name: "Preview YouTube" }).click();
-    await phone.getByRole("button", { name: "Return to PiAds" }).waitFor();
-    await story.locator("[data-tour]").waitFor({ state: "detached" });
-    await sleep(160);
-    assert(
-      await phone.evaluate(
-        (el) =>
-          el.getBoundingClientRect().top < innerHeight &&
-          el.getBoundingClientRect().bottom > 0,
-      ),
-      "manual control moved offscreen",
-    );
-    await phone.getByRole("button", { name: "Return to PiAds" }).click();
-    await navRemote.getByRole("button", { name: "Remote" }).click();
-    await phone.getByRole("button", { name: "Right", exact: true }).click();
-    await phone.getByRole("button", { name: "Preview Prime Video" }).waitFor();
-    await phone.getByRole("button", { name: "Guide", exact: true }).click();
-    await phone.getByRole("heading", { name: "House guide" }).waitFor();
-    await navRemote.getByRole("button", { name: "Nearby" }).press("Enter");
+      assert(
+        fit[0] <= 4 && fit.slice(1).every((n) => n >= -2),
+        width + " " + view + " " + fit,
+      );
+    }
+    await navGuide.getByRole("button", { name: "Guest book" }).press("Enter");
+    await phone.getByRole("heading", { name: "Guest book" }).waitFor();
+    await phone.getByRole("button", { name: "Explore nearby" }).click();
     await phone.getByRole("button", { name: /Morning Bakery/ }).click();
     await phone.getByText("RISE", { exact: true }).waitFor();
-    await navRemote.getByRole("button", { name: "Home" }).click();
+    await navGuide.getByRole("button", { name: "Wi-Fi" }).click();
     assert(await story.evaluate((el) => el.scrollWidth <= el.clientWidth));
     assert.equal(
       await page.getByText("Between stays", { exact: true }).count(),
@@ -232,7 +221,7 @@ try {
   assert(
     await page
       .locator(
-        "#guest-remote *, #guest-neighborhood *, #pricing, #pricing *, #how-it-works *, [data-reveal]",
+        "#guest-phone *, #guest-neighborhood *, #pricing, #pricing *, #how-it-works *, [data-reveal]",
       )
       .evaluateAll((elements) =>
         elements.every((el) => !el.getAnimations().length),

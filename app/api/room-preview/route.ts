@@ -1,4 +1,3 @@
-import { allowedView } from "@/lib/remote-view";
 import { isIP } from "node:net";
 import { randomUUID } from "node:crypto";
 import { getCache } from "@vercel/functions";
@@ -103,20 +102,6 @@ export async function POST(request: Request) {
     return respond({ error: "Please retry from the PiAds homepage." }, 403);
   }
   const body = await request.json().catch(() => null);
-  if (body?.sample === true) {
-    try {
-      if (!(await checkBotId()).isHuman) return respond({}, 403);
-      const key = randomUUID();
-      await cache.set(
-        key,
-        { sample: true, expires: Date.now() + ttl * 1000 },
-        { ttl, name: "Sample remote" },
-      );
-      return respond({ key });
-    } catch {
-      return respond({}, 503);
-    }
-  }
   if (typeof body?.source !== "string" || body.source.length > 2048)
     return respond(
       { error: "Enter a rental address or an Airbnb listing link." },
@@ -248,10 +233,6 @@ export async function GET(request: Request) {
   }
   const session = await findSession(request);
   if (!session) return respond({ error: "Preview expired" }, 404);
-  if (new URL(request.url).searchParams.has("state")) {
-    const change = await cache.get("view-" + session.key).catch(() => null);
-    return respond({ change });
-  }
   return respond(session.phone ?? { sample: true });
 }
 
@@ -265,30 +246,4 @@ async function findSession(request: Request) {
   } | null;
   if (!item || !(item.expires > Date.now())) return null;
   return { ...item, key };
-}
-
-// A QR grants temporary control of one marketing preview only. Never send
-// commands to the live TV APIs or change saved guide content.
-export async function PATCH(request: Request) {
-  if (
-    request.headers.get("origin") !== new URL(request.url).origin ||
-    !request.headers.get("content-type")?.startsWith("application/json") ||
-    Number(request.headers.get("content-length")) > 128
-  )
-    return respond({}, 403);
-  const session = await findSession(request);
-  if (!session) return respond({}, 404);
-  const body = await request.json().catch(() => null);
-  if (!allowedView(body?.view, session.phone?.picks.length ?? 3))
-    return respond({}, 400);
-  const change = { view: body.view, id: randomUUID() };
-  try {
-    await cache.set("view-" + session.key, change, {
-      ttl: Math.max(1, Math.ceil((session.expires - Date.now()) / 1000)),
-      name: "Preview controls",
-    });
-    return respond(change);
-  } catch {
-    return respond({}, 503);
-  }
 }

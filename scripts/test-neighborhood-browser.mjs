@@ -83,7 +83,7 @@ try {
     await page.waitForTimeout(1000);
     await snap("discover");
     release();
-    const cue = page.getByRole("button", { name: "Explore the TV remote" });
+    const cue = page.getByRole("button", { name: "Explore the phone guide" });
     await cue.waitFor();
     if (motion) {
       const tv = page.locator("#start-guide [data-welcome-marquee]").first();
@@ -121,7 +121,7 @@ try {
     await snap("gallery");
     const target = page.locator("#guest-neighborhood");
     await page
-      .locator("#guest-remote")
+      .locator("#guest-phone")
       .getByRole("button", { name: "Nearby", exact: true })
       .click();
     await target.getByRole("button", { name: /Lakeside Walk/ }).click();

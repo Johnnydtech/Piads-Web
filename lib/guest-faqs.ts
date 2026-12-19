@@ -28,8 +28,8 @@ export const GUEST_FAQS = [
   },
   {
     question: "What happens when guests scan the TV code?",
-    answer: "One scan opens the remote in your phone’s browser. In this demo, tap Home, Guides, Wi-Fi or Nearby to change the TV preview. The Wi-Fi details and bakery offer are examples. Guests confirm joining a network in their phone settings.",
-    href: "/airbnb-welcome-book-generator/guest-demo?style=clay",
+    answer: "One scan opens Wi-Fi details. Guests join in their phone settings, then return to the guest book for house notes, checkout and your local recommendations. The preview uses a sample network and bakery offer.",
+    href: "/stay-preview?style=clay",
     linkLabel: "Try the guest experience",
   },
   {

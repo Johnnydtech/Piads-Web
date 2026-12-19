@@ -141,7 +141,7 @@ try {
     await start.getByText("Try again later").waitFor();
     assert.equal((await input.inputValue()) !== "", true);
     if (listing) await preview.click();
-    else await start.getByRole("button", { name: "Try the remote" }).click();
+    else await start.getByRole("button", { name: "Try the phone guide" }).click();
     await start
       .locator("[data-welcome-marquee]")
       .getByText("Nearby bakery", { exact: true })
@@ -156,13 +156,13 @@ try {
       0,
     );
     if (listing)
-      await start.locator('button[title="Try the remote"]').first().click();
+      await start.locator('button[title="Try the phone guide"]').first().click();
     const story = page
-      .locator("#guest-remote")
-      .getByRole("region", { name: "Phone" });
-    await story.getByRole("heading", { name: property, exact: true }).waitFor();
+      .locator("#guest-phone")
+      .getByRole("article", { name: "Your guest guide" });
+    await story.getByText(property, {exact:true}).waitFor();
     await story.getByRole("button", { name: "Nearby", exact: true }).click();
-    await story.getByRole("button", { name: "Nearby bakery" }).waitFor();
+    await story.getByText("Nearby bakery", {exact:true}).waitFor();
     await page
       .locator("#guest-neighborhood")
       .getByRole("button", { name: "Put it on my TV" })

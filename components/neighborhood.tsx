@@ -1,4 +1,4 @@
-import { Offer } from "./stay-remote";
+import { SAMPLE_SPONSOR } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
 import { useState } from "react";
 import {
   X,
@@ -179,6 +179,18 @@ export function Neighborhood({
           </a>
         )}
       </div>
+    </div>
+  );
+}
+export function Offer() {
+  return (
+    <div className={s.offer}>
+      <small>Sample sponsored offer</small>
+      <strong>{SAMPLE_SPONSOR.caption}</strong>
+      <span>
+        Show code <b>{SAMPLE_SPONSOR.code}</b> before paying.
+      </span>
+      <small>Demo only · Not redeemable</small>
     </div>
   );
 }

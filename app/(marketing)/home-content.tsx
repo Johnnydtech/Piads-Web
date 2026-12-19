@@ -5,7 +5,7 @@ import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
 import { ArrowUpRight, Plus, Minus } from "lucide-react";
 import styles from "./stays.module.css";
-import { useStayRemote } from "@/components/stay-remote";
+import { usePhoneGuide } from "@/components/phone-guide";
 import { ScanStory } from "@/components/scan-story";
 import { HostRoomHero } from "@/components/host-room-hero";
 import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
@@ -24,7 +24,7 @@ export function HomeContent({
   const style = chosenStyle ?? tourStyle;
   const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
   const [preview, setPreview] = useState<RoomPreview | null>(null);
-  const remote = useStayRemote(preview, style);
+  const phone = usePhoneGuide(preview, style);
   const [source, setSource] = useState("");
   const [connecting, setConnecting] = useState(false);
   function connect() {
@@ -51,7 +51,7 @@ export function HomeContent({
   return (
     <div className={styles.site} id="top">
       <HostRoomHero
-        controller={remote}
+        controller={phone}
         style={style}
         onStyleChange={chooseStyle}
         onTourChange={setTourStyle}
@@ -83,7 +83,7 @@ export function HomeContent({
         />
       )}
       <ScanStory
-        controls={remote}
+        controls={phone}
         key={preview ? "personal" : "sample"}
         theme={style}
         preview={preview}
