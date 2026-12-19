@@ -77,6 +77,19 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     console.log(width,'offer, scan, phone tour, manual navigation, rentals and device links passed')
   }
+  // A clipping wrapper must not become a second scroll container.
+  if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+    const book = page.locator('#experience [data-theme]').first()
+    for (const [fraction, finished] of [[0.1, false], [0.92, true]]) {
+      await book.evaluate((element, fraction) => {
+        const top = scrollY + element.getBoundingClientRect().top - innerHeight * (1 - fraction)
+        window.scrollTo({top, behavior:'instant'})
+      }, fraction)
+      await sleep(240)
+      const scale = await book.locator(':scope > div').first().evaluate(el => parseFloat(getComputedStyle(el).scale))
+      assert(finished ? scale === 1 : scale < 1, 'book pages should move with the viewport')
+    }
+  }
   await page.emulateMedia({reducedMotion:'reduce'})
   await progress(0)
   assert(await story.evaluate(el=>getComputedStyle(el.firstElementChild).position!=='sticky'))
