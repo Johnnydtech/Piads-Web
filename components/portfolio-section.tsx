@@ -1,5 +1,6 @@
 "use client";
 
+import { DeviceArt } from "./device-art";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -36,7 +37,7 @@ export function PortfolioSection() {
         className={styles.earn}
         aria-labelledby="revenue-title"
       >
-        <div className={styles.copy}>
+        <div data-reveal className={styles.copy}>
           <span>Back at The Willow House</span>
           <h2 id="revenue-title">
             A local favorite.
@@ -60,6 +61,10 @@ export function PortfolioSection() {
         </div>
         <figure className={styles.share}>
           <div className={styles.dial}>
+            <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="47" pathLength="100" stroke="#718c7e" strokeDasharray="29.5 70.5" strokeDashoffset="-70" />
+              <circle cx="50" cy="50" r="47" pathLength="100" stroke="var(--lime)" strokeDasharray="69.5 100" />
+            </svg>
             <span>Your property</span>
             <strong>$70</strong>
             <span>PiAds receives $30</span>
@@ -74,7 +79,7 @@ export function PortfolioSection() {
         className={styles.homes}
         aria-labelledby="portfolio-title"
       >
-        <div className={styles.copy} id="for-hosts">
+        <div data-reveal className={styles.copy} id="for-hosts">
           <span>Between stays</span>
           <h2 id="portfolio-title">
             Who’s arriving <em>next?</em>
@@ -122,7 +127,7 @@ export function PortfolioSection() {
         className={styles.setup}
         aria-labelledby="setup-title"
       >
-        <h2 id="setup-title">
+        <h2 id="setup-title" data-reveal>
           Choose your <em>device.</em>
         </h2>
         <p>
@@ -137,7 +142,7 @@ export function PortfolioSection() {
               prefetch={false}
               aria-label={name + " setup guide"}
             >
-              <span data-device={id} />
+              <DeviceArt device={id} />
               {name} <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           ))}

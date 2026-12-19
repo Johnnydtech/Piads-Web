@@ -50,20 +50,6 @@
 .site section[id] {
   scroll-margin-top: 28px;
 }
-.buttonDark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 27px;
-  min-height: 51px;
-  padding: 14px 22px;
-  border-radius: 7px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    background 0.2s,
-    transform 0.2s;
-}
 .section {
   max-width: 1300px;
   margin: 0 auto;
@@ -149,54 +135,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.finalCta {
-  text-align: center;
-  padding: 74px 25px 77px;
-  border-top: 1px solid #d7dfcf;
-  background: #edf1e4;
-}
-.ctaIcon {
-  display: grid;
-  place-items: center;
-  width: 55px;
-  height: 55px;
-  border-radius: 14px;
-  background: #dbe9b6;
-  color: var(--ink);
-  margin: 0 auto 24px;
-  transform: rotate(-5deg);
-}
-.finalCta .kicker {
-  font-size: 0.75rem;
-  margin-bottom: 22px !important;
-}
-.finalCta h2 {
-  font-size: clamp(2.8rem, 5vw, 5rem);
-}
-.buttonDark {
-  background: var(--ink);
-  color: #f5f9eb;
-  margin-top: 29px;
-}
-.buttonDark:hover {
-  background: #285841;
-  transform: translateY(-1px);
-}
-.ctaNote {
-  font-size: 0.75rem;
-  color: #68795d;
-  margin-top: 15px !important;
-}
-@keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @media (max-width: 900px) {
   .section {
     padding: 75px 30px;
@@ -256,20 +194,6 @@
   .faqItem [role="region"] > p {
     font-size: 0.875rem;
   }
-  .finalCta {
-    padding: 55px 23px 59px;
-  }
-  .finalCta .kicker {
-    font-size: 0.75rem;
-    letter-spacing: 0.09em;
-  }
-  .finalCta h2 {
-    font-size: 2.8rem;
-  }
-  .buttonDark {
-    font-size: 0.875rem;
-    gap: 20px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .site *,
@@ -279,20 +203,4 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
-}
-.moreLinks {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px 30px;
-  padding: 24px;
-}
-.moreLinks a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-}
-.moreLinks a:hover {
-  text-decoration: underline;
 }

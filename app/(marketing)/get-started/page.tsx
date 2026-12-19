@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown, Expand, Home, Megaphone, Monitor, Search, X } from "lucide-react";
 import { AMAZON_APPSTORE_URL, APPLE_TV_URL, APP_STORE_URL, GOOGLE_PLAY_URL, GUEST_URL, WEB_PLAYER_URL } from "@/lib/app-downloads";
+import { DeviceArt } from "@/components/device-art";
 import { deviceGuides, guidePath, type PlayerDevice } from "@/lib/device-guides";
 import { guides, type Audience } from "./walkthrough";
 import styles from "./setup.module.css";
@@ -107,12 +108,15 @@ function Walkthrough({ audience }: { audience: Audience }) {
 function Devices({ venue }: { venue: boolean }) {
   return (
     <section id="devices" className={styles.section}>
-      <h2>Choose your TV or player</h2>
+      <h2 data-reveal>Choose your TV or player</h2>
       <p>Open the setup guide for your device, or go straight to the player.</p>
       <ul className={styles.devices}>
         {deviceGuides.map(({ name, id }) => (
-          <li key={id}>
-            <a href={guidePath(id)} aria-label={name + " setup guide"}>{name} <ArrowUpRight size={19} /></a>
+          <li key={id} data-reveal>
+            <a href={guidePath(id)} aria-label={name + " setup guide"}>
+              <DeviceArt device={id} size="guide" />
+              <span>{name} <ArrowUpRight size={16} /></span>
+            </a>
             <a href={players[id][1]} target="_blank" rel="noreferrer">{players[id][0]}</a>
           </li>
         ))}
@@ -157,7 +161,7 @@ export default function GetStartedPage() {
   return (
     <div className={styles.root}>
       <div className={styles.wrap}>
-        <div className={styles.intro}>
+        <div className={styles.intro} data-reveal>
           <h1>Get started with PiAds</h1>
           <nav aria-label="Choose a setup guide" className={styles.roles}>
             {audiences.map(id => {
@@ -171,7 +175,7 @@ export default function GetStartedPage() {
         <Walkthrough key={audience} audience={audience} />
         {audience !== "advertisers" && <Devices venue={audience === "venues"} />}
         <section id="help" className={styles.section}>
-          <h2>Help for {guides[audience].label.toLowerCase()}</h2>
+          <h2 data-reveal>Help for {guides[audience].label.toLowerCase()}</h2>
           <label className={styles.search}>
             <Search size={20} />
             <input type="search" aria-label="Search answers" placeholder="Search answers" value={search}

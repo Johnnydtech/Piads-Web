@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
-import { ArrowUpRight, Monitor, Plus, Minus } from "lucide-react";
+import { ArrowUpRight, Plus, Minus } from "lucide-react";
 import styles from "./stays.module.css";
 import { ScanStory } from "@/components/scan-story";
 import { HostRoomHero } from "@/components/host-room-hero";
@@ -21,7 +21,7 @@ export function HomeContent({
   const style = chosenStyle ?? tourStyle;
   const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
   const guideUrl = `/airbnb-welcome-book-generator?panel=${panelStyle}&theme=${style}`;
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
     <div className={styles.site} id="top">
@@ -47,13 +47,17 @@ export function HomeContent({
         style={style}
         onStyleChange={chooseStyle}
         guideUrl={guideUrl}
+        onCreate={() => {
+          if (useCaseLanding)
+            trackOffer("use_case_offer_open", "short-term-rentals", { location: "footer" });
+        }}
       />
 
       <section
         className={`${styles.section} ${styles.faq}`}
         aria-labelledby="faq-title"
       >
-        <div>
+        <div data-reveal>
           <p className={styles.kicker}>COMMON QUESTIONS</p>
           <h2 id="faq-title">
             Hosting with <em>PiAds.</em>
@@ -64,7 +68,7 @@ export function HomeContent({
         </div>
         <div className={styles.faqItems}>
           {GUEST_FAQS.map(({ question, answer, href, linkLabel }, index) => (
-            <div className={styles.faqItem} key={question}>
+            <div className={styles.faqItem} data-reveal key={question}>
               <h3>
                 <button
                   type="button"
@@ -95,41 +99,6 @@ export function HomeContent({
         </div>
       </section>
 
-      <nav className={styles.moreLinks} aria-label="More about PiAds">
-        <a href="/digital-signage-for">
-          Explore other uses <ArrowUpRight size={16} />
-        </a>
-        <a href="/alternative-to">
-          Compare PiAds <ArrowUpRight size={16} />
-        </a>
-      </nav>
-      <section className={styles.finalCta}>
-        <span className={styles.ctaIcon}>
-          <Monitor size={28} />
-        </span>
-        <p className={styles.kicker}>YOUR FREE WELCOME BOOK</p>
-        <h2>
-          What should guests know
-          <br />
-          <em>before they arrive?</em>
-        </h2>
-        <a
-          className={styles.buttonDark}
-          href={guideUrl}
-          onClick={() => {
-            trackCta("Create your free welcome guide", "homepage_footer");
-            if (useCaseLanding)
-              trackOffer("use_case_offer_open", "short-term-rentals", {
-                location: "footer",
-              });
-          }}
-        >
-          Create your free welcome guide <ArrowUpRight size={19} />
-        </a>
-        <p className={styles.ctaNote}>
-          Verify your email to download the printable guide. No account needed.
-        </p>
-      </section>
     </div>
   );
 }

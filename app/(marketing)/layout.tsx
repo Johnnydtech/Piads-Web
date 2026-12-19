@@ -1,3 +1,4 @@
+import "./motion.css";
 import { MarketingChrome } from "@/components/layout/marketing-chrome";
 
 export default function MarketingLayout({

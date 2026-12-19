@@ -1,0 +1,25 @@
+.art {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  mix-blend-mode: multiply;
+  background: url(/stays/device-lineup.webp) 0 0 / 300% 200% no-repeat;
+}
+.lineup { width: 100%; }
+.guide { width: min(80%, 132px); margin-inline: auto; }
+.catalog { width: clamp(90px, 10vw, 135px); }
+.art[data-device="apple-tv"] { background-position: 50% 0; }
+.art[data-device="android-tv"] { background-position: 100% 0; }
+.art[data-device="chromecast"] { background-position: 0 100%; }
+.art[data-device="browser"] { background-position: 100% 100%; }
+.art[data-device="raspberry-pi"] {
+  background: url(/stays/piads-raspberry-pi.webp) center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art { transition: translate .35s ease, scale .35s ease; }
+  a:is(:hover, :focus-visible) .art,
+  article:is(:hover, :focus-within) .catalog {
+    translate: 0 -5px;
+    scale: 1.05;
+  }
+}

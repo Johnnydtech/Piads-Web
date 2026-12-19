@@ -13,7 +13,7 @@ export function Footer({ hostLanding, walkthrough }: { hostLanding?: boolean; wa
   return (
     <footer className={styles.footer}>
       <ChristmasTrim />
-      <div className={styles.footerIntro}>
+      <div className={styles.footerIntro} data-reveal>
         <div>
           <Brand light />
           <p>
@@ -32,20 +32,33 @@ export function Footer({ hostLanding, walkthrough }: { hostLanding?: boolean; wa
           </SignupLink>
         )}
       </div>
-      <div className={styles.footerColumns}>
-        {footerColumns.map((column) => (
-          <div key={column.heading}>
-            <h2>{column.heading}</h2>
-            <ul>
-              {column.links.map((link) => (
-                <li key={link.name}>
-                  <Link href={link.href}>{link.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {hostLanding ? (
+        <nav className={styles.hostLinks} aria-label="Host resources">
+          <Link href="/airbnb-welcome-book-generator">Free welcome book</Link>
+          <Link href="/devices">Supported devices</Link>
+          <Link href="/pricing">Screen plans</Link>
+          <Link href="/knowledge-base">Knowledge base</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/digital-signage-for">Other uses</Link>
+          <Link href="/alternative-to">Compare PiAds</Link>
+          <Link href="/about">About</Link>
+        </nav>
+      ) : (
+        <div className={styles.footerColumns}>
+          {footerColumns.map((column) => (
+            <div data-reveal key={column.heading}>
+              <h2>{column.heading}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.name}>
+                    <Link href={link.href}>{link.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} PiAds. All rights reserved.</span>
         <div>

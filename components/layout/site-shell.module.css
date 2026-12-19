@@ -493,3 +493,24 @@
   .roomHeader .actions { gap: 2px; padding: 4px; }
   .roomHeader .start { min-height: 40px; padding: 8px 14px; gap: 8px; }
 }
+.hostLinks {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 28px;
+  padding:24px 0;
+}
+.hostLinks a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:.94rem;
+}
+.hostLinks a:hover { text-decoration:underline; text-underline-offset:5px; }
+@media(max-width:600px) {
+  .hostLinks { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .hostLinks a { font-size:.86rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .footerCta svg { transition:transform .25s ease; }
+  .footerCta:is(:hover,:focus-visible) svg { transform: translate(2px,-2px); }
+}

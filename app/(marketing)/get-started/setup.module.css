@@ -131,7 +131,8 @@ body:has(.dialog[open]) { overflow: hidden; }
 .devices { margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .devices li { background: #fff; border-radius: 18px; padding: 18px 24px; border: 1px solid var(--line); }
 .devices a { display: flex; align-items: center; min-height: 44px; }
-.devices a:first-child { font-weight: 600; font-size: 1.3rem; letter-spacing: -.03em; justify-content: space-between; }
+.devices a:first-child { font-weight: 600; font-size: 1.3rem; letter-spacing: -.03em; flex-direction: column; align-items: stretch; }
+.devices a:first-child > span:last-child { display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:44px; }
 .devices a + a { color: var(--muted); font-size: .925rem; }
 .section > a { margin-top: 18px; }
 .search {
@@ -178,7 +179,8 @@ body:has(.dialog[open]) { overflow: hidden; }
   .roles svg { display: none; }
   .devices { gap: 8px; }
   .devices li { padding: 8px 10px; border-radius: 12px; }
-  .devices a:first-child { font-size: 1rem; }
+  .devices a:first-child { font-size: clamp(.875rem, 4vw, 1rem); }
+  .devices li { min-width:0; }
   .devices a + a { font-size: .82rem; }
   .section { padding: 36px 0; }
   .stage figcaption { font-size: .8rem; }

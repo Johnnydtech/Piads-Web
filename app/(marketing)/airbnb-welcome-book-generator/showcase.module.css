@@ -98,3 +98,39 @@
 
 .demoStyles { justify-content:center; }
 .demoBanner { align-items:center; padding-block: 9px 16px; }
+
+@media screen and (prefers-reduced-motion:no-preference) {
+  .collection { transition:background-color .45s ease; }
+  .collection::before { transition:background-color .45s ease; }
+  .tabs button { transition:background-color .25s, color .25s; }
+  @supports (animation-timeline:view()) {
+    /* The whole stack uses one timeline so the pages fan out together. */
+    .collection { view-timeline-name: --book; }
+    .backPage, .cover, .collectionPhone {
+      animation: openBook linear both;
+      animation-timeline: --book;
+      animation-range: entry 0% cover 42%;
+    }
+    .backPage { --offset: 26% 15%; --angle: 18deg; }
+    .cover { --offset: 10% 24%; --angle: 8deg; }
+    .collectionPhone {
+      --offset: 56% 36%;
+      --angle: -12deg;
+      animation-range: entry 12% cover 52%;
+    }
+    .sampleGrid > figure, .guestDemo > article section[id], .demoFooter {
+      animation: lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .guestDemo > article section[id]:focus-within { animation:none; }
+  }
+}
+@keyframes openBook {
+  from { translate:var(--offset); rotate:var(--angle); scale:.82; }
+  to { translate:0 0; rotate:0deg; scale:1; }
+}
+@keyframes lift {
+  from { opacity:.65; translate:0 20px; scale:.975; }
+  to { opacity:1; translate:0 0; scale:1; }
+}

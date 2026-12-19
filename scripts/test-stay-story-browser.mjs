@@ -65,6 +65,15 @@ try {
     const nav = page.getByRole('navigation',{name:'Device setup guides'})
     assert.deepEqual(await nav.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),
       ['fire-tv','apple-tv','android-tv','chromecast','raspberry-pi','browser'].map(id=>'/knowledge-base/'+id+'-setup'))
+    const pi = nav.locator('[data-device="raspberry-pi"]')
+    assert(await pi.evaluate(el => getComputedStyle(el).backgroundImage.includes('piads-raspberry-pi.webp')))
+    assert.equal(await page.locator('main a[href^="/airbnb-welcome-book-generator?panel="]:not(dialog a)').count(), 2)
+    await page.getByRole('navigation', {name:'Host resources'}).waitFor()
+    const faq = page.locator('#question-0')
+    await faq.press('Enter')
+    await page.locator('#answer-0').waitFor()
+    await faq.press('Enter')
+    await page.locator('#answer-0').waitFor({state:'hidden'})
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     console.log(width,'offer, scan, phone tour, manual navigation, rentals and device links passed')
   }
@@ -73,6 +82,8 @@ try {
   assert(await story.evaluate(el=>getComputedStyle(el.firstElementChild).position!=='sticky'))
   await phone.getByRole('link',{name:'Explore'}).click()
   await visibleInPhone('The Morning Bakery')
+  assert(await page.locator('[data-reveal], #pricing circle, #experience [data-theme] > div, [data-device]')
+    .evaluateAll(elements => elements.every(el => !el.getAnimations().length)))
   assert.deepEqual(errors,[])
   console.log('Reduced motion and browser error checks passed')
 } finally {

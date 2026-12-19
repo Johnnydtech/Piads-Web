@@ -1,17 +1,12 @@
 import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL, APPLE_TV_URL, WEB_PLAYER_URL } from "@/lib/app-downloads";
+import { DeviceArt } from "@/components/device-art";
+import { guidePath } from "@/lib/device-guides";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SignupLink } from "@/components/signup-link";
 import { JsonLd, graph, breadcrumbs, faqPage } from "@/components/seo/json-ld";
 import { DEVICE_ANSWER } from "@/lib/product-answers";
-import {
-  Apple,
-  Monitor,
-  Tv,
-  Smartphone,
-  CircuitBoard,
-  ArrowRight,
-} from "lucide-react";
+import { Smartphone, ArrowRight } from "lucide-react";
 
 export const metadata = {
   alternates: { canonical: "/devices" },
@@ -22,60 +17,54 @@ export const metadata = {
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const players = [
   {
-    icon: Apple,
     name: "Apple TV",
     body: "On Apple TV HD or 4K running tvOS 17 or later, search the App Store for PiAds Player. Open it and pair with the code on the TV.",
     href: APPLE_TV_URL,
     label: "Open Apple TV App Store",
-    guide: "/knowledge-base/apple-tv-setup",
+    id: "apple-tv",
     guideLabel: "Apple TV setup guide",
   },
   {
-    icon: Tv,
     name: "Fire TV",
     body: "Install the PiAds player from the Amazon Appstore on a compatible Fire TV device. Use the pairing code to connect it to your screen in the dashboard.",
     href: AMAZON_APPSTORE_URL,
     label: "Open Amazon Appstore",
-    guide: "/knowledge-base/fire-tv-setup",
+    id: "fire-tv",
     guideLabel: "Fire TV setup guide",
   },
   {
-    icon: Tv,
     name: "Android TV",
     body: "Open Google Play on your Android TV, install PiAds Player and enter the code in your dashboard.",
     href: GOOGLE_PLAY_URL,
     label: "Open Google Play",
-    guide: "/knowledge-base/android-tv-setup",
+    id: "android-tv",
     guideLabel: "Android TV setup guide",
   },
   {
-    icon: Tv,
     name: "Google TV",
     body: "On a TV with Google TV built in or a Chromecast with Google TV, open Apps and search for PiAds Player.",
     href: GOOGLE_PLAY_URL,
     label: "Open Google Play",
-    guide: "/knowledge-base/chromecast-setup",
+    id: "chromecast",
     guideLabel: "Google TV and Chromecast setup guide",
   },
   {
-    icon: Monitor,
     name: "Web browser",
     body: "Use Play preview on a screen card to check content inside the dashboard. For browser playback as a connected screen, use the browser player option in the screen connection flow. Keep the browser open and the device awake.",
     href: WEB_PLAYER_URL,
     label: "Open web player",
-    guide: "/knowledge-base/browser-setup",
+    id: "browser",
     guideLabel: "Browser setup guide",
   },
   {
-    icon: CircuitBoard,
     name: "Raspberry Pi",
     body: "PiAds offers a Raspberry Pi player for dedicated displays. Confirm the supported board and installation image with PiAds before buying or configuring a device.",
     href: "/contact",
     label: "Ask about Raspberry Pi setup",
-    guide: "/knowledge-base/raspberry-pi-setup",
+    id: "raspberry-pi",
     guideLabel: "Raspberry Pi setup guide",
   },
-];
+] as const;
 const faqs = [
   {
     question: "Do I need a new TV?",
@@ -130,13 +119,15 @@ export default function DevicesPage() {
         </p>
       </section>
       <section className="container grid gap-6 pb-16 md:grid-cols-2">
-        {players.map(({ icon: Icon, name, body, href, label, guide, guideLabel }) => (
+        {players.map(({ id, name, body, href, label, guideLabel }) => (
           <article
-            key={name}
+            key={id} data-reveal
             className="flex flex-col rounded-3xl border bg-white p-7 md:p-9"
           >
-            <Icon className="mb-5 h-8 w-8" />
-            <h2 className="mb-4 font-display text-3xl">{name}</h2>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="font-display text-2xl sm:text-3xl">{name}</h2>
+              <DeviceArt device={id} size="catalog" />
+            </div>
             <p className="mb-6 text-muted-foreground">{body}</p>
             <div className="mt-auto flex flex-wrap gap-4">
               <Link
@@ -145,14 +136,12 @@ export default function DevicesPage() {
               >
                 {label}
               </Link>
-              {guide && (
-                <Link
-                  className="font-semibold underline underline-offset-4"
-                  href={guide}
-                >
-                  {guideLabel ?? "Setup details"}
-                </Link>
-              )}
+              <Link
+                className="font-semibold underline underline-offset-4"
+                href={guidePath(id)}
+              >
+                {guideLabel}
+              </Link>
             </div>
           </article>
         ))}
