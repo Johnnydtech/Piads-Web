@@ -1600,3 +1600,9 @@
   color: #183d32;
   scroll-margin-top: 100px;
 }
+
+.connectCard li p { overflow-wrap: anywhere; }
+.connectCard li a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 540px) {
+  .quickResultActions > button { width:100%; justify-content:center; }
+}

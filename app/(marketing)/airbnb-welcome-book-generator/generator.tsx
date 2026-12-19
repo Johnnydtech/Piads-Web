@@ -77,6 +77,10 @@ const API_URL = (
 const APP_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co"
 ).replace(/\/$/, "");
+// The Guest receiver is currently deployed only on the staging pair.
+const GUEST_HANDOFF = process.env.NEXT_PUBLIC_SITE_URL === "https://piads-host-staging.vercel.app"
+  && process.env.NEXT_PUBLIC_GUEST_URL === "https://piads-guest-staging.vercel.app/";
+const ACCOUNT_URL = GUEST_HANDOFF ? process.env.NEXT_PUBLIC_GUEST_URL! : APP_URL;
 const NEEDS_CAPTCHA = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -498,9 +502,9 @@ export function WelcomeBookGenerator({
       handoffWindow.current.focus();
       return;
     }
-    if (result.listing && !kit.propertyAddress?.trim()) {
+    if (!GUEST_HANDOFF && result.listing && !kit.propertyAddress?.trim()) {
       setPropertySection(0);
-      goStep(3);
+      goStep(0);
       setError("Add your exact property address in Your property before connecting this guide to a TV.");
       return;
     }
@@ -549,7 +553,11 @@ export function WelcomeBookGenerator({
         wifi_ssid: kit.wifiName, wifi_password: kit.wifiPassword,
         wifi_security: kit.wifiPassword ? "WPA" : "nopass", house_notes: notes }));
       const selectedImage = useArtwork && artwork ? artwork : photo;
-      if (selectedImage) form.append("image", await (await fetch(selectedImage)).blob(), "guide-artwork.jpg");
+      if (selectedImage) {
+        const image = await fetch(selectedImage, { signal: AbortSignal.timeout(15000) });
+        if (!image.ok) throw new Error("We couldn’t load your photo. Replace it in Design and try again.");
+        form.append("image", await image.blob(), "guide-artwork.jpg");
+      }
       const transfer = await generatorRequest("transfer", { method: "POST", headers: { Authorization: `Bearer ${verifiedToken}` }, body: form });
       draft.importToken = transfer.token;
     } catch (err) {
@@ -557,7 +565,10 @@ export function WelcomeBookGenerator({
       setError(err instanceof Error ? err.message : "We couldn’t import your guide. Please try again.");
       return;
     }
-    const app = new URL(APP_URL);
+    const handoff = GUEST_HANDOFF ? {
+      importToken: draft.importToken, propertyName: draft.propertyName, createdAt: draft.createdAt,
+    } : draft;
+    const app = new URL(ACCOUNT_URL);
     const nonce = crypto.randomUUID();
     const url = new URL("/welcome-import", app);
     url.searchParams.set("source", window.location.origin);
@@ -581,7 +592,7 @@ export function WelcomeBookGenerator({
         return;
       if (event.data.type === "piads:welcome-ready")
         popup!.postMessage(
-          { type: "piads:welcome-draft", request: nonce, draft },
+          { type: "piads:welcome-draft", request: nonce, draft: handoff },
           app.origin,
         );
       if (event.data.type === "piads:welcome-saved") {
@@ -657,7 +668,7 @@ export function WelcomeBookGenerator({
         {step !== 5 && <div className={styles.quickEditNav}>
           <button type="button" className={styles.secondary} disabled={artBusy || !!exportKind} onClick={() => goStep(5)}><ArrowLeft size={16}/> Back to my guide</button>
           <nav aria-label="Optional guide edits">
-            {[{id:4,label:"Design"},{id:0,label:"Local places"},{id:1,label:"House details"},{id:2,label:"Download options"}].map(item =>
+            {[{id:4,label:"Design"},{id:0,label:"Local places"},{id:1,label:"House details"},{id:2,label:"Download options"},{id:3,label:"Connect TV"}].map(item =>
               <button type="button" key={item.id} aria-current={step === item.id ? "page" : undefined} disabled={artBusy || !!exportKind} onClick={() => goStep(item.id)}>{item.label}</button>)}
           </nav>
         </div>}
@@ -665,7 +676,7 @@ export function WelcomeBookGenerator({
           {({ 5: "Your welcome guide is ready", 4: "Make the design yours", 0: "A welcome that feels like your place", 1: "The details guests need", 2: "Your guide, ready to share", 3: "Connect your TV" } as Record<number, string>)[step]}
         </h1>
         <p className={styles.stepDescription}>
-          {step === 5 ? "Your address, your selected style and nearby places are already inside. Changes are optional."
+          {step === 5 ? "Review your local picks, email yourself the free PDF or put your guide on a TV."
             : step === 4 ? "Change the style or add your own artwork. Your guide is already created."
             : step === 2 ? "Review your guide, then we’ll email you a private download link. No account needed."
             : step === 3 ? "Bring your welcome to your TV with PiAds."
@@ -678,7 +689,10 @@ export function WelcomeBookGenerator({
         )}
         {step === 5 && <>
           <div className={styles.quickResultActions}>
-            <button type="button" className={styles.primary} disabled={!!exportKind} onClick={() => download("kit")}>
+            <button type="button" className={styles.primary} disabled={!!exportKind} onClick={() => goStep(3)}>
+              <Monitor size={18}/> Connect my TV <ArrowRight size={18}/>
+            </button>
+            <button type="button" className={styles.secondary} disabled={!!exportKind} onClick={() => download("kit")}>
               {exportKind === "kit" ? <Loader2 size={18} className={styles.spin}/> : <Mail size={18}/>}
               {exportKind === "kit" ? "Preparing & emailing your PDF…" : deliverySent ? "Email my guide again" : "Email my free guide"}
             </button>
@@ -696,7 +710,7 @@ export function WelcomeBookGenerator({
           <div className={styles.quickExtras}>
             <button type="button" className={styles.textButton} onClick={() => goStep(1)}>Add Wi-Fi or house details</button>
             <button type="button" className={styles.textButton} onClick={() => goStep(4)}>Change design or add artwork</button>
-            {deliverySent && <button type="button" className={styles.textButton} onClick={() => goStep(3)}>Put this guide on my TV <ArrowRight size={16}/></button>}
+
           </div>
         </>}
         {step === 0 && (
@@ -1330,26 +1344,24 @@ export function WelcomeBookGenerator({
           <div className={styles.kitGrid}>
             <div className={styles.connectCard}>
               <Monitor size={30} />
-              <h3>Your guide is the starting point.</h3>
+              <h3>Take your guide to the TV</h3>
               <ol>
                 <li>
-                  <strong>Create your PiAds account</strong>
+                  <strong>Create an account or sign in</strong>
                   <p>
-                    Your design, Wi-Fi, house details and favorite local places come with you.
+                    Use the same email you verified for your guide{deliveryEmail ? " (" + deliveryEmail + ")" : ""}.
                   </p>
                 </li>
                 <li>
                   <strong>Confirm your property</strong>
                   <p>
-                    Sign up with the same email you verified for your guide. Review your property and create your first screen.
+                    Review the rental name and stay hours. If you already have properties, choose the right rental when pairing.
                   </p>
                 </li>
                 <li>
                   <strong>Connect your TV</strong>
                   <p>
-                    Open the PiAds player on a supported TV or streaming device,
-                    then enter its pairing code in the app. You can try a
-                    browser player first.
+                    Open the PiAds player on your TV. Enter its pairing code and keep your guide selected. <a href="/get-started#guest" target="_blank" rel="noopener noreferrer">See TV setup instructions</a>.
                   </p>
                 </li>
               </ol>
@@ -1365,7 +1377,7 @@ export function WelcomeBookGenerator({
                   </>
                 ) : (
                   <>
-                    Continue with my guide <ArrowRight size={18} />
+                    {!deliveryToken ? "Verify email to continue" : handoffState === "sent" ? "Return to PiAds" : GUEST_HANDOFF ? "Continue to PiAds Guest" : "Continue with my guide"} <ArrowRight size={18} />
                   </>
                 )}
               </button>
@@ -1376,16 +1388,14 @@ export function WelcomeBookGenerator({
                 </p>
               )}
               <p className={styles.fineprint}>
-                No card to start. Ongoing service is $10 per screen per month
-                without ads, or free when your screen qualifies for ad-supported
-                service.
+                {GUEST_HANDOFF ? "PiAds Guest is in private beta. TV pairing requires an invited account. Your PDF is free without an account." : "No card to start. See screen plans for ongoing TV service."}
               </p>
               <p className={styles.privacyNote}>
-                Your selected artwork and guest details transfer privately after you sign in. Import within 24 hours. Your account won’t be created until you sign up.
+                Your saved guide is available for 24 hours. Pairing adds it to a new TV. Existing screens stay as they are.
               </p>
               <a
                 className={styles.textButton}
-                href={hostSignupUrl(APP_URL, "short_term_rental")}
+                href={GUEST_HANDOFF ? ACCOUNT_URL : hostSignupUrl(APP_URL, "short_term_rental")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -1475,7 +1485,7 @@ export function WelcomeBookGenerator({
       <GeneratorAccess initialMarketingOptIn={marketingOptIn} verificationLabel={pendingAction === "kit" ? "Verify & email my guide" : pendingAction === "png" ? "Verify & email my TV image" : "Verify & continue"} key={`${pendingAction || "closed"}:${deliveryEmail}`} initialEmail={deliveryEmail} autoRequest={autoRequestEmail && pendingAction === "kit"} requirePhone={pendingAction === "art"} open={pendingAction !== null} onClose={() => { setPendingAction(null); setAutoRequestEmail(false); }} onVerified={(verifiedToken, verifiedEmail, hasPhone) => {
         const action = pendingAction; setDeliveryToken(verifiedToken); setDeliveryEmail(verifiedEmail); setDeliveryHasPhone(hasPhone); setAutoRequestEmail(false); setPendingAction(null);
         if (action === "art") void createArtwork(verifiedToken);
-        else if (action === "transfer") void connectTv(verifiedToken);
+        else if (action === "transfer") setError(""); // Open the new tab only on a user click, including in mobile Safari.
         else if (action) void download(action, verifiedToken);
       }} />
       <Dialog.Root

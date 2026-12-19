@@ -53,7 +53,7 @@ export default function GuideSplash(p: Props) {
         </fieldset>
         {p.error && <p className={s.error} role="alert">{p.error}</p>}
         {p.busy && <p className={s.note} role="status">{isListing ? "Importing your property photos and details, then finding nearby favorites. This can take up to two minutes." : "Finding your location and nearby favorites. Keep this page open."}</p>}
-        <p className={s.note}>No account. No card. Verify your email to get your download.<br/>Edit anything afterward. Wi-Fi and private house details are optional.</p>
+        <p className={s.note}>Verify your email for a free PDF. No account or card needed.<br/>To use the guide on a TV, continue to PiAds Guest after verification.</p>
       </form>
     </div>
     <figure className={s.product}>
