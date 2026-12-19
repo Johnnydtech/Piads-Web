@@ -18,6 +18,7 @@ import { GuestGuidePanel } from './GuestGuidePanel'
 // - container units scale the artwork for phone previews and PNG export.
 
 export interface WelcomePick {
+  sponsored?: boolean
   place_id: string
   name: string
   blurb?: string
@@ -34,6 +35,7 @@ export interface WelcomeScreenData {
   checkout_text: string
   guest_panel_style?: 'glass' | 'modern'
   background_url: string | null
+  streaming?: boolean
   picks: WelcomePick[]
   utc_offset_minutes?: number | null
   weather?: { temp_f?: number; condition?: string } | null
@@ -104,6 +106,7 @@ function PickTile({ pick }: { pick: WelcomePick }) {
         ) : (
           <div style={{ ...styles.tilePhoto, background: '#3A3129' }} />
         )}
+        {pick.sponsored && <span style={styles.badge}>Sponsored</span>}
         {pick.inset_photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pick.inset_photo_url} alt="" crossOrigin="anonymous" style={styles.tileInset} />
@@ -152,7 +155,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
               </div>
             ) : null}
 
-            {!frozen && <div style={styles.nowBlock}>
+            {!frozen && <div style={{ ...styles.nowBlock, ...(data.streaming && { marginTop: '2.4cqh' }) }}>
               <div style={styles.nowLine}>
                 <span>{now.time}</span>
                 {typeof data.weather?.temp_f === 'number' ? (
@@ -167,6 +170,17 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
                 {data.weather?.condition ? <span style={styles.nowMetaDim}> &middot; {data.weather.condition}</span> : null}
               </div>
             </div>}
+            {data.streaming && (
+              <div style={styles.apps} aria-label="Example streaming shortcuts">
+                {[
+                  ['NETFLIX','#121216','#ff2539'], ['YouTube','#fff','#161616'],
+                  ['prime video','#073555','#fff'], ['Disney+','#102851','#fff'],
+                  ['hulu','#20e584','#062115'], ['Spotify','#151515','#32df73'],
+                ].map(([name, background, color]) => (
+                  <span key={name} style={{ ...styles.app, background, color }}>{name}</span>
+                ))}
+              </div>
+            )}
           </div>
 
           <GuestGuidePanel panelStyle={data.guest_panel_style} sample frozen={frozen} url={sampleGuideUrl || SAMPLE_QR_VALUE} checkout={data.checkout_text} />
@@ -174,7 +188,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
 
         {picks.length > 0 ? (
           <div className="gw-picks" style={styles.picksRow}>
-            <div style={styles.picksLabel}>Local picks from your host</div>
+            <div style={styles.picksLabel}>{picks.some(p => p.sponsored) ? 'Around the neighborhood' : 'Local picks from your host'}</div>
             {frozen ? (
               <div style={styles.frozenRow}>
                 {picks.slice(0, FROZEN_PICKS).map((p) => (
@@ -331,6 +345,16 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'block',
     borderRadius: '0.833cqw',
     boxShadow: '0 10px 28px -10px rgba(12,9,6,.65)',
+  },
+  badge: {
+    position: 'absolute', left: '0.7cqw', top: '1.15cqh', background: '#fff',
+    borderRadius: '2cqw', font: '650 1.08cqw/1.3 ' + SANS, padding: '0.26cqw 0.68cqw', color: INK,
+  },
+  apps: { display: 'flex', gap: '0.65cqw', marginTop: '3.3cqh' },
+  app: {
+    font: '750 1.15cqw/1 ' + SANS, letterSpacing: '-0.045em', borderRadius: '0.7cqw',
+    display: 'grid', placeItems: 'center', width: '8.25cqw', height: '8.1cqh',
+    boxShadow: '0 4px 14px #0002',
   },
   tileInset: {
     position: 'absolute',

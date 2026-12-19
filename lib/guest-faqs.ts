@@ -1,0 +1,49 @@
+// Keep the rental landing pages and their structured data in sync.
+import { DEVICE_ANSWER } from "./product-answers";
+
+export const GUEST_FAQS = [
+  {
+    question: "How can my properties earn from local businesses?",
+    answer: "The sponsorship pilot lets a business pay for a labeled recommendation in an eligible rental’s guide. You review the placement for that property. Earnings depend on approved bookings and verified TV delivery. A phone scan doesn’t count as another paid TV play.",
+    href: "/contact",
+    linkLabel: "Ask about pilot availability",
+  },
+  {
+    question: "Can I use the guest guide without sponsors?",
+    answer: "Yes. Local sponsorships are optional and off by default. Guests can still open the guide, find Wi-Fi and see your own recommendations. Guest Welcome screens are excluded from programmatic ads.",
+    href: "/pricing",
+    linkLabel: "Explore screen plans",
+  },
+  {
+    question: "Can I manage multiple rentals?",
+    answer: "Choose A portfolio when setting up PiAds Guest. Add each property, then pair each TV with its property and room. Property managers can review arrivals, reservations and screen status in one workspace.",
+    href: "/get-started#guest",
+    linkLabel: "See the Guest walkthrough",
+  },
+  {
+    question: "What happens when guests scan the TV code?",
+    answer: "Their browser opens the property guide. Guests can copy the Wi-Fi password, check departure instructions and explore nearby places without giving you their email. The demo uses a fictional rental and sample Wi-Fi details.",
+    href: "/airbnb-welcome-book-generator/guest-demo?style=clay",
+    linkLabel: "Try the guest experience",
+  },
+  {
+    question: "Do I need an Airbnb connection?",
+    answer: "No. Add stays in PiAds Guest or import unavailable nights from an iCalendar file. Set a TV greeting separately if you want to welcome a guest by name.",
+  },
+  {
+    question: "Can guests use Netflix and other streaming apps?",
+    answer: "You can choose streaming shortcuts for your welcome screen. Guests use their own accounts. Services and playback depend on the device, browser and subscription.",
+  },
+  {
+    question: "Will PiAds work with the TVs I have?",
+    answer: DEVICE_ANSWER,
+    href: "/get-started#devices",
+    linkLabel: "Find your player",
+  },
+  {
+    question: "Can I try the guide before pairing a TV?",
+    answer: "Yes. Create a free printable welcome book with Wi-Fi details, house notes and nearby recommendations. Verify your email to download the PDF.",
+    href: "/airbnb-welcome-book-generator",
+    linkLabel: "Make a welcome book",
+  },
+];

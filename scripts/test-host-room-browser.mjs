@@ -29,6 +29,10 @@ try {
   for (const path of ['/', '/digital-signage-for/short-term-rentals']) {
     await page.goto(base + path)
     await page.evaluate(() => document.fonts.ready)
+    const hero = page.locator('section[aria-labelledby=hero-title]')
+    for (const service of ['NETFLIX', 'YouTube', 'prime video', 'Disney+', 'hulu', 'Spotify'])
+      assert.equal(await hero.getByText(service, { exact:true }).count(), 1)
+    await hero.getByText('Sponsored', {exact:true}).first().waitFor()
     const original = await preview.boundingBox()
     await expectStyle('clay', 'Retreat Journal')
     await scroll(600)
@@ -114,6 +118,12 @@ try {
   }
   await phone.click()
   await page.waitForURL('**/guest-demo?style=clay')
+  await page.getByRole('link', {name:'Explore', exact:true}).click()
+  const card = page.getByRole('article').filter({ has: page.getByText('Sponsored', {exact:true}) }).last()
+  assert.match(await card.innerText(), /The Morning Bakery/)
+  assert.match(await card.innerText(), /free coffee/)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.goBack()
   await page.goBack()
   await builder.click()
   await page.waitForURL('**/airbnb-welcome-book-generator?panel=*&theme=*')

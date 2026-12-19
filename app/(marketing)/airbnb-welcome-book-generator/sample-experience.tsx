@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CoverPage, WelcomeSignPage } from './kit'
+import { SAMPLE_SPONSOR } from './demo'
 import GuestGuide from './sample-guest-guide'
 import type { GuestGuideData } from './sample-guest-data'
 import { sampleBook, SAMPLE_STYLES, type SampleStyle } from './samples/sample-data'
@@ -15,7 +16,8 @@ export function sampleGuest(style: SampleStyle): GuestGuideData {
     design: { style: design.phoneStyle, artwork_url: design.art },
     wifi: { ssid: book.details.wifiName, password: book.details.wifiPassword, security: 'WPA' },
     checkout_text: book.checkout, house_notes: book.details.rules,
-    picks: book.picks,
+    sponsor: SAMPLE_SPONSOR,
+    picks: book.picks.filter(pick => pick.place_id !== 'demo-bakery'),
   }
 }
 

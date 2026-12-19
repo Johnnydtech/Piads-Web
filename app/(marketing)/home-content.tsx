@@ -22,13 +22,14 @@ import {
   Minus,
 } from "lucide-react";
 import styles from "./stays.module.css";
+import { ScanStory } from "@/components/scan-story";
 import { HostRoomHero } from "@/components/host-room-hero";
 import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
 import type { SampleStyle } from "./airbnb-welcome-book-generator/samples/sample-data";
 import { PortfolioSection } from "@/components/portfolio-section";
 import { INDUSTRIES } from "@/lib/industries";
 import { HomeGuidePreview } from "@/components/home-guide-preview";
-import { PRODUCT_FAQS } from "@/lib/product-answers";
+import { GUEST_FAQS } from "@/lib/guest-faqs";
 
 
 const guideIcons: Record<PlayerDevice, typeof Monitor> = {
@@ -80,6 +81,75 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         })}
       </nav>
 
+      <ScanStory theme={style} />
+
+      <section
+        className={styles.revenue}
+        id="pricing"
+        aria-labelledby="revenue-title"
+      >
+        <div className={styles.revenueCopy}>
+          <p className={styles.kicker}>LOCAL SPONSORSHIP PILOT</p>
+          <h2 id="revenue-title">
+            Your neighborhood,
+            <br />
+            <em>a source of income.</em>
+          </h2>
+          <p>
+            A bakery can pay to appear alongside your local picks. You choose which rentals participate
+            and review the sponsor. Your guests can take the offer with them when they scan the TV code.
+          </p>
+          <a className={styles.buttonLime} href="/contact" onClick={() => trackCta("Ask about the pilot", "homepage")}>
+            Ask about the pilot <ArrowUpRight size={19} />
+          </a>
+          <a className={styles.revenueDetails} href="/pricing">
+            View screen plans <ArrowUpRight size={15} />
+          </a>
+        </div>
+        <div className={styles.revenueCard}>
+          <div className={styles.revenueCardTop}>
+            <span>EXAMPLE PAYOUT</span>
+            <ShieldCheck size={21} />
+          </div>
+          <div className={styles.price}>
+            $70<span> to your property</span>
+          </div>
+          <p>On a $100 cleared sponsorship at a 70% share.</p>
+          <div className={styles.revenueSplit}>
+            <span>You keep</span>
+            <strong>
+              70<em>%</em>
+            </strong>
+          </div>
+          <div className={styles.splitBar}>
+            <span />
+            <span />
+          </div>
+          <div className={styles.splitLabels}>
+            <span>
+              <i /> Your property · 70%
+            </span>
+            <span>
+              <i /> PiAds · 30%
+            </span>
+          </div>
+          <ul>
+            <li>
+              <Check size={17} /> Local sponsors require approval
+            </li>
+            <li>
+              <Check size={17} /> Sponsored cards are clearly labeled
+            </li>
+            <li>
+              <Check size={17} /> No full-screen ad breaks in the guest guide
+            </li>
+          </ul>
+          <small>
+            Illustration only. The pilot is in testing. Earnings depend on bookings and verified delivery.
+          </small>
+        </div>
+      </section>
+
       <HomeGuidePreview style={style} onStyleChange={chooseStyle} guideUrl={guideUrl} />
 
       <PortfolioSection />
@@ -89,9 +159,9 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="hosting-title"
       >
         <div className={styles.hostingIntro}>
-          <p className={styles.kicker}>FOR RENTAL HOSTS</p>
+          <p className={styles.kicker}>FOR PROPERTY MANAGERS</p>
           <h2 id="hosting-title">
-            Update your TV
+            Update every TV
             <br />
             <em>between stays</em>
           </h2>
@@ -131,8 +201,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
               One place.
             </h3>
             <p>
-              Manage screens, playlists, and schedules from a single dashboard,
-              wherever your next check-in takes you.
+              See arrivals, reservations and TV status for all your rentals in PiAds Guest.
             </p>
             <div className={styles.propertyRows}>
               <div>
@@ -153,10 +222,10 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
           <article className={styles.wideFeature}>
             <ShieldCheck size={26} />
             <div>
-              <h3>Your space. Your standards.</h3>
+              <h3>Their favorite apps on the welcome screen.</h3>
               <p>
-                You choose your content and ad approval settings. Guests can switch
-                to their favorite streaming apps whenever they’re ready.
+                Choose shortcuts for Netflix, YouTube, Prime Video, Disney+, Hulu and Spotify.
+                Availability depends on the device. Guests use their own accounts.
               </p>
             </div>
           </article>
@@ -212,75 +281,6 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
       </section>
 
       <section
-        className={styles.revenue}
-        id="pricing"
-        aria-labelledby="revenue-title"
-      >
-        <div className={styles.revenueCopy}>
-          <p className={styles.kicker}>OPTIONAL LOCAL ADS</p>
-          <h2 id="revenue-title">
-            Good for your guests.
-            <br />
-            <em>Good for your business.</em>
-          </h2>
-          <p>
-            Introduce guests to local businesses you’re happy to recommend.
-            Offer qualifying marketplace ad slots, use PiAds free, and keep 70%
-            of cleared ad revenue.
-          </p>
-          <a className={styles.buttonLime} href={GUEST_URL} onClick={() => trackCta("Open PiAds Guest", "homepage")}>
-            Put your screen to work <ArrowUpRight size={19} />
-          </a>
-          <a className={styles.revenueDetails} href="/pricing">
-            Explore all pricing options <ArrowUpRight size={15} />
-          </a>
-        </div>
-        <div className={styles.revenueCard}>
-          <div className={styles.revenueCardTop}>
-            <span>THE PARTNER PLAN</span>
-            <ShieldCheck size={21} />
-          </div>
-          <div className={styles.price}>
-            $0<span>/ participating screen</span>
-          </div>
-          <p>With qualifying marketplace ad slots.</p>
-          <div className={styles.revenueSplit}>
-            <span>You keep</span>
-            <strong>
-              70<em>%</em>
-            </strong>
-          </div>
-          <div className={styles.splitBar}>
-            <span />
-            <span />
-          </div>
-          <div className={styles.splitLabels}>
-            <span>
-              <i /> Your venue · 70%
-            </span>
-            <span>
-              <i /> PiAds · 30%
-            </span>
-          </div>
-          <ul>
-            <li>
-              <Check size={17} /> Manual approval or optional Instant Book
-            </li>
-            <li>
-              <Check size={17} /> You choose when ads run
-            </li>
-            <li>
-              <Check size={17} /> Schedule ads alongside your content
-            </li>
-          </ul>
-          <small>
-            Revenue depends on approved campaigns, availability, and advertiser
-            demand. Earnings aren’t guaranteed.
-          </small>
-        </div>
-      </section>
-
-      <section
         className={`${styles.section} ${styles.faq}`}
         aria-labelledby="faq-title"
       >
@@ -296,7 +296,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
           </a>
         </div>
         <div className={styles.faqItems}>
-          {PRODUCT_FAQS.map(({ question, answer, href, linkLabel }, index) => (
+          {GUEST_FAQS.map(({ question, answer, href, linkLabel }, index) => (
             <div className={styles.faqItem} key={question}>
               <h3>
                 <button

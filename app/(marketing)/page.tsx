@@ -8,13 +8,13 @@ import {
   WEBSITE,
   faqPage,
 } from "@/components/seo/json-ld";
-import { PRODUCT_FAQS } from "@/lib/product-answers";
+import { GUEST_FAQS } from "@/lib/guest-faqs";
 import { SITE_URL } from "@/lib/site";
 import { SITE_SHARE_IMAGE } from "@/lib/brand";
 
-const title = "PiAds | Digital Signage & Guest Welcome Screens";
+const title = "PiAds Guest | Welcome TVs & Local Sponsorships for Property Managers";
 const description =
-  "PiAds turns TVs into digital signage and guest welcome screens. Share house guides, local recommendations, and business content from one simple dashboard.";
+  "Turn vacation rental TVs into welcome guides with streaming shortcuts, house details and local picks. Explore the optional local sponsorship pilot for property managers.";
 
 // Server wrapper: the homepage body is a client component (scroll-driven hero),
 // and client components cannot export metadata. Canonical + JSON-LD live here.
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={graph(WEBSITE, ORGANIZATION, SOFTWARE_APPLICATION, faqPage(PRODUCT_FAQS))} />
+      <JsonLd data={graph(WEBSITE, ORGANIZATION, SOFTWARE_APPLICATION, faqPage(GUEST_FAQS))} />
       <HomeContent />
     </>
   );

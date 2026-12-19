@@ -1,5 +1,5 @@
 import { HomeContent } from "../../home-content";
-import { PRODUCT_FAQS } from "@/lib/product-answers";
+import { GUEST_FAQS } from "@/lib/guest-faqs";
 
 import { StarterEditor } from "@/components/use-case-offers/starter-editor";
 import { OfferLink } from "@/components/use-case-offers/tracking";
@@ -53,7 +53,7 @@ export default function IndustryPage({
   const ind = industryBySlug(params.industry);
   if (!ind) notFound();
 
-  if (ind.slug === "short-term-rentals") return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"FAQPage",mainEntity:PRODUCT_FAQS.map(f=>({"@type":"Question",name:f.question,acceptedAnswer:{"@type":"Answer",text:f.answer}}))}).replace(/</g,"\\u003c")}}/><HomeContent useCaseLanding /></>;
+  if (ind.slug === "short-term-rentals") return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"FAQPage",mainEntity:GUEST_FAQS.map(f=>({"@type":"Question",name:f.question,acceptedAnswer:{"@type":"Answer",text:f.answer}}))}).replace(/</g,"\\u003c")}}/><HomeContent useCaseLanding /></>;
 
   const offer = offerForIndustry(ind.slug);
   const starter = starterOffer(ind.slug);

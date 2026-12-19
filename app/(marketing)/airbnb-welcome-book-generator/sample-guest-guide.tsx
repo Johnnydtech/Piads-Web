@@ -1,8 +1,8 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { ArrowUpRight, Check, Copy, Home, MapPin, Wifi } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Home, MapPin, Wifi, Clock3, Star, Store } from 'lucide-react'
 import {
   safeGuestUrl,
   wifiQrValue,
@@ -25,6 +25,15 @@ export default function GuestGuide({
   const artwork = safeGuestUrl(guide.design?.artwork_url)
   const manual = safeGuestUrl(guide.manual_url)
   const hasHouse = !!(guide.checkout_text || guide.house_notes.length || manual)
+  const [expired, setExpired] = useState('')
+  const until = guide.sponsor?.until
+  const sponsor = guide.sponsor && (until ? expired !== until && Date.parse(until) > Date.now() : true)
+    ? guide.sponsor : null
+  useEffect(() => {
+    if (!until) return
+    const timer = window.setTimeout(() => setExpired(until), Math.max(0, Date.parse(until) - Date.now()))
+    return () => clearTimeout(timer)
+  }, [until])
   const copy = async () => {
     const value =
       guide.wifi.security === 'nopass' ? guide.wifi.ssid : guide.wifi.password
@@ -49,14 +58,6 @@ export default function GuestGuide({
         </div>
       )}
       <header className={s.header}>
-        <div className={s.eyebrow}>A little guide to your stay</div>
-        <h1>{guide.property_name || 'Make yourself at home'}</h1>
-        <p>
-          {guide.welcome_message ||
-            (guide.guest_name
-              ? `Welcome, ${guide.guest_name}. Settle in and enjoy your stay.`
-              : 'Settle in. Everything you need is right here.')}
-        </p>
         {artwork && failedArtwork !== artwork && (
           <img
             className={s.artwork}
@@ -66,6 +67,14 @@ export default function GuestGuide({
             referrerPolicy="no-referrer"
           />
         )}
+        <div className={s.eyebrow}>Your stay</div>
+        <h1>{guide.property_name || 'Make yourself at home'}</h1>
+        <p>
+          {guide.welcome_message ||
+            (guide.guest_name
+              ? `Welcome, ${guide.guest_name}. Settle in and enjoy your stay.`
+              : 'Settle in. Everything you need is right here.')}
+        </p>
       </header>
       <nav className={s.nav} aria-label="Guide sections">
         <a href={`#${id}-wifi`}>
@@ -76,7 +85,7 @@ export default function GuestGuide({
             <Home size={16} /> Your stay
           </a>
         )}
-        {!!guide.picks.length && (
+        {(guide.picks.length > 0 || sponsor) && (
           <a href={`#${id}-explore`}>
             <MapPin size={16} /> Explore
           </a>
@@ -85,10 +94,10 @@ export default function GuestGuide({
       <div className={s.body}>
         <section id={`${id}-wifi`} className={s.wifi} data-ph-mask>
           <div className={s.sectionTop}>
-            <span className={s.eyebrow}>First, get connected</span>
+            <span className={s.eyebrow}>Network details</span>
             <Wifi size={22} />
           </div>
-          <h2>Your Wi-Fi</h2>
+          <h2>Wi-Fi</h2>
           {guide.wifi.ssid ? (
             <>
               <dl>
@@ -148,16 +157,16 @@ export default function GuestGuide({
         {hasHouse && (
           <section id={`${id}-house`} className={s.section}>
             <span className={s.eyebrow}>Good to know</span>
-            <h2>A comfortable stay</h2>
+            <h2>House guide</h2>
             {guide.checkout_text && (
               <div className={s.checkout}>
-                <h3>Before you leave</h3>
+                <h3><Clock3 size={17} /> Checkout</h3>
                 <p>{guide.checkout_text}</p>
               </div>
             )}
             {guide.house_notes.length > 0 && (
               <div>
-                <h3>A few house notes</h3>
+                <h3>House notes</h3>
                 <ul className={s.notes}>
                   {guide.house_notes.map((note, index) => (
                     <li key={index}>{note}</li>
@@ -179,12 +188,22 @@ export default function GuestGuide({
             )}
           </section>
         )}
-        {guide.picks.length > 0 && (
+        {(guide.picks.length > 0 || sponsor) && (
           <section id={`${id}-explore`} className={s.section}>
-            <span className={s.eyebrow}>Step outside</span>
-            <h2>Around the neighborhood</h2>
-            <p className={s.intro}>A few local favorites from your host.</p>
+            <h2>Nearby</h2>
             <div className={s.picks}>
+              {sponsor && (
+                <article className={s.spotlight}>
+                  {safeGuestUrl(sponsor.photo_url) ? (
+                    <img src={safeGuestUrl(sponsor.photo_url)} alt="" referrerPolicy="no-referrer" />
+                  ) : <Store size={32} />}
+                  <div>
+                    <span className={s.badge}>Sponsored</span>
+                    <h3>{sponsor.business}</h3>
+                    <p>{sponsor.caption}</p>
+                  </div>
+                </article>
+              )}
               {guide.picks.map((pick, index) => {
                 const map = safeGuestUrl(pick.map_url)
                 const photo = safeGuestUrl(pick.photo_url)
@@ -207,7 +226,7 @@ export default function GuestGuide({
                       {pick.blurb && <p>{pick.blurb}</p>}
                       {typeof pick.rating === 'number' && (
                         <p className={s.fine}>
-                          ★ {pick.rating.toFixed(1)} · Google
+                          <Star size={13} fill="currentColor" /> {pick.rating.toFixed(1)} · Google
                         </p>
                       )}
                       {map && (

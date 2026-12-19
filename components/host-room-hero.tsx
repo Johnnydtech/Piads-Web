@@ -213,10 +213,9 @@ export function HostRoomHero({
               story.current?.scrollIntoView({ block: "start" });
           }}
         >
-          <h1 id="hero-title">Your guest guide, on TV</h1>
+          <h1 id="hero-title">Earn from local picks on TV</h1>
           <p>
-            Welcome guests to your rental by name. Share Wi-Fi, checkout details
-            and your favorite local spots with one scan.
+            Property managers can welcome guests, share Wi‑Fi and earn a share of local sponsorships.
           </p>
           <div className={styles.links}>
             <a href={guideUrl} onClick={onCreate}>
@@ -230,8 +229,7 @@ export function HostRoomHero({
             </a>
           </div>
           <p className={styles.note}>
-            Free printable guide by email. TV display requires a{" "}
-            <a href="/pricing">screen plan</a>.
+            <a href="#pricing">Local sponsorship pilot</a> · Printable guide free by email
           </p>
         </div>
 

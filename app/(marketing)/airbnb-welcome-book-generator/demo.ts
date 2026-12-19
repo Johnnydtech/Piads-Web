@@ -16,3 +16,10 @@ export const DEMO_WELCOME: WelcomeScreenData = {
     { place_id: 'demo-walk', name: 'Coastal Walk', blurb: 'Take the scenic route at sunset', photo_url: '/guest-demo/coast.jpg' },
   ],
 }
+
+// Only the public tour uses this fictional placement. No booking or play event.
+export const SAMPLE_SPONSOR = {
+  business: 'The Morning Bakery',
+  caption: 'Warm cinnamon rolls from 7 am. Show this guide for a free coffee with breakfast.',
+  photo_url: '/guest-demo/bakery.jpg',
+}

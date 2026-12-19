@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowUpRight, Check, FileText, Monitor, Smartphone } from "lucide-react";
 import { BookCollection } from "@/app/(marketing)/airbnb-welcome-book-generator/sample-experience";
 import { SAMPLE_STYLES, sampleBook, type SampleStyle } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
-import { DEMO_WELCOME } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
+import { DEMO_WELCOME, SAMPLE_SPONSOR } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
 import { WelcomeScreen } from "./welcome-screen";
 import { trackCta } from "@/lib/analytics";
 import styles from "./home-guide-preview.module.css";
@@ -104,7 +104,10 @@ export function GuideScreen({ style, panelStyle, paused, background }: {
         welcome_message: book.message,
         checkout_text: book.checkout,
         background_url: book.photo || null,
-        picks: book.picks,
+        streaming: true,
+        picks: book.picks.map(pick => pick.place_id === 'demo-bakery'
+          ? { ...pick, sponsored: true, name: SAMPLE_SPONSOR.business, blurb: 'Coffee with breakfast' }
+          : pick),
       }}
       paused={paused}
       background={background}
