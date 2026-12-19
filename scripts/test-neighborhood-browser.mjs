@@ -57,6 +57,7 @@ try {
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
+      if (url.search === "?sample") return route.fulfill({ json: {} });
       if (url.pathname === "/api/room-preview") {
         await gate;
         return route.fulfill({ json: { tv, phone, key: "test" } });
@@ -82,7 +83,7 @@ try {
     await page.waitForTimeout(1000);
     await snap("discover");
     release();
-    const cue = page.getByRole("button", { name: "Scroll to explore" });
+    const cue = page.getByRole("button", { name: "Explore the TV remote" });
     await cue.waitFor();
     await page.waitForTimeout(1750);
     await snap("zoom");
@@ -105,12 +106,17 @@ try {
     await cue.click();
     await page.waitForTimeout(1200);
     await snap("gallery");
-    const target = motion ? page.locator("#guest-neighborhood") : dialog;
-    await target.getByRole("button", { name: "Next place" }).click();
+    const target = page.locator("#guest-neighborhood");
+    await page
+      .locator("#guest-remote")
+      .getByRole("button", { name: "Nearby", exact: true })
+      .click();
+    await target.getByRole("button", { name: /Lakeside Walk/ }).click();
     await target
       .getByRole("region", { name: "Neighborhood places" })
       .getByText("Lakeside Walk", { exact: true })
       .waitFor();
+    await page.keyboard.press("Escape");
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

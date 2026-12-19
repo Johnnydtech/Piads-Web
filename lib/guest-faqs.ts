@@ -28,7 +28,7 @@ export const GUEST_FAQS = [
   },
   {
     question: "What happens when guests scan the TV code?",
-    answer: "Their browser opens the property guide. Guests can copy the Wi-Fi password, check departure instructions and explore nearby places without giving you their email. The demo uses a fictional rental and sample Wi-Fi details.",
+    answer: "One scan opens the remote in your phone’s browser. In this demo, tap Home, Guides, Wi-Fi or Nearby to change the TV preview. The Wi-Fi details and bakery offer are examples. Guests confirm joining a network in their phone settings.",
     href: "/airbnb-welcome-book-generator/guest-demo?style=clay",
     linkLabel: "Try the guest experience",
   },

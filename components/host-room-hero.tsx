@@ -21,11 +21,14 @@ import { RoomSource } from "./room-source";
 import { Discovery, Neighborhood } from "./neighborhood";
 import { WelcomeScreen } from "./welcome-screen";
 import type { RoomPreview } from "@/lib/room-preview";
-import GuestGuide from "@/app/(marketing)/airbnb-welcome-book-generator/sample-guest-guide";
+import { TVView, type Controls } from "./stay-remote";
+import { sampleBook } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
+import { SAMPLE_SPONSOR } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
 import { trackCta } from "@/lib/analytics";
 import styles from "./host-room-hero.module.css";
 
 type Props = {
+  controller: Controls;
   style: SampleStyle;
   onStyleChange: (style: SampleStyle) => void;
   onTourChange: (style: SampleStyle) => void;
@@ -149,6 +152,7 @@ function useRoomZoom(onTourChange: Props["onTourChange"]) {
 }
 
 export function HostRoomHero({
+  controller,
   style,
   onStyleChange,
   onTourChange,
@@ -164,7 +168,18 @@ export function HostRoomHero({
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
   const current = tour.findIndex((item) => item.key === style);
-  const phoneUrl = `/airbnb-welcome-book-generator/guest-demo?style=${style}`;
+  const phoneUrl = "#guest-remote";
+  const picks =
+    preview?.phone.picks ??
+    sampleBook(style).picks.map((pick) =>
+      pick.place_id === "demo-bakery"
+        ? {
+            ...pick,
+            name: SAMPLE_SPONSOR.business,
+            blurb: SAMPLE_SPONSOR.caption,
+          }
+        : pick,
+    );
   const [loading, setLoading] = useState(false);
   const places = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -174,35 +189,19 @@ export function HostRoomHero({
   useEffect(() => {
     if (selected !== null) places.current?.showModal();
   }, [selected]);
-  function scrollToPlaces() {
-    const story = document.getElementById("guest-neighborhood");
-    const stage = story?.firstElementChild;
-    if (!story || !stage) return;
-    const distance = story.clientHeight - stage.clientHeight;
-    if (!distance && preview?.tv.picks.length) {
-      openPlace(0);
-      return;
-    }
-    window.scrollBy({
-      top:
-        story.getBoundingClientRect().top +
-        distance * (preview?.tv.picks.length ? 0.17 : 0.48),
-      behavior: distance ? "smooth" : "instant",
-    });
-    story.focus({ preventScroll: true });
-  }
-  const phone = useRef<HTMLDialogElement>(null);
-  const share = preview?.key
-    ? location.origin + "/stay-preview#" + preview.key
-    : null;
   function showPhone() {
     dialog.current?.close();
-    phone.current?.showModal();
-    phone.current?.lastElementChild?.scrollTo(0, 0);
+    const section = document.getElementById("guest-remote");
+    section?.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    section?.focus({ preventScroll: true });
   }
   function setup() {
     dialog.current?.close();
-    phone.current?.close();
     connect();
   }
   function edit() {
@@ -247,7 +246,8 @@ export function HostRoomHero({
           data={{ ...preview.tv, guest_panel_style: panelStyle }}
           paused={paused || selected !== null || (!large && expanded)}
           onPick={openPlace}
-          guideUrl={share}
+          remote
+          guideUrl={controller.url}
         />
         {preview.credit && (
           <span className={styles.credit}>{preview.credit} · Google Maps</span>
@@ -270,8 +270,8 @@ export function HostRoomHero({
       </button>
       <button
         type="button"
-        aria-label="Try the phone guide"
-        title="Try the phone guide"
+        aria-label="Try the remote"
+        title="Try the remote"
         onClick={showPhone}
       >
         <Smartphone />
@@ -342,13 +342,13 @@ export function HostRoomHero({
           <p aria-live="polite">
             {preview
               ? preview.tv.property_name
-              : "See your rental and nearby favorites on the TV and in a phone guide. Try it free before you sign up."}
+              : "See your rental and nearby favorites on the TV and on your phone. Try it free before you sign up."}
           </p>
           {preview ? (
             <div className={styles.options}>
               <button onClick={edit}>Change rental</button>
               <button onClick={showPhone}>
-                <Smartphone /> Try the phone guide
+                <Smartphone /> Try the remote
               </button>
             </div>
           ) : (
@@ -376,6 +376,8 @@ export function HostRoomHero({
               personalScreen(false)
             ) : (
               <GuideScreen
+                remoteUrl={controller.url}
+                onPick={openPlace}
                 style={style}
                 panelStyle={panelStyle}
                 paused={paused || expanded}
@@ -397,6 +399,7 @@ export function HostRoomHero({
                 }
               />
             )}
+            {!loading && <TVView controls={controller} />}
             {loading && <Discovery />}
             <button
               disabled={loading}
@@ -413,9 +416,9 @@ export function HostRoomHero({
             <button
               className={styles.cue}
               type="button"
-              onClick={scrollToPlaces}
+              onClick={showPhone}
+              aria-label="Explore the TV remote"
             >
-              <span>Scroll to explore</span>
               <svg viewBox="0 0 68 64" fill="none" aria-hidden="true">
                 <path
                   pathLength="1"
@@ -460,20 +463,23 @@ export function HostRoomHero({
                 personalScreen(true)
               ) : (
                 <GuideScreen
+                  remoteUrl={controller.url}
+                  onPick={openPlace}
                   style={style}
                   panelStyle={panelStyle}
                   paused={paused}
                 />
               ))}
+            {expanded && <TVView controls={controller} />}
           </div>
           <div className={styles.dialogActions}>
             {remote}
-            {!!preview?.tv.picks.length && (
+            {!!picks.length && (
               <button onClick={() => openPlace(0)}>Nearby places</button>
             )}
             {!preview && (
-              <a href={phoneUrl} target="_blank" rel="noreferrer">
-                Open phone guide <ArrowUpRight />
+              <a href={phoneUrl} onClick={() => dialog.current?.close()}>
+                Try the remote <ArrowUpRight />
               </a>
             )}
             <button className={styles.action} onClick={edit}>
@@ -491,34 +497,12 @@ export function HostRoomHero({
           if (event.target === event.currentTarget) places.current?.close();
         }}
       >
-        {preview && selected !== null && (
+        {selected !== null && (
           <Neighborhood
             initial={selected}
-            picks={preview.phone.picks}
+            picks={picks}
             close={() => places.current?.close()}
           />
-        )}
-      </dialog>
-      <dialog
-        ref={phone}
-        className={styles.phoneDialog}
-        aria-label="Your phone guide"
-      >
-        <div className={styles.phoneActions}>
-          <button className={styles.action} onClick={setup}>
-            Put it on my TV <ArrowUpRight />
-          </button>
-          <button
-            onClick={() => phone.current?.close()}
-            aria-label="Close phone guide"
-          >
-            <X />
-          </button>
-        </div>
-        {preview && (
-          <div className={styles.phoneContents} data-ph-mask>
-            <GuestGuide guide={preview.phone} />
-          </div>
         )}
       </dialog>
     </section>

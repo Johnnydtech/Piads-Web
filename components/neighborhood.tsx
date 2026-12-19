@@ -1,3 +1,4 @@
+import { Offer } from "./stay-remote";
 import { useState } from "react";
 import {
   X,
@@ -151,7 +152,11 @@ export function Neighborhood({
               <Star size={15} fill="currentColor" /> {item.rating}
             </span>
           )}
-          {item.blurb && <span>{item.blurb}</span>}
+          {item.place_id === "demo-bakery" ? (
+            <Offer />
+          ) : (
+            item.blurb && <span>{item.blurb}</span>
+          )}
         </div>
       </div>
       <div className={s.nav}>

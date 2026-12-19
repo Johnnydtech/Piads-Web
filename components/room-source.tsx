@@ -233,14 +233,14 @@ export function RoomSource({
       <div className={styles.options}>
         {input.trim() && !paused && !checking ? (
           <button type="submit" value="phone" disabled={disabled}>
-            <Smartphone /> Try the phone guide
+            <Smartphone /> Try the remote
           </button>
         ) : (
           <a href={phoneUrl}>
             <Smartphone />{" "}
             {paused || checking
-              ? "See a sample phone guide"
-              : "Try the phone guide"}
+              ? "Try the sample remote"
+              : "Try the remote"}
           </a>
         )}
         <a href="#pricing">How hosts earn</a>

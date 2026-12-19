@@ -1,46 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import GuestGuide from "../(marketing)/airbnb-welcome-book-generator/sample-guest-guide";
+import { useEffect, useRef, useState } from "react";
+import { StayRemote } from "@/components/stay-remote";
+import { sampleGuest } from "../(marketing)/airbnb-welcome-book-generator/sample-experience";
 import type { GuestGuideData } from "../(marketing)/airbnb-welcome-book-generator/sample-guest-data";
+import type { RemoteView } from "@/lib/remote-view";
 
 export default function StayPreview() {
-  const [phone, setPhone] = useState<GuestGuideData>();
-  const [error, setError] = useState("");
+  const [guide, show] = useState<GuestGuideData>();
+  const [view, setView] = useState<RemoteView>("home");
+  const [status, setStatus] = useState("Opening remote…");
+  const pending = useRef(Promise.resolve());
+  function choose(next: RemoteView) {
+    setView(next);
+    const key = location.hash.slice(1);
+    pending.current = pending.current.then(async () => {
+      try {
+        const res = await fetch("/api/room-preview", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "x-preview-key": key },
+          body: JSON.stringify({ view: next }),
+          signal: AbortSignal.timeout(6500),
+        });
+        setStatus(
+          res.ok
+            ? "TV preview remote"
+            : res.status === 404
+              ? "Preview expired"
+              : "TV unavailable · Try again",
+        );
+      } catch {
+        setStatus("TV unavailable · Try again");
+      }
+    });
+  }
   useEffect(() => {
     const controller = new AbortController();
+    const key = location.hash.slice(1);
     async function load() {
-      const key = location.hash.slice(1);
-      const response = await fetch("/api/room-preview", {
+      const r = await fetch("/api/room-preview", {
         headers: { "x-preview-key": key },
         cache: "no-store",
         signal: controller.signal,
       });
-      if (!response.ok) throw Error();
-      setPhone(await response.json());
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      if (controller.signal.aborted) return;
+      show(data.sample ? sampleGuest("clay") : data);
+      choose("home");
     }
     load().catch(() => {
       if (!controller.signal.aborted)
-        setError("This preview expired or is unavailable.");
+        setStatus("This preview expired or is unavailable.");
     });
-    return () => controller.abort();
+    const rePair = () => location.reload();
+    window.addEventListener("hashchange", rePair);
+    return () => {
+      window.removeEventListener("hashchange", rePair);
+      controller.abort();
+    };
   }, []);
   return (
-    <main className="mx-auto max-w-xl" data-ph-mask>
-      <p
-        role="status"
-        className="bg-[#153c32] p-3 text-center text-sm text-white"
-      >
-        {phone
-          ? "PiAds · Temporary guest preview"
-          : error || "Opening your guide…"}
-      </p>
-      {error && (
-        <a className="block p-6 text-center underline" href="/">
-          Create a new preview
-        </a>
+    <main
+      className="mx-auto max-w-md"
+      style={{ height: "100dvh" }}
+      data-ph-mask
+    >
+      {guide ? (
+        <StayRemote
+          controls={{ guide, view, choose, url: null }}
+          status={status}
+        />
+      ) : (
+        <p className="p-6" role="status">
+          {status}
+        </p>
       )}
-      {phone && <GuestGuide guide={phone} />}
     </main>
   );
 }

@@ -58,6 +58,7 @@ try {
     await ctx.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      if (url.search === "?sample") return route.fulfill({ json: {} });
       if (url.pathname === "/api/room-preview") {
         if (request.method() === "GET") {
           assert.equal(url.search, "?check=listing");
@@ -140,8 +141,7 @@ try {
     await start.getByText("Try again later").waitFor();
     assert.equal((await input.inputValue()) !== "", true);
     if (listing) await preview.click();
-    else
-      await start.getByRole("button", { name: "Try the phone guide" }).click();
+    else await start.getByRole("button", { name: "Try the remote" }).click();
     await start
       .locator("[data-welcome-marquee]")
       .getByText("Nearby bakery", { exact: true })
@@ -156,15 +156,17 @@ try {
       0,
     );
     if (listing)
-      await start
-        .locator('button[title="Try the phone guide"]')
-        .first()
-        .click();
-    const dialog = page.getByRole("dialog", { name: "Your phone guide" });
-    await dialog.getByText(property, { exact: true }).waitFor();
-    await dialog.getByRole("link", { name: "Explore" }).click();
-    await dialog.getByText("Nearby bakery", { exact: true }).waitFor();
-    await dialog.getByRole("button", { name: "Put it on my TV" }).click();
+      await start.locator('button[title="Try the remote"]').first().click();
+    const story = page
+      .locator("#guest-remote")
+      .getByRole("region", { name: "Phone" });
+    await story.getByRole("heading", { name: property, exact: true }).waitFor();
+    await story.getByRole("button", { name: "Nearby", exact: true }).click();
+    await story.getByRole("button", { name: "Nearby bakery" }).waitFor();
+    await page
+      .locator("#guest-neighborhood")
+      .getByRole("button", { name: "Put it on my TV" })
+      .click();
     await page
       .getByLabel("Email", { exact: true })
       .fill("host@example.invalid");

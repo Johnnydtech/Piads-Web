@@ -5,13 +5,14 @@ interface GuestGuidePanelProps {
   panelStyle?: string
   url?: string | null
   checkout?: string
+  remote?: boolean
   sample?: boolean
   frozen?: boolean
 }
 
 // Shared by the CMS, TV web player and landing page. A missing live URL
 // must never send guests to a sample property.
-export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: GuestGuidePanelProps) {
+export function GuestGuidePanel({ panelStyle, url, checkout, sample, remote, frozen }: GuestGuidePanelProps) {
   const modern = panelStyle === 'modern'
   const ready = url && new TextEncoder().encode(url).length <= 2331
   return (
@@ -20,11 +21,11 @@ export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: G
       <style dangerouslySetInnerHTML={{ __html: panelStyles }} />
       {!frozen && (
         <div className="gw-panel gw-invite">
-          <div className="gw-heading"><Wifi aria-hidden="true" />Wi-Fi &amp; house guide</div>
+          <div className="gw-heading"><Wifi aria-hidden="true" />{remote ? "TV remote" : "Wi-Fi & house guide"}</div>
           {ready ? (
             <>
               <QRCodeSVG
-                title={sample ? 'Open the sample guest guide' : 'Open the guest guide'}
+                title={remote ? 'Open the TV remote' : sample ? 'Open the sample guest guide' : 'Open the guest guide'}
                 value={url}
                 size={256}
                 level="M"
@@ -34,10 +35,10 @@ export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: G
               />
               <div className="gw-hint">
                 <Scan aria-hidden="true" />
-                {sample ? 'Scan for a sample guide' : 'Scan with your phone'}
+                {remote ? 'Scan once to pair' : sample ? 'Scan for a sample guide' : 'Scan with your phone'}
               </div>
             </>
-          ) : <div className="gw-hint">Guide not ready</div>}
+          ) : <div className="gw-hint">{remote ? "Try the remote below" : "Guide not ready"}</div>}
         </div>
       )}
       {checkout && (

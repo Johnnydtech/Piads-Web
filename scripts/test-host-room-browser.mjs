@@ -14,7 +14,7 @@ try {
   const preview = button('View guest guide on a larger TV')
   const remote = button('Expand TV preview')
   const dialog = page.getByRole('dialog', { name: 'Guest TV preview' })
-  const phone = page.locator('section[aria-labelledby=hero-title]').getByRole('link', { name: 'Try the phone guide', exact: true })
+  const phone = page.locator('section[aria-labelledby=hero-title]').getByRole('link', { name: 'Try the remote', exact: true })
   const builder = button('Preview my TV')
   const scroll = y => page.evaluate(async y => {
     window.scrollTo({ top: y, behavior: 'instant' })
@@ -22,7 +22,7 @@ try {
   }, y)
   const expectStyle = async (theme, title) => {
     await page.getByRole('group', {name: 'TV preview controls'}).getByText(title, {exact:true}).waitFor()
-    assert((await phone.getAttribute('href')).endsWith('style=' + theme))
+    assert.equal(await phone.getAttribute('href'), '#guest-remote')
     assert(await builder.isVisible())
   }
   for (const path of ['/', '/digital-signage-for/short-term-rentals']) {
@@ -49,7 +49,7 @@ try {
     await scroll(1040)
     await expectStyle('forest', 'Illustrated Stay')
     await scroll(0)
-    assert.match(await phone.getAttribute('href'), /style=forest$/)
+    assert(await page.locator('#start-guide img[data-current=true]').isVisible())
     await button('Pause local favorites').click()
     assert.equal(await page.locator('[data-welcome-marquee]').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused')
     await preview.click()
@@ -60,7 +60,7 @@ try {
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
     assert(await preview.evaluate(el => document.activeElement === el))
-    assert.match(await phone.getAttribute('href'), /style=coast$/)
+    assert(await page.locator('#start-guide img[data-current=true]').isVisible())
     await button('Next guide style').click()
     await expectStyle('clay', 'Retreat Journal')
     await scroll(0)
@@ -126,7 +126,9 @@ try {
     await dialog.waitFor({ state: 'hidden' })
   }
   await phone.click()
-  await page.waitForURL('**/guest-demo?style=clay')
+  await page.waitForURL('**/#guest-remote')
+  await page.getByRole('navigation',{name:'TV remote'}).waitFor()
+  await page.goto(base+'/airbnb-welcome-book-generator/guest-demo?style=clay')
   await page.getByRole('link', {name:'Explore', exact:true}).click()
   const card = page.getByRole('article').filter({ has: page.getByText('Sponsored', {exact:true}) }).last()
   assert.match(await card.innerText(), /The Morning Bakery/)
@@ -144,8 +146,7 @@ try {
   await copyOffer.press('Enter')
   await card.getByText('Touch and hold the code to copy it.').waitFor()
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await page.goBack()
-  await page.goBack()
+  await page.goto(base)
   await page.locator('#rental-source').fill('127.0.0.1')
   await builder.click()
   await page.getByRole('alert').filter({hasText:'street address'}).waitFor()

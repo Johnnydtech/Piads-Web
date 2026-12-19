@@ -68,7 +68,7 @@
 .info {
   padding: 4% 5% 0;
 }
-.info strong {
+.info > strong {
   font:
     400 clamp(26px, 8.5cqw, 49px)/1.02 var(--font-editorial),
     serif;

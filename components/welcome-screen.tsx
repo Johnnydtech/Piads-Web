@@ -128,7 +128,8 @@ function PickTile({ pick, preview, open }: { pick: WelcomePick; preview?: boolea
   )
 }
 
-export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background, onPick }: {
+export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background, onPick, remote }: {
+  remote?: boolean
   onPick?: (index: number) => void
   data: WelcomeScreenData
   frozen?: boolean
@@ -193,7 +194,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
             )}
           </div>
 
-          <GuestGuidePanel panelStyle={data.guest_panel_style} sample={guideUrl === undefined} frozen={frozen} url={guideUrl === undefined ? sampleGuideUrl || SAMPLE_QR_VALUE : guideUrl} checkout={data.checkout_text} />
+          <GuestGuidePanel remote={remote} panelStyle={data.guest_panel_style} sample={guideUrl === undefined} frozen={frozen} url={guideUrl === undefined ? sampleGuideUrl || SAMPLE_QR_VALUE : guideUrl} checkout={data.checkout_text} />
         </div>
 
         {picks.length > 0 ? (
