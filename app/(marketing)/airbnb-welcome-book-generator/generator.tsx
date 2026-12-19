@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import LocalFavoriteSearch from "@/components/LocalFavoriteSearch";
 import LocalFavoritesGallery from "@/components/LocalFavoritesGallery";
+import { guestHandoff as GUEST_HANDOFF, guestOrigin } from "@/lib/room-preview";
 import { sendWelcomeGuide } from "@/lib/send-welcome-guide";
 import GeneratorAccess, { generatorRequest } from "./GeneratorAccess";
 import FocusedGuide from "./FocusedGuide";
@@ -79,9 +80,7 @@ const APP_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co"
 ).replace(/\/$/, "");
 // The Guest receiver is currently deployed only on the staging pair.
-const GUEST_HANDOFF = process.env.NEXT_PUBLIC_SITE_URL === "https://piads-host-staging.vercel.app"
-  && process.env.NEXT_PUBLIC_GUEST_URL === "https://piads-guest-staging.vercel.app/";
-const ACCOUNT_URL = GUEST_HANDOFF ? process.env.NEXT_PUBLIC_GUEST_URL! : APP_URL;
+const ACCOUNT_URL = GUEST_HANDOFF ? guestOrigin : APP_URL;
 const NEEDS_CAPTCHA = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -1360,7 +1359,7 @@ export function WelcomeBookGenerator({
                 </p>
               )}
               <p className={styles.fineprint}>
-                {GUEST_HANDOFF ? "PiAds Guest is in private beta. TV pairing requires an invited account. Your PDF is free without an account." : "No card to start. See screen plans for ongoing TV service."}
+                {GUEST_HANDOFF ? "Sign in with the email you verified here to pair your TV. Your PDF is free without an account." : "No card to start. See screen plans for ongoing TV service."}
               </p>
               <p className={styles.privacyNote}>
                 Your saved guide is available for 24 hours. Pairing adds it to a new TV. Existing screens stay as they are.

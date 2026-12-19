@@ -58,7 +58,7 @@ export const guides: Record<Audience, Guide> = {
       },
       {
         title: "Pair your TV",
-        text: "Open PiAds Player on the TV. On your phone, go to TV screens → Pair a TV in Guest. Pick the property, room and welcome design. Enter the eight characters shown on the TV and select Pair TV.",
+        text: "Open PiAds Player on the TV. On your phone, go to TV screens → Pair a TV in Guest. Check the property and room. If you imported an Airbnb listing, “Your rental” is selected. Select “Choose another design” to switch. Without a listing, pick one of four designs. If you previewed an address, you can also select “Use your rental”. Enter the eight characters shown on the TV and select Pair TV.",
         image: start + "guest-pair.jpg",
         size: [1199, 985],
         alt: "Pair a TV in Guest with four welcome designs and a pairing code field",

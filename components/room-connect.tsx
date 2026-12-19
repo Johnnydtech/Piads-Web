@@ -8,7 +8,7 @@ import GeneratorAccess, {
 import access from "@/app/(marketing)/airbnb-welcome-book-generator/access.module.css";
 import {
   guestOrigin,
-  stagingGuest,
+  guestHandoff,
   type RoomPreview,
 } from "@/lib/room-preview";
 import { sendWelcomeGuide } from "@/lib/send-welcome-guide";
@@ -72,11 +72,13 @@ async function prepare(
 }
 
 export function RoomConnect({
+  fromListing,
   preview,
   panel,
   open,
   close,
 }: {
+  fromListing: boolean;
   preview: RoomPreview;
   panel: GuestPanelStyle;
   open: boolean;
@@ -89,7 +91,7 @@ export function RoomConnect({
   const previous = useRef<Window | null>(null);
   useEffect(() => () => cleanup.current?.(), []);
   async function connect() {
-    if (!verified || busy || !guestOrigin || !stagingGuest) return;
+    if (!verified || busy || !guestOrigin || !guestHandoff) return;
     if (previous.current && !previous.current.closed) {
       previous.current.focus();
       return;
@@ -107,7 +109,7 @@ export function RoomConnect({
       cleanup.current = sendWelcomeGuide(
         popup,
         guestOrigin,
-        handoff,
+        { ...handoff, preferPersonal: fromListing },
         () => {
           previous.current = popup;
           setBusy(false);

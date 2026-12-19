@@ -12,8 +12,8 @@ import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
 import type { SampleStyle } from "./airbnb-welcome-book-generator/samples/sample-data";
 import { PortfolioSection } from "@/components/portfolio-section";
 import { RoomConnect } from "@/components/room-connect";
-import { stagingGuest, type RoomPreview } from "@/lib/room-preview";
-import { rememberGuideSource } from "@/lib/guest-guide-start";
+import { guestHandoff, type RoomPreview } from "@/lib/room-preview";
+import { looksLikeListing, rememberGuideSource } from "@/lib/guest-guide-start";
 import { GUEST_FAQS } from "@/lib/guest-faqs";
 
 export function HomeContent({
@@ -43,9 +43,9 @@ export function HomeContent({
   function connect() {
     if (!preview) return;
     trackCta("Put it on my TV", "hero");
-    if (stagingGuest) setConnecting(true);
+    if (guestHandoff) setConnecting(true);
     else {
-      // The separate Guest receiver is currently only available on staging.
+      // Use the standalone builder when this deployment has no matching Guest receiver.
       try {
         rememberGuideSource(source);
       } catch {
@@ -83,6 +83,7 @@ export function HomeContent({
 
       {preview && (
         <RoomConnect
+          fromListing={looksLikeListing(source)}
           preview={preview}
           panel={panelStyle}
           open={connecting}
