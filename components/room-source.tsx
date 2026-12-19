@@ -18,11 +18,13 @@ export function RoomSource({
   loading,
   onLoading,
 }: {
-  phoneUrl: string;
+  phoneUrl?: string;
   onReady: (preview: RoomPreview, source: string, wantPhone: boolean) => void;
   loading: boolean;
   onLoading: (value: boolean) => void;
 }) {
+  const nearby = phoneUrl === undefined;
+  const [verify, setVerify] = useState(!nearby);
   const [ready, setReady] = useState(false);
   const [input, setInput] = useState("");
   const [authorized, authorize] = useState(false);
@@ -38,7 +40,7 @@ export function RoomSource({
   const [refreshKey, setRefreshKey] = useState(0);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [addressOnly, setAddressOnly] = useState(false);
-  const listing = LISTING_IMPORT && looksLikeListing(input);
+  const listing = !nearby && LISTING_IMPORT && looksLikeListing(input);
   // Validate the link locally. The availability check never sends it anywhere.
   let validListing = false;
   if (listing) {
@@ -107,6 +109,10 @@ export function RoomSource({
     const wantPhone = action === "phone";
     setError("");
     try {
+      if (nearby && looksLikeListing(input))
+        throw Error(
+          "Enter a street address and city here, or use your Airbnb link at the top of the page.",
+        );
       const source = guideSource(
         example ? "119 1/2 W Main St, Charlottesville, VA 22902, USA" : input,
       );
@@ -161,26 +167,37 @@ export function RoomSource({
     }
   }
   return (
-    <form className={styles.form} onSubmit={submit} data-ph-mask>
+    <form
+      className={styles.form}
+      data-nearby={nearby || undefined}
+      onSubmit={submit}
+      data-ph-mask
+    >
       <div className={styles.search}>
         <MapPin aria-hidden="true" />
         <input
           ref={field}
-          id="rental-source"
+          id={nearby ? "nearby-address" : "rental-source"}
           aria-label={
-            LISTING_IMPORT ? "Airbnb link or rental address" : "Rental address"
+            nearby
+              ? "Street address and city"
+              : LISTING_IMPORT
+                ? "Airbnb link or rental address"
+                : "Rental address"
           }
           placeholder={
-            LISTING_IMPORT && !addressOnly
+            !nearby && LISTING_IMPORT && !addressOnly
               ? "Airbnb link or rental address"
               : "Street address and city"
           }
           autoComplete="off"
           required
-          maxLength={2048}
+          maxLength={nearby ? 200 : 2048}
           value={input}
           readOnly={!ready || loading}
+          onFocus={() => setVerify(true)}
           onChange={(e) => {
+            setVerify(true);
             setInput(e.target.value);
             setAddressOnly(false);
             authorize(false);
@@ -193,12 +210,16 @@ export function RoomSource({
           type="submit"
         >
           {loading
-            ? "Building preview…"
+            ? nearby
+              ? "Finding places…"
+              : "Building preview…"
             : checking
               ? "Checking…"
               : paused
                 ? "Use an address"
-                : "Preview my TV"}{" "}
+                : nearby
+                  ? "Find places"
+                  : "Preview my TV"}{" "}
           <ArrowRight />
         </button>
       </div>
@@ -227,23 +248,25 @@ export function RoomSource({
           />
         </div>
       )}
-      <TurnstileWidget onToken={setCaptcha} resetKey={reset} />
+      {verify && <TurnstileWidget onToken={setCaptcha} resetKey={reset} />}
       {error && <p role="alert">{error}</p>}
-      <div className={styles.options}>
-        {input.trim() && !paused && !checking ? (
-          <button type="submit" value="phone" disabled={disabled}>
-            <Smartphone /> Try the phone guide
-          </button>
-        ) : (
-          <a href={phoneUrl}>
-            <Smartphone />{" "}
-            {paused || checking
-              ? "Try the sample guide"
-              : "Try the phone guide"}
-          </a>
-        )}
-        <a href="#pricing">How hosts earn</a>
-      </div>
+      {phoneUrl && (
+        <div className={styles.options}>
+          {input.trim() && !paused && !checking ? (
+            <button type="submit" value="phone" disabled={disabled}>
+              <Smartphone /> Try the phone guide
+            </button>
+          ) : (
+            <a href={phoneUrl}>
+              <Smartphone />{" "}
+              {paused || checking
+                ? "Try the sample guide"
+                : "Try the phone guide"}
+            </a>
+          )}
+          <a href="#pricing">How hosts earn</a>
+        </div>
+      )}
     </form>
   );
 }

@@ -730,3 +730,15 @@
 .story .tv:has([data-open-pick]) > div:first-child:has([data-open-pick]) {
   position: absolute;
 }
+
+.form[data-nearby] {
+  width: min(55%, 540px);
+  flex: none;
+  margin: 0;
+  color: #12382e;
+}
+@media (max-width: 820px) {
+  .form[data-nearby] {
+    width: 100%;
+  }
+}

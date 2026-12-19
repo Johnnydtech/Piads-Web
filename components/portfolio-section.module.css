@@ -33,6 +33,13 @@
   top: 0;
   min-height: 100svh;
 }
+@media (min-width: 761px) and (max-aspect-ratio: 5/4) {
+  .earn[data-scroll] .frame {
+    top: clamp(0px, 50svh - 33vw, 14svh);
+    min-height: min(100svh, 66vw);
+    padding-block: 6vw;
+  }
+}
 .copy {
   min-width: 0;
 }

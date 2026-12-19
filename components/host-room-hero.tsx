@@ -35,6 +35,8 @@ type Props = {
   panelStyle: GuestPanelStyle;
   onPanelChange: (style: GuestPanelStyle) => void;
   preview: RoomPreview | null;
+  loading: boolean;
+  onLoading: (value: boolean) => void;
   onReady: (result: RoomPreview, source: string) => void;
   onChangeRental: () => void;
   connect: () => void;
@@ -159,6 +161,8 @@ export function HostRoomHero({
   panelStyle,
   onPanelChange,
   preview,
+  loading,
+  onLoading,
   onReady,
   onChangeRental,
   connect,
@@ -182,7 +186,6 @@ export function HostRoomHero({
           }
         : pick,
     );
-  const [loading, setLoading] = useState(false);
   const places = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
   function openPlace(index: number) {
@@ -419,7 +422,7 @@ export function HostRoomHero({
             <RoomSource
               onReady={ready}
               loading={loading}
-              onLoading={setLoading}
+              onLoading={onLoading}
               phoneUrl={phoneUrl}
             />
           )}

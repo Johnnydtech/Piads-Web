@@ -10,6 +10,7 @@ import StayBook from "./stay-book";
 import type { PhoneGuide } from "./phone-guide";
 import { chapters, useGuideTour } from "./guide-tour";
 import { useScrollScenes } from "./use-scroll-scenes";
+import { RoomSource } from "./room-source";
 import { Neighborhood } from "./neighborhood";
 import s from "./scan-story.module.css";
 
@@ -18,7 +19,13 @@ export function ScanStory({
   preview,
   connect,
   controls,
+  loading,
+  onLoading,
+  onReady,
 }: {
+  loading: boolean;
+  onLoading: (value: boolean) => void;
+  onReady: (result: RoomPreview, source: string) => void;
   theme: SampleStyle;
   preview: RoomPreview | null;
   connect: () => void;
@@ -30,6 +37,20 @@ export function ScanStory({
   const sponsor = useScrollScenes(1);
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, select] = useState<number | null>(null);
+  function showPlaces(result: RoomPreview, source: string) {
+    const form = document.getElementById("nearby-address");
+    const inView =
+      form &&
+      form.getBoundingClientRect().bottom >= 0 &&
+      form.getBoundingClientRect().top < innerHeight;
+    onReady(result, source);
+    if (inView)
+      requestAnimationFrame(() => {
+        const results = document.getElementById("nearby-picks");
+        results?.focus({ preventScroll: true });
+        results?.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+  }
   const picks = [
     {
       place_id: "demo-bakery",
@@ -159,9 +180,45 @@ export function ScanStory({
             </button>
           </div>
         </section>
-        {picks.length > 1 && (
-          <div className={s.places}>
-            <h3>More places nearby</h3>
+        <section
+          id="nearby-picks"
+          className={s.places}
+          tabIndex={-1}
+          aria-labelledby="nearby-title"
+        >
+          <div className={s.finder}>
+            <div>
+              <h3 id="nearby-title">
+                {preview && picks.length > 1
+                  ? "Your local picks"
+                  : "What’s nearby?"}
+              </h3>
+              <p>
+                {!preview
+                  ? "No Airbnb link? Use your rental address."
+                  : picks.length > 1
+                    ? "These places are in your TV and phone previews."
+                    : "We couldn’t find nearby places here. Try a different street address and city."}
+              </p>
+            </div>
+            {preview && picks.length > 1 ? (
+              <a href="#start-guide">
+                See my TV preview <ArrowUpRight size={18} />
+              </a>
+            ) : (
+              <RoomSource
+                loading={loading}
+                onLoading={onLoading}
+                onReady={showPlaces}
+              />
+            )}
+          </div>
+          {!preview && (
+            <p className={s.caption}>
+              Sample picks for {controls.guide.property_name}
+            </p>
+          )}
+          {picks.length > 1 && (
             <div className={s.grid}>
               {picks.slice(1).map((pick, i) => (
                 <button
@@ -202,8 +259,8 @@ export function ScanStory({
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </section>
         <dialog
           ref={dialog}
           aria-label="Place details"

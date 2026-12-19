@@ -28,8 +28,18 @@ export function HomeContent({
   // Automatic TV slides shouldn't choose the sample shown in the phone tour.
   const walkthroughStyle = chosenStyle ?? "clay";
   const walkthrough = usePhoneGuide(preview, walkthroughStyle);
+  const [loading, setLoading] = useState(false);
   const [source, setSource] = useState("");
   const [connecting, setConnecting] = useState(false);
+  function showPreview(result: RoomPreview, input: string, location = "hero") {
+    setSource(input);
+    setPreview(result);
+    trackCta(location === "hero" ? "Preview my TV" : "Find places", location, { style });
+    if (useCaseLanding)
+      trackOffer("use_case_offer_open", "short-term-rentals", {
+        location,
+      });
+  }
   function connect() {
     if (!preview) return;
     trackCta("Put it on my TV", "hero");
@@ -66,15 +76,9 @@ export function HomeContent({
           setPreview(null);
           setSource("");
         }}
-        onReady={(result, input) => {
-          setSource(input);
-          setPreview(result);
-          trackCta("Preview my TV", "hero", { style });
-          if (useCaseLanding)
-            trackOffer("use_case_offer_open", "short-term-rentals", {
-              location: "hero",
-            });
-        }}
+        loading={loading}
+        onLoading={setLoading}
+        onReady={showPreview}
       />
 
       {preview && (
@@ -87,6 +91,9 @@ export function HomeContent({
       )}
       <ScanStory
         controls={walkthrough}
+        loading={loading}
+        onLoading={setLoading}
+        onReady={(result, input) => showPreview(result, input, "nearby")}
         key={preview ? "personal" : "sample"}
         theme={walkthroughStyle}
         preview={preview}
