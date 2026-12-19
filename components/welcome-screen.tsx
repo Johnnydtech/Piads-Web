@@ -347,8 +347,8 @@ const styles: Record<string, React.CSSProperties> = {
     boxShadow: '0 10px 28px -10px rgba(12,9,6,.65)',
   },
   badge: {
-    position: 'absolute', left: '0.7cqw', top: '1.15cqh', background: '#fff',
-    borderRadius: '2cqw', font: '650 1.08cqw/1.3 ' + SANS, padding: '0.26cqw 0.68cqw', color: INK,
+    position: 'absolute', left: '0.7cqw', top: '1.15cqh', background: '#e1f78d',
+    borderRadius: '2cqw', font: '700 1.32cqw/1.3 ' + SANS, padding: '0.26cqw 0.68cqw', color: INK,
   },
   apps: { display: 'flex', gap: '0.65cqw', marginTop: '3.3cqh' },
   app: {

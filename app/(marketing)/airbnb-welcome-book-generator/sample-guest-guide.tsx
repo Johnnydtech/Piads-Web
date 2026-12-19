@@ -14,10 +14,12 @@ export default function GuestGuide({
   guide,
   children,
   preview = false,
+  embedded = false,
 }: {
   guide: GuestGuideData
   children?: ReactNode
   preview?: boolean
+  embedded?: boolean
 }) {
   const id = useId().replace(/:/g, '')
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle')
@@ -68,7 +70,8 @@ export default function GuestGuide({
           />
         )}
         <div className={s.eyebrow}>Your stay</div>
-        <h1>{guide.property_name || 'Make yourself at home'}</h1>
+        {embedded ? <strong className={s.embeddedTitle}>{guide.property_name}</strong> :
+          <h1>{guide.property_name || 'Make yourself at home'}</h1>}
         <p>
           {guide.welcome_message ||
             (guide.guest_name

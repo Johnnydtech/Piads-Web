@@ -1,35 +1,156 @@
 "use client";
 
-import { ArrowUpRight, FileText, Monitor } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { trackCta } from "@/lib/analytics";
+import { deviceGuides, guidePath } from "@/lib/device-guides";
+import { GUEST_URL } from "@/lib/app-downloads";
 import styles from "./portfolio-section.module.css";
 
+const arrivals = [
+  {
+    home: "The Willow House",
+    guest: "Maya",
+    photo: "/guest-demo/art/illustrated-stay.jpg",
+  },
+  {
+    home: "The Coastal Retreat",
+    guest: "Alex",
+    photo: "/stays/coastal-retreat.webp",
+  },
+  {
+    home: "The Garden Loft",
+    guest: "Sam",
+    photo: "/guest-demo/art/weekend-postcard.jpg",
+  },
+];
+
 export function PortfolioSection() {
+  const [selected, select] = useState(0);
+  const arrival = arrivals[selected];
   return (
-    <section id="property-managers" className={styles.section} aria-labelledby="portfolio-title">
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>ONE HOME OR A WHOLE COLLECTION</p>
-        <h2 id="portfolio-title">Start with one guide.<br /><em>Make every stay yours.</em></h2>
-        <p>Try it with your next arrival. Create a guide that feels like your place, then bring it into PiAds when you’re ready to welcome guests on the TV.</p>
-        <p>Managing more than one property? Keep each home’s welcome, Wi-Fi and local favorites personal, while managing your screens from one dashboard.</p>
-        <a className={styles.contact} href="/contact" onClick={() => trackCta("Talk about your properties", "homepage_portfolio")}>Managing several properties? Let’s talk <ArrowUpRight size={18} aria-hidden="true" /></a>
-      </div>
-      <div className={styles.options}>
-        <article className={styles.guide}>
-          <div className={styles.cardTop}><FileText size={22} aria-hidden="true" /><span>START HERE · FREE</span></div>
-          <h3>Your place, in a little book.</h3>
-          <p>Add your address, choose a style and make the details yours. Verify your email to receive the finished PDF, with a Wi-Fi QR code for your guests.</p>
-          <a className={styles.primary} href="/airbnb-welcome-book-generator" onClick={() => trackCta("Create Free with Piads", "homepage_portfolio")}>Create Free with Piads <ArrowUpRight size={18} aria-hidden="true" /></a>
-          <span className={styles.note}>No PiAds account or TV required.</span>
-        </article>
-        <article className={styles.tv}>
-          <div className={styles.cardTop}><Monitor size={22} aria-hidden="true" /><span>WHEN YOU’RE READY · CONNECT A TV</span></div>
-          <h3>Let the welcome come to life.</h3>
-          <p>Bring your guide into your PiAds account. Pair a supported TV, share the phone guide through its QR code, and update guest details between stays.</p>
-          <a className={styles.textLink} href="/pricing" onClick={() => trackCta("Explore screen plans", "homepage_portfolio")}>Explore screen plans <ArrowUpRight size={18} aria-hidden="true" /></a>
-          <span className={styles.note}>Live TV service uses a PiAds screen plan.</span>
-        </article>
-      </div>
-    </section>
+    <>
+      <section
+        id="pricing"
+        className={styles.earn}
+        aria-labelledby="revenue-title"
+      >
+        <div className={styles.copy}>
+          <span>Back at The Willow House</span>
+          <h2 id="revenue-title">
+            A local favorite.
+            <br />
+            <em>A share for you.</em>
+          </h2>
+          <p>
+            Imagine the bakery pays $100 for a spot in your guide. At a 70%
+            share, your property earns $70 after verified TV delivery.
+          </p>
+          <p>
+            Local sponsorships are optional. You approve each sponsor for each
+            rental. The offer stays in local picks and never takes over the TV.
+          </p>
+          <a
+            href="/contact"
+            onClick={() => trackCta("Ask about the pilot", "homepage")}
+          >
+            Ask about the pilot <ArrowUpRight size={18} />
+          </a>
+        </div>
+        <figure className={styles.share}>
+          <div className={styles.dial}>
+            <span>Your property</span>
+            <strong>$70</strong>
+            <span>PiAds receives $30</span>
+          </div>
+          <figcaption>
+            Example only. Pilot bookings and earnings vary.
+          </figcaption>
+        </figure>
+      </section>
+      <section
+        id="property-managers"
+        className={styles.homes}
+        aria-labelledby="portfolio-title"
+      >
+        <div className={styles.copy} id="for-hosts">
+          <span>Between stays</span>
+          <h2 id="portfolio-title">
+            Who’s arriving <em>next?</em>
+          </h2>
+          <p>
+            Check arrivals and update the welcome on each TV from one dashboard.
+            Pick a rental to see its greeting.
+          </p>
+          <div
+            role="group"
+            aria-label="Sample rentals"
+            className={styles.choices}
+          >
+            {arrivals.map(({ home, photo }, i) => (
+              <button
+                key={home}
+                type="button"
+                aria-pressed={selected === i}
+                onClick={() => select(i)}
+              >
+                <img src={photo} alt="" loading="lazy" />
+                {home}
+                {selected === i && <Check size={18} />}
+              </button>
+            ))}
+          </div>
+          <a
+            href={GUEST_URL}
+            onClick={() => trackCta("Open PiAds Guest", "homepage")}
+          >
+            Set up your rental <ArrowUpRight size={18} />
+          </a>
+        </div>
+        <div className={styles.welcome} aria-live="polite" aria-atomic="true">
+          <div key={arrival.home}>
+            <img src={arrival.photo} alt="" loading="lazy" />
+            <span>{arrival.home}</span>
+            <strong>Welcome, {arrival.guest}.</strong>
+            <small>Make yourself at home.</small>
+          </div>
+        </div>
+      </section>
+      <section
+        id="how-it-works"
+        className={styles.setup}
+        aria-labelledby="setup-title"
+      >
+        <h2 id="setup-title">
+          Choose your <em>device.</em>
+        </h2>
+        <p>
+          Pick your player for download links and step-by-step pairing
+          instructions.
+        </p>
+        <nav className={styles.players} aria-label="Device setup guides">
+          {deviceGuides.map(({ id, name }) => (
+            <Link
+              key={id}
+              href={guidePath(id)}
+              prefetch={false}
+              aria-label={name + " setup guide"}
+            >
+              <span data-device={id} />
+              {name} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+        <p>
+          Live TV requires a <a href="/pricing">screen plan</a>. Streaming
+          shortcuts like Netflix and YouTube depend on the device and use your
+          guests’ accounts.
+        </p>
+        <a href="/get-started#guest">
+          See the setup guide <ArrowUpRight size={18} />
+        </a>
+      </section>
+    </>
   );
 }

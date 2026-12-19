@@ -2,7 +2,7 @@
 
 import { GuestPanelPicker, type GuestPanelStyle } from '@/components/GuestPanelPicker'
 import { useState } from "react";
-import { ArrowUpRight, Check, FileText, Monitor, Smartphone } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { BookCollection } from "@/app/(marketing)/airbnb-welcome-book-generator/sample-experience";
 import { SAMPLE_STYLES, sampleBook, type SampleStyle } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import { DEMO_WELCOME, SAMPLE_SPONSOR } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
@@ -23,8 +23,8 @@ export function HomeGuidePreview({ style, onStyleChange, guideUrl }: {
   return (
     <section id="experience" className={styles.section} aria-labelledby="guide-preview-title">
       <div className={styles.heading}>
-        <h2 id="guide-preview-title">On paper and on their phones</h2>
-        <p>Print a copy for the coffee table. Guests can scan the QR code on the TV to take your recommendations with them.</p>
+        <h2 id="guide-preview-title">Leave a copy on the coffee table</h2>
+        <p>Make a free printable welcome book to match the guide on your TV.</p>
       </div>
 
       <div className={styles.showcase}>
@@ -41,11 +41,6 @@ export function HomeGuidePreview({ style, onStyleChange, guideUrl }: {
             ))}
           </div>
           <p className={styles.description}>{selected.description}</p>
-          <ul className={styles.features}>
-            <li><FileText size={22} /><div><strong>A complete welcome book</strong><span>Seven pages for arrival, Wi-Fi, house essentials, local favorites and checkout.</span></div></li>
-            <li><Smartphone size={22} /><div><strong>A guide in their pocket</strong><span>Scan from the TV for Wi-Fi, house notes and local favorites in the same style.</span></div></li>
-            <li><Monitor size={22} /><div><strong>A welcome on the big screen</strong><span>Bring your guide into PiAds and connect a TV when you’re ready.</span></div></li>
-          </ul>
           <div className={styles.links}>
             <a href={`${GUIDE_URL}/samples?style=${style}`} onClick={() => trackCta("Browse the sample book", "homepage_preview", { style })}>Browse the sample book <ArrowUpRight size={16} /></a>
             <a href={phoneUrl} onClick={() => trackCta("Try the phone guide", "homepage_preview", { style })}>Try the phone guide <ArrowUpRight size={16} /></a>
@@ -111,7 +106,7 @@ export function GuideScreen({ style, panelStyle, paused, background }: {
       }}
       paused={paused}
       background={background}
-      sampleGuideUrl={`https://www.piads.co${GUIDE_URL}/guest-demo?style=${style}`}
+      sampleGuideUrl={`${(process.env.NEXT_PUBLIC_SITE_URL || "https://www.piads.co").replace(/\/$/, "")}${GUIDE_URL}/guest-demo?style=${style}`}
     />
   );
 }
