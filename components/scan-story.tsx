@@ -46,37 +46,39 @@ export function ScanStory({
         aria-labelledby="remote-title"
         data-ph-mask
       >
-        <div className={s.lead}>
-          <div className={s.words}>
-            <h2 id="remote-title">
-              One scan. <em>Your phone is the remote.</em>
-            </h2>
-            <p>
-              Scan the code on the TV or try the phone here. Tap Guides, Wi-Fi
-              or Nearby to change what’s on screen.
-            </p>
+        <div className={s.stage} data-home={controls.view === "home"}>
+          <div className={s.lead}>
+            <div className={s.words}>
+              <h2 id="remote-title">
+                One scan. <em>Your phone is the remote.</em>
+              </h2>
+              <p>
+                Scan the code on the TV once. Try Nearby on the phone to see
+                what’s around your rental.
+              </p>
+            </div>
+            <div className={s.tv}>
+              {preview ? (
+                <WelcomeScreen
+                  data={preview.tv}
+                  guideUrl={controls.url}
+                  remote
+                  paused={controls.view !== "home"}
+                />
+              ) : (
+                <GuideScreen
+                  style={theme}
+                  panelStyle="glass"
+                  remoteUrl={controls.url}
+                  paused={controls.view !== "home"}
+                />
+              )}
+              <TVView controls={controls} />
+            </div>
           </div>
-          <div className={s.tv} data-reveal>
-            {preview ? (
-              <WelcomeScreen
-                data={preview.tv}
-                guideUrl={controls.url}
-                remote
-                paused={controls.view !== "home"}
-              />
-            ) : (
-              <GuideScreen
-                style={theme}
-                panelStyle="glass"
-                remoteUrl={controls.url}
-                paused={controls.view !== "home"}
-              />
-            )}
-            <TVView controls={controls} />
+          <div className={s.device}>
+            <StayRemote controls={controls} />
           </div>
-        </div>
-        <div className={s.device} data-reveal>
-          <StayRemote controls={controls} />
         </div>
       </section>
       <section
@@ -91,8 +93,8 @@ export function ScanStory({
               Around <em>the neighborhood.</em>
             </h2>
             <p>
-              Tap a place to see the details. Local sponsors can offer your
-              guests a perk to show at the counter.
+              Open the bakery to see the offer guests can show at the counter,
+              or explore the other local picks.
             </p>
           </div>
           {preview ? (
@@ -110,7 +112,6 @@ export function ScanStory({
             <button
               key={pick.place_id}
               className={s.tile}
-              data-reveal
               aria-haspopup="dialog"
               onClick={() => select(i)}
             >

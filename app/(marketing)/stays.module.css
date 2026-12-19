@@ -206,3 +206,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep help within reach while questions scroll past. */
+@media (min-width: 901px) and (min-height: 540px) {
+  .faq > div:first-child {
+    position: sticky;
+    top: 15vh;
+    align-self: start;
+  }
+}

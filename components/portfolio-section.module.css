@@ -1,18 +1,26 @@
 .earn,
-.homes,
 .setup {
   padding: clamp(62px, 7vw, 120px) max(6%, calc(50% - 660px));
 }
-.earn,
-.homes {
+.earn {
   display: grid;
   align-items: center;
   gap: 7%;
   grid-template-columns: 42% 51%;
-}
-.earn {
   color: #f8f9f3;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#fbfaf4 50%, white 50%);
+}
+.earn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: #12392e;
+}
+.copy {
+  scroll-margin-top: 10vh;
 }
 .copy > span {
   display: block;
@@ -75,13 +83,13 @@
   line-height: 1.3;
 }
 .ring {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  fill:none;
-  stroke-width:5;
-  transform:rotate(-90deg);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 5;
+  transform: rotate(-90deg);
 }
 .dial strong {
   font-size: clamp(78px, 9vw, 128px);
@@ -94,117 +102,6 @@
 .share figcaption {
   font-size: 14px;
   color: #c9d7ce;
-}
-.homes {
-  background: #f0f0e6;
-  grid-template-columns: 38% 55%;
-}
-.choices {
-  display: grid;
-  gap: 4px;
-  margin-top: 20px;
-  max-width: 395px;
-}
-.choices button {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  background: none;
-  border: 1px solid transparent;
-  color: inherit;
-  padding: 7px 15px 7px 7px;
-  border-radius: 13px;
-  cursor: pointer;
-}
-.choices button:hover {
-  background: #fff8;
-}
-.choices button[aria-pressed="true"] {
-  background: white;
-  border-color: #a7b8a7;
-  box-shadow: 0 5px 18px #243f2710;
-}
-.choices button img {
-  width: 48px;
-  height: 39px;
-  border-radius: 7px;
-  object-fit: cover;
-}
-.choices button svg {
-  margin-left: auto;
-}
-.progress {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: #537c5d;
-  transform-origin: left;
-  animation: countdown 5s linear;
-}
-@keyframes countdown {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-.welcome {
-  position: relative;
-  border: clamp(5px, 0.6vw, 10px) solid #181918;
-  aspect-ratio: 16/9;
-  border-radius: 13px;
-  box-shadow: 0 25px 30px -10px #19312438;
-  overflow: hidden;
-  background: #253727;
-  container-type: inline-size;
-}
-.welcome > div {
-  height: 100%;
-  position: relative;
-  color: white;
-  background: linear-gradient(0deg, #101b18ed, #101b1840 62%, transparent);
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  padding: 7%;
-}
-.welcome img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-}
-.welcome img[data-active="true"] { opacity: 1; }
-.welcome button {
-  position: absolute;
-  top: 3%;
-  right: 2%;
-  display: grid;
-  place-items: center;
-  background: #0d231ccb;
-  color: white;
-  border-radius: 50%;
-  border: 1px solid #ffffff70;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-}
-.welcome button:focus-visible { outline-offset: -4px; }
-.welcome span {
-  font-size: 2.35cqw;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-.welcome strong {
-  font:
-    400 10cqw/1.25 var(--font-editorial),
-    Georgia,
-    serif;
-}
-.welcome small {
-  font-size: 3cqw;
 }
 .setup {
   text-align: center;
@@ -250,16 +147,12 @@
   }
 }
 @media (max-width: 760px) {
-  .homes,
   .earn {
     grid-template-columns: 1fr;
     gap: 32px;
   }
   .dial {
     width: min(76vw, 300px);
-  }
-  .choices {
-    max-width: none;
   }
   .players {
     margin: 30px auto;
@@ -271,50 +164,123 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .welcome img { transition: opacity .72s ease; }
-  .welcome img[data-active="true"] { animation: drift 5s ease-out both; }
-  .welcome[data-playing="false"] img { animation-play-state: paused; }
-  .welcome span, .welcome strong { animation: greet .68s ease-out both; }
-  .welcome strong { animation-delay: .1s; }
-  .choices button { transition: background-color .35s, box-shadow .35s; }
-  .choices button svg { animation: greet .35s ease-out; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .welcome,
-    .players a {
-      animation: arrive linear both;
+    .earn {
+      view-timeline-name: --earn;
+    }
+    .earn::before {
+      animation: expand linear both;
+      animation-timeline: --earn;
+      animation-range: entry 0% cover 32%;
+    }
+    .copy h2 em {
+      display: inline-block;
+      transform-origin: left center;
+      animation: emphasis linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 36%;
+      animation-range: entry 0% cover 28%;
     }
-    .dial { view-timeline-name: --share; }
-    .ring circle:last-child {
-      animation: draw linear both;
+    .dial {
+      view-timeline-name: --share;
+    }
+    .ring,
+    .ring circle:last-child,
+    .dial strong {
+      animation: revealShare linear both;
       animation-timeline: --share;
-      animation-range: entry 0% entry 95%;
+      animation-range: entry 0% cover 39%;
     }
-    .players a:nth-child(3n + 2) {
-      animation-range: entry 0% cover 41%;
+    .ring circle:last-child {
+      animation-name: draw;
     }
-    .players a:nth-child(3n + 3) {
-      animation-range: entry 0% cover 46%;
+    .dial strong {
+      animation-name: emphasis;
+      animation-range-start: cover 12%;
+    }
+    .players a {
+      view-timeline-name: --player;
+    }
+    .players [data-device] {
+      animation: unpack linear both;
+      animation-timeline: --player;
+      animation-range: entry 0% cover 34%;
+    }
+    .players a:nth-child(3n + 2) [data-device] {
+      animation-range-end: cover 38%;
+    }
+    .players a:nth-child(3n) [data-device] {
+      animation-range-end: cover 42%;
+    }
+    .players a:focus-visible [data-device] {
+      animation: none;
+    }
+    @media (min-width: 1041px) {
+      .players a {
+        --shift: -18%;
+      }
+      .players a:nth-child(-n + 3) {
+        --shift: 18%;
+      }
+      .players a:is(:first-child, :last-child) [data-device] {
+        animation-range-end: cover 43%;
+      }
+      .players a:is(:nth-child(3), :nth-child(4)) [data-device] {
+        animation-range-end: cover 29%;
+      }
     }
   }
 }
-@keyframes arrive {
+@keyframes expand {
   from {
-    opacity: 0.45;
-    transform: translateY(28px) scale(0.93);
+    transform: scaleX(0.93);
+    border-radius: 42px;
+  }
+  to {
+    transform: scaleX(1);
+    border-radius: 0;
   }
 }
 @keyframes draw {
-  from { stroke-dashoffset: 69.5; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 69.5;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
-
-@keyframes drift {
-  from { transform: scale(1.06); }
-  to { transform: scale(1); }
+@keyframes emphasis {
+  from {
+    transform: translateY(12px) scale(0.82);
+    opacity: 0.45;
+  }
+  75% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
 }
-@keyframes greet {
-  from { opacity: 0; transform: translateY(12px); }
+@keyframes revealShare {
+  from {
+    transform: rotate(-102deg) scale(0.76);
+  }
+  to {
+    transform: rotate(-90deg) scale(1);
+  }
+}
+@keyframes unpack {
+  from {
+    transform: translate(var(--shift, 0%), 18%) scale(0.66);
+    opacity: 0.45;
+  }
+  82% {
+    transform: translate(0, -2%) scale(1.02);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
 }
