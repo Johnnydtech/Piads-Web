@@ -14,6 +14,7 @@
 .input input:-webkit-autofill { -webkit-text-fill-color:#173f33; -webkit-box-shadow:inset 0 0 0 1000px white; }
 .input input:autofill { color:#173f33; box-shadow:inset 0 0 0 1000px white; }
 .form .styles { margin-bottom:16px; }
+.form label + .styles { margin-top:16px; }
 .styles legend { font-size:13px; font-weight:600; margin-bottom:8px; }
 .styles > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
 .styles label { position:relative; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:7px; padding:10px 4px; border:1px solid #ced8ca; border-radius:10px; font-size:11px; text-align:center; background:#fff9; }
