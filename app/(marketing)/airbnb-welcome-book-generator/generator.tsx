@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import LocalFavoriteSearch from "@/components/LocalFavoriteSearch";
 import LocalFavoritesGallery from "@/components/LocalFavoritesGallery";
+import { sendWelcomeGuide } from "@/lib/send-welcome-guide";
 import GeneratorAccess, { generatorRequest } from "./GeneratorAccess";
 import FocusedGuide from "./FocusedGuide";
 import GuidePreviewPanel from "./GuidePreviewPanel";
@@ -577,55 +578,14 @@ export function WelcomeBookGenerator({
     const handoff = GUEST_HANDOFF ? {
       importToken: draft.importToken, propertyName: draft.propertyName, createdAt: draft.createdAt,
     } : draft;
-    const app = new URL(ACCOUNT_URL);
-    const nonce = crypto.randomUUID();
-    const url = new URL("/welcome-import", app);
-    url.searchParams.set("source", window.location.origin);
-    url.searchParams.set("request", nonce);
-    popup.location.replace(url.toString());
     handoffWindow.current = popup;
-    setHandoffState("waiting");
-    const timeout = window.setTimeout(() => {
-      cleanup();
+    handoffCleanup.current = sendWelcomeGuide(popup, ACCOUNT_URL, handoff, () => {
+      setHandoffState("sent");
+      trackCta("Continue with my guide", "welcome-generator", { picks: picks.length });
+    }, message => {
       setHandoffState("idle");
-      setError(
-        "The app didn’t receive your guide. Keep this page open and try again.",
-      );
-    }, 30000);
-    function receive(event: MessageEvent) {
-      if (
-        event.origin !== app.origin ||
-        event.source !== popup ||
-        event.data?.request !== nonce
-      )
-        return;
-      if (event.data.type === "piads:welcome-ready")
-        popup!.postMessage(
-          { type: "piads:welcome-draft", request: nonce, draft: handoff },
-          app.origin,
-        );
-      if (event.data.type === "piads:welcome-saved") {
-        cleanup();
-        setHandoffState("sent");
-        trackCta("Continue with my guide", "welcome-generator", {
-          picks: picks.length,
-        });
-      }
-      if (event.data.type === "piads:welcome-error") {
-        cleanup();
-        setHandoffState("idle");
-        setError(
-          "The app couldn’t save your guide in this browser. Allow browser storage and try again.",
-        );
-      }
-    }
-    function cleanup() {
-      window.clearTimeout(timeout);
-      window.removeEventListener("message", receive);
-      handoffCleanup.current = null;
-    }
-    window.addEventListener("message", receive);
-    handoffCleanup.current = cleanup;
+      setError(message);
+    });
   }
 
   if (!workspace) return <>

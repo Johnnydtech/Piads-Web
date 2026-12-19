@@ -10,7 +10,9 @@ import { HostRoomHero } from "@/components/host-room-hero";
 import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
 import type { SampleStyle } from "./airbnb-welcome-book-generator/samples/sample-data";
 import { PortfolioSection } from "@/components/portfolio-section";
-import { HomeGuidePreview } from "@/components/home-guide-preview";
+import { RoomConnect } from "@/components/room-connect";
+import { stagingGuest, type RoomPreview } from "@/lib/room-preview";
+import { rememberGuideSource } from "@/lib/guest-guide-start";
 import { GUEST_FAQS } from "@/lib/guest-faqs";
 
 export function HomeContent({
@@ -20,7 +22,28 @@ export function HomeContent({
   const [chosenStyle, chooseStyle] = useState<SampleStyle | null>(null);
   const style = chosenStyle ?? tourStyle;
   const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
-  const guideUrl = `/airbnb-welcome-book-generator?panel=${panelStyle}&theme=${style}`;
+  const [preview, setPreview] = useState<RoomPreview | null>(null);
+  const [source, setSource] = useState("");
+  const [connecting, setConnecting] = useState(false);
+  function connect() {
+    if (!preview) return;
+    trackCta("Put it on my TV", "hero");
+    if (stagingGuest) setConnecting(true);
+    else {
+      // The separate Guest receiver is currently only available on staging.
+      try {
+        rememberGuideSource(source);
+      } catch {
+        /* The builder also accepts manual entry. */
+      }
+      location.assign(
+        "/airbnb-welcome-book-generator?panel=" +
+          panelStyle +
+          "&theme=" +
+          style,
+      );
+    }
+  }
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
@@ -31,9 +54,16 @@ export function HomeContent({
         onTourChange={setTourStyle}
         panelStyle={panelStyle}
         onPanelChange={setPanelStyle}
-        guideUrl={guideUrl}
-        onCreate={() => {
-          trackCta("Create your free welcome guide", "hero", { style });
+        preview={preview}
+        connect={connect}
+        onChangeRental={() => {
+          setPreview(null);
+          setSource("");
+        }}
+        onReady={(result, input) => {
+          setSource(input);
+          setPreview(result);
+          trackCta("Preview my TV", "hero", { style });
           if (useCaseLanding)
             trackOffer("use_case_offer_open", "short-term-rentals", {
               location: "hero",
@@ -41,17 +71,21 @@ export function HomeContent({
         }}
       />
 
-      <ScanStory theme={style} />
-      <PortfolioSection />
-      <HomeGuidePreview
-        style={style}
-        onStyleChange={chooseStyle}
-        guideUrl={guideUrl}
-        onCreate={() => {
-          if (useCaseLanding)
-            trackOffer("use_case_offer_open", "short-term-rentals", { location: "footer" });
-        }}
+      {preview && (
+        <RoomConnect
+          preview={preview}
+          panel={panelStyle}
+          open={connecting}
+          close={() => setConnecting(false)}
+        />
+      )}
+      <ScanStory
+        key={preview ? "personal" : "sample"}
+        theme={style}
+        preview={preview}
+        connect={connect}
       />
+      <PortfolioSection />
 
       <section
         className={`${styles.section} ${styles.faq}`}
@@ -98,7 +132,6 @@ export function HomeContent({
           ))}
         </div>
       </section>
-
     </div>
   );
 }

@@ -17,7 +17,7 @@
   overflow: clip;
 }
 .words > span,
-.copy a {
+.copy :is(a,button) {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -45,7 +45,7 @@
 .words blockquote {
   margin: 0;
 }
-.copy a {
+.copy :is(a,button) {
   min-height: 46px;
   width: fit-content;
   margin-top: 20px;
@@ -370,7 +370,7 @@
     font-size: 15px;
     max-width: 40ch;
   }
-  .copy a {
+  .copy :is(a,button) {
     margin: 5px auto 0;
     font-size: 14px;
     min-height: 40px;

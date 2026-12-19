@@ -84,8 +84,8 @@ try {
       ['fire-tv','apple-tv','android-tv','chromecast','raspberry-pi','browser'].map(id=>'/knowledge-base/'+id+'-setup'))
     const pi = nav.locator('[data-device="raspberry-pi"]')
     assert(await pi.evaluate(el => getComputedStyle(el).backgroundImage.includes('piads-raspberry-pi.webp')))
-    assert.equal(await page.locator('main a[href^="/airbnb-welcome-book-generator?panel="]:not(dialog a)').count(), 1)
-    assert.equal(await page.locator('#experience form[action^="/airbnb-welcome-book-generator?panel="]').count(), 1)
+    assert.equal(await page.locator('#experience [data-theme]').count(), 0)
+    assert.equal(await page.locator('#start-guide form #rental-source').count(), 1)
     await page.getByRole('navigation', {name:'Host resources'}).waitFor()
     const faq = page.locator('#question-0')
     await faq.press('Enter')
@@ -94,19 +94,6 @@ try {
     await page.locator('#answer-0').waitFor({state:'hidden'})
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     console.log(width,'offer, scan, phone tour, manual navigation, rentals and device links passed')
-  }
-  // A clipping wrapper must not become a second scroll container.
-  if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
-    const book = page.locator('#experience [data-theme]').first()
-    for (const [fraction, finished] of [[0.1, false], [0.92, true]]) {
-      await book.evaluate((element, fraction) => {
-        const top = scrollY + element.getBoundingClientRect().top - innerHeight * (1 - fraction)
-        window.scrollTo({top, behavior:'instant'})
-      }, fraction)
-      await sleep(240)
-      const scale = await book.locator(':scope > div').first().evaluate(el => parseFloat(getComputedStyle(el).scale))
-      assert(finished ? scale === 1 : scale < 1, 'book pages should move with the viewport')
-    }
   }
   await page.emulateMedia({reducedMotion:'reduce'})
   await progress(0)

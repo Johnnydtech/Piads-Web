@@ -15,7 +15,7 @@ try {
   const remote = button('Expand TV preview')
   const dialog = page.getByRole('dialog', { name: 'Guest TV preview' })
   const phone = page.locator('section[aria-labelledby=hero-title]').getByRole('link', { name: 'Try the phone guide', exact: true })
-  const builder = page.getByRole('link', { name: 'Create a free guide', exact: true })
+  const builder = button('Preview my TV')
   const scroll = y => page.evaluate(async y => {
     window.scrollTo({ top: y, behavior: 'instant' })
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -23,8 +23,7 @@ try {
   const expectStyle = async (theme, title) => {
     await page.getByRole('group', {name: 'TV preview controls'}).getByText(title, {exact:true}).waitFor()
     assert((await phone.getAttribute('href')).endsWith('style=' + theme))
-    assert((await builder.getAttribute('href')).endsWith('theme=' + theme))
-    assert.equal(await button(title).getAttribute('aria-pressed'), 'true')
+    assert(await builder.isVisible())
   }
   for (const path of ['/', '/digital-signage-for/short-term-rentals']) {
     await page.goto(base + path)
@@ -61,11 +60,9 @@ try {
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
     assert(await preview.evaluate(el => document.activeElement === el))
-    assert.match(await builder.getAttribute('href'), /panel=modern&theme=coast$/)
     assert.match(await phone.getAttribute('href'), /style=coast$/)
-    assert.equal(await button('Weekend Postcard').getAttribute('aria-pressed'), 'true')
-    await button('Retreat Journal').click()
-    assert.match(await builder.getAttribute('href'), /panel=modern&theme=clay$/)
+    await button('Next guide style').click()
+    await expectStyle('clay', 'Retreat Journal')
     await scroll(0)
     const platform = button('Platform')
     await platform.focus()
@@ -137,8 +134,9 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.goBack()
   await page.goBack()
+  await page.locator('#rental-source').fill('127.0.0.1')
   await builder.click()
-  await page.waitForURL('**/airbnb-welcome-book-generator?panel=*&theme=*')
+  await page.getByRole('alert').filter({hasText:'street address'}).waitFor()
   assert.deepEqual(errors, [])
   console.log('Reduced motion, navigation, responsive modal, guest guide and builder passed')
 } finally {

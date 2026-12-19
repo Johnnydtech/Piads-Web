@@ -70,7 +70,7 @@ export function PortfolioSection() {
             <em>A share for you.</em>
           </h2>
           <p>
-            Maya gets her coffee. What do you earn? If the bakery pays $100
+            What could you earn? If a local bakery pays $100
             for the placement, a 70% share earns your property $70 after
             verified TV delivery.
           </p>

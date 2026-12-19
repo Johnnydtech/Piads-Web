@@ -9,7 +9,7 @@ export function looksLikeListing(value: string) {
 export function guideSource(input: string) {
   const value = input.trim();
   if (!looksLikeListing(value)) {
-    if (value.length < 3 || value.length > 200) throw new Error("Enter your rental’s street address and city.");
+    if (value.length < 3 || value.length > 200 || /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) || (/^[a-f0-9:]+$/i.test(value) && value.includes(":"))) throw new Error("Enter your rental’s street address and city.");
     return value;
   }
   if (!LISTING_IMPORT) throw new Error("Airbnb import is unavailable here. Enter your rental’s street address and city instead.");

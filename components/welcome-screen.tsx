@@ -18,6 +18,7 @@ import { GuestGuidePanel } from './GuestGuidePanel'
 // - container units scale the artwork for phone previews and PNG export.
 
 export interface WelcomePick {
+  credit?: string
   sponsored?: boolean
   place_id: string
   name: string
@@ -95,17 +96,18 @@ function detailFor(p: WelcomePick): string {
   return `open till ${p.closes_at}`
 }
 
-function PickTile({ pick }: { pick: WelcomePick }) {
+function PickTile({ pick, preview }: { pick: WelcomePick; preview?: boolean }) {
   const detail = detailFor(pick)
   return (
     <div style={styles.tile}>
       <div style={styles.tilePhotoWrap}>
         {pick.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={pick.photo_url} alt="" crossOrigin="anonymous" style={styles.tilePhoto} />
+          <img src={pick.photo_url} alt="" crossOrigin={preview ? undefined : "anonymous"} referrerPolicy="no-referrer" onError={event=>{event.currentTarget.style.visibility="hidden"}} style={styles.tilePhoto} />
         ) : (
           <div style={{ ...styles.tilePhoto, background: '#3A3129' }} />
         )}
+        {pick.credit && <small style={{ position:"absolute", bottom:"0.35cqw", left:"0.65cqw", color:"white", textShadow:"0 1px 3px #000", fontSize:"0.76cqw", maxWidth:"92%", overflow:"hidden", whiteSpace:"nowrap" }}>{pick.credit} · Google Maps</small>}
         {pick.sponsored && (
           <>
             <span style={styles.badge}>Sponsored</span>
@@ -125,10 +127,11 @@ function PickTile({ pick }: { pick: WelcomePick }) {
   )
 }
 
-export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuideUrl, background }: {
+export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background }: {
   data: WelcomeScreenData
   frozen?: boolean
   paused?: boolean
+  guideUrl?: string | null
   sampleGuideUrl?: string
   background?: React.ReactNode
 }) {
@@ -141,7 +144,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
       <style>{`@keyframes gw-roll { from { transform: translate3d(0,0,0) } to { transform: translate3d(-50%,0,0) } } @media (prefers-reduced-motion: reduce) { [data-welcome-marquee] { animation: none !important; } }`}</style>
       {background ?? (data.background_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={data.background_url} alt="" crossOrigin="anonymous" style={styles.bg} />
+        <img src={data.background_url} key={data.background_url} alt="" referrerPolicy="no-referrer" crossOrigin={guideUrl === undefined ? "anonymous" : undefined} onError={e => { e.currentTarget.style.display = "none" }} style={styles.bg} />
       ) : (
         <div style={{ ...styles.bg, background: FALLBACK_BG }} />
       ))}
@@ -188,12 +191,12 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
             )}
           </div>
 
-          <GuestGuidePanel panelStyle={data.guest_panel_style} sample frozen={frozen} url={sampleGuideUrl || SAMPLE_QR_VALUE} checkout={data.checkout_text} />
+          <GuestGuidePanel panelStyle={data.guest_panel_style} sample={guideUrl === undefined} frozen={frozen} url={guideUrl === undefined ? sampleGuideUrl || SAMPLE_QR_VALUE : guideUrl} checkout={data.checkout_text} />
         </div>
 
         {picks.length > 0 ? (
           <div className="gw-picks" style={styles.picksRow}>
-            <div style={styles.picksLabel}>{picks.some(p => p.sponsored) ? 'Around the neighborhood' : 'Local picks from your host'}</div>
+            <div style={styles.picksLabel}>{guideUrl !== undefined || picks.some(p => p.sponsored) ? 'Around the neighborhood' : 'Local picks from your host'}</div>
             {frozen ? (
               <div style={styles.frozenRow}>
                 {picks.slice(0, FROZEN_PICKS).map((p) => (
@@ -205,7 +208,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, sampleGuid
                 <div data-welcome-marquee style={{ ...styles.track, animationDuration: `${picks.length * SECONDS_PER_PICK}s`, animationPlayState: paused ? 'paused' : 'running' }}>
                   {/* Rendered twice so the -50% translate loops with no seam. */}
                   {[...picks, ...picks].map((p, i) => (
-                    <PickTile key={`${i}-${p.place_id}`} pick={p} />
+                    <PickTile key={`${i}-${p.place_id}`} pick={p} preview={guideUrl !== undefined} />
                   ))}
                 </div>
               </div>

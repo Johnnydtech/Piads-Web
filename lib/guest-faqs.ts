@@ -48,8 +48,8 @@ export const GUEST_FAQS = [
   },
   {
     question: "Can I try the guide before pairing a TV?",
-    answer: "Yes. Create a free printable welcome book with Wi-Fi details, house notes and nearby recommendations. Verify your email to download the PDF.",
-    href: "/airbnb-welcome-book-generator",
-    linkLabel: "Make a welcome book",
+    answer: "Yes. Enter your rental address or a supported Airbnb link to preview the TV and phone guide with nearby recommendations. You only need an account when you’re ready to connect a TV.",
+    href: "/#start-guide",
+    linkLabel: "Preview my TV",
   },
 ];

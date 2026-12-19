@@ -355,8 +355,8 @@
   }
 }
 
-
-.artwork, .artwork img {
+.artwork,
+.artwork img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -388,12 +388,243 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .artwork img {
-    transition: opacity 480ms ease-in-out, transform 850ms cubic-bezier(.2,.65,.28,1);
+    transition:
+      opacity 480ms ease-in-out,
+      transform 850ms cubic-bezier(0.2, 0.65, 0.28, 1);
   }
   .artwork img[data-current="false"] {
     transform: scale(1.055);
   }
   .steps i {
-    transition: width 350ms ease, background 350ms ease;
+    transition:
+      width 350ms ease,
+      background 350ms ease;
   }
+}
+.form {
+  width: min(100%, 580px);
+  margin: 22px auto 0;
+}
+.search,
+.action,
+.options,
+.options :is(a, button),
+.phoneActions,
+.personalRemote,
+.personalRemote button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.search {
+  padding: 5px 5px 5px 21px;
+  color: #315849;
+  border-radius: 36px;
+  background: #fffef9;
+  box-shadow:
+    0 6px 20px #38291016,
+    0 0 0 1px #23433722;
+}
+.search:focus-within {
+  outline: 3px solid #387355;
+  outline-offset: 3px;
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 16px;
+  color: #14382e;
+  border: none;
+  outline: 0;
+}
+.search input::placeholder {
+  color: #53685f;
+}
+.form label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px auto 0;
+  justify-content: center;
+  text-align: left;
+  font-size: 14px;
+}
+.form label input {
+  accent-color: #193f34;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.form [role="alert"] {
+  margin: 12px auto 0;
+  color: #812f1a;
+  font-size: 15px;
+  background: #fff5ea;
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+.action {
+  background: #163e32;
+  color: white;
+  padding: 0 20px;
+  border-radius: 30px;
+  font-size: 15px;
+  min-height: 46px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.action:hover {
+  background: #295b48;
+}
+.action:disabled {
+  opacity: 0.76;
+}
+.options {
+  font-size: 14px;
+  margin-top: 8px;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.options :is(a, button) {
+  gap: 6px;
+  min-height: 35px;
+  font-weight: 500;
+}
+.options :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.personal,
+.loading {
+  position: absolute;
+  inset: 0;
+}
+.personalRemote {
+  gap: 0;
+  padding: 4px;
+  background: #fffef9;
+  border-radius: 40px;
+  box-shadow: 0 5px 20px #311f102b;
+}
+.personalRemote button:not(.action) {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+}
+.personalRemote button:not(.action):hover {
+  background: #ebf0e5;
+}
+.credit {
+  position: absolute;
+  top: 1%;
+  left: 3%;
+  font-size: 0.86cqw;
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+.loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1em;
+  background: #0c211bd9;
+  color: white;
+  font-size: 3.6cqw;
+  backdrop-filter: blur(5px);
+}
+.loading i {
+  width: 5em;
+  height: 4px;
+  background: linear-gradient(90deg, #ffffff40, #eff8b7, #ffffff40);
+  background-size: 200%;
+  border-radius: 5px;
+}
+.phoneDialog {
+  width: min(96vw, 430px);
+  border: 0;
+  border-radius: 24px;
+  margin: auto;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+.phoneDialog::backdrop {
+  background: #112e25bf;
+}
+.phoneActions {
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #fffef9;
+}
+.phoneActions button:last-child {
+  padding: 12px;
+}
+:global(html):has(.phoneDialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading i {
+    animation: shimmer 1.3s linear infinite;
+  }
+  .personal {
+    animation: appear 0.65s ease-out;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 200%;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+@media (max-width: 550px) {
+  .search {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 6px;
+    background: #fffef9;
+    padding: 6px 7px;
+    border-radius: 25px;
+  }
+  .search > svg {
+    margin-left: 6px;
+  }
+  .search input {
+    height: 42px;
+    width: 100%;
+    padding-inline: 6px;
+  }
+  .search button {
+    grid-column: 1/-1;
+  }
+  .options {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .personalRemote .action {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+  .dialogActions .personalRemote {
+    margin: auto;
+  }
+}
+
+.phoneDialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.phoneContents {
+  max-height: calc(90dvh - 68px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.phoneContents section[id] {
+  scroll-margin-top: 88px;
 }

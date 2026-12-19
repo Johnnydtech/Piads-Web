@@ -17,7 +17,10 @@ import {
 } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import { GuestPanelPicker, type GuestPanelStyle } from "./GuestPanelPicker";
 import { GuideScreen } from "./home-guide-preview";
-import { LISTING_IMPORT } from "@/lib/guest-guide-start";
+import { RoomSource } from "./room-source";
+import { WelcomeScreen } from "./welcome-screen";
+import type { RoomPreview } from "@/lib/room-preview";
+import GuestGuide from "@/app/(marketing)/airbnb-welcome-book-generator/sample-guest-guide";
 import { trackCta } from "@/lib/analytics";
 import styles from "./host-room-hero.module.css";
 
@@ -27,8 +30,10 @@ type Props = {
   onTourChange: (style: SampleStyle) => void;
   panelStyle: GuestPanelStyle;
   onPanelChange: (style: GuestPanelStyle) => void;
-  guideUrl: string;
-  onCreate: () => void;
+  preview: RoomPreview | null;
+  onReady: (result: RoomPreview, source: string) => void;
+  onChangeRental: () => void;
+  connect: () => void;
 };
 
 const tour = ["clay", "forest", "coast"].map(
@@ -126,7 +131,8 @@ function useRoomZoom(onTourChange: Props["onTourChange"]) {
       render();
     };
     const observer = new ResizeObserver(measure);
-    for (const node of [viewport, section, room]) observer.observe(node);
+    for (const node of [viewport, section, room, copy, remote])
+      observer.observe(node);
     motion.addEventListener("change", measure);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", scroll, { passive: true });
@@ -147,8 +153,10 @@ export function HostRoomHero({
   onTourChange,
   panelStyle,
   onPanelChange,
-  guideUrl,
-  onCreate,
+  preview,
+  onReady,
+  onChangeRental,
+  connect,
 }: Props) {
   const { story, stage, scene, intro, controls } = useRoomZoom(onTourChange);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -156,6 +164,69 @@ export function HostRoomHero({
   const [paused, setPaused] = useState(false);
   const current = tour.findIndex((item) => item.key === style);
   const phoneUrl = `/airbnb-welcome-book-generator/guest-demo?style=${style}`;
+  const [loading, setLoading] = useState(false);
+  const phone = useRef<HTMLDialogElement>(null);
+  const share = preview?.key
+    ? location.origin + "/stay-preview#" + preview.key
+    : null;
+  function showPhone() {
+    dialog.current?.close();
+    phone.current?.showModal();
+    phone.current?.lastElementChild?.scrollTo(0, 0);
+  }
+  function setup() {
+    dialog.current?.close();
+    phone.current?.close();
+    connect();
+  }
+  function edit() {
+    dialog.current?.close();
+    onChangeRental();
+    requestAnimationFrame(() => {
+      story.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      document.getElementById("rental-source")?.focus({ preventScroll: true });
+    });
+  }
+  function ready(result: RoomPreview, source: string, wantPhone: boolean) {
+    onReady(result, source);
+    if (wantPhone) {
+      requestAnimationFrame(showPhone);
+      return;
+    }
+    setPaused(false);
+    requestAnimationFrame(() => {
+      const section = story.current,
+        viewport = stage.current;
+      if (!section || !viewport) return;
+      const runway = section.clientHeight - viewport.clientHeight;
+      const motion = matchMedia(
+        "(prefers-reduced-motion: no-preference)",
+      ).matches;
+      if (runway > 0 && motion)
+        window.scrollBy({
+          top: section.getBoundingClientRect().top + runway * 0.85,
+          behavior: "smooth",
+        });
+      else
+        scene.current?.scrollIntoView({
+          block: "center",
+          behavior: motion ? "smooth" : "instant",
+        });
+    });
+  }
+  const personalScreen = (large: boolean) =>
+    preview && (
+      <div className={styles.personal} data-ph-mask>
+        <WelcomeScreen
+          data={{ ...preview.tv, guest_panel_style: panelStyle }}
+          paused={paused || (!large && expanded)}
+          guideUrl={share}
+        />
+        {preview.credit && (
+          <span className={styles.credit}>{preview.credit} · Google Maps</span>
+        )}
+      </div>
+    );
   const step = (delta: number) => {
     const index = (current + delta + tour.length) % tour.length;
     onStyleChange(tour[index].key);
@@ -165,7 +236,28 @@ export function HostRoomHero({
     setExpanded(true);
     trackCta("See it in action", "hero", { style });
   };
-  const remote = (
+  const remote = preview ? (
+    <div className={styles.personalRemote}>
+      <button type="button" className={styles.action} onClick={setup}>
+        Put it on my TV <ArrowUpRight />
+      </button>
+      <button
+        type="button"
+        aria-label="Try the phone guide"
+        title="Try the phone guide"
+        onClick={showPhone}
+      >
+        <Smartphone />
+      </button>
+      <button
+        type="button"
+        aria-label={paused ? "Resume local favorites" : "Pause local favorites"}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </button>
+    </div>
+  ) : (
     <div
       className={styles.remote}
       role="group"
@@ -204,7 +296,12 @@ export function HostRoomHero({
   );
 
   return (
-    <section className={styles.story} ref={story} aria-labelledby="hero-title">
+    <section
+      id="start-guide"
+      className={styles.story}
+      ref={story}
+      aria-labelledby="hero-title"
+    >
       <div className={styles.stage} ref={stage}>
         <div
           className={styles.intro}
@@ -215,26 +312,26 @@ export function HostRoomHero({
           }}
         >
           <h1 id="hero-title">Welcome guests on TV</h1>
-          <p>
-            {LISTING_IMPORT
-              ? "Turn your Airbnb link into a TV guide with your photos and local picks."
-              : "Give guests Wi-Fi, house tips and local picks on the TV they already use."}
-            {" "}Offer guest perks and earn from sponsors you approve.
+          <p aria-live="polite">
+            {preview
+              ? preview.tv.property_name
+              : "See your rental and nearby favorites on the TV and in a phone guide. Try it free before you sign up."}
           </p>
-          <div className={styles.links}>
-            <a href={guideUrl} onClick={onCreate}>
-              Create a free guide <ArrowUpRight />
-            </a>
-            <a
-              href={phoneUrl}
-              onClick={() => trackCta("Try the phone guide", "hero", { style })}
-            >
-              <Smartphone /> Try the phone guide
-            </a>
-          </div>
-          <p className={styles.note}>
-            <a href="#pricing">How hosts earn</a> · <a href="#start-guide">{LISTING_IMPORT ? "Start with Airbnb" : "Preview Airbnb import"}</a>
-          </p>
+          {preview ? (
+            <div className={styles.options}>
+              <button onClick={edit}>Change rental</button>
+              <button onClick={showPhone}>
+                <Smartphone /> Try the phone guide
+              </button>
+            </div>
+          ) : (
+            <RoomSource
+              onReady={ready}
+              loading={loading}
+              onLoading={setLoading}
+              phoneUrl={phoneUrl}
+            />
+          )}
         </div>
 
         <div className={styles.scene} ref={scene}>
@@ -248,28 +345,39 @@ export function HostRoomHero({
             className={styles.photo}
           />
           <div className={styles.tv}>
-            <GuideScreen
-              style={style}
-              panelStyle={panelStyle}
-              paused={paused || expanded}
-              background={
-                <div className={styles.artwork} aria-hidden="true">
-                  {tour.map(({ key, art }, index) => (
-                    // Keep one clock, QR and marquee running throughout the transition.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={key}
-                      alt=""
-                      src={art}
-                      fetchPriority={index === 0 ? "high" : "low"}
-                      data-visible={index <= current}
-                      data-current={key === style}
-                    />
-                  ))}
-                </div>
-              }
-            />
+            {preview ? (
+              personalScreen(false)
+            ) : (
+              <GuideScreen
+                style={style}
+                panelStyle={panelStyle}
+                paused={paused || expanded}
+                background={
+                  <div className={styles.artwork} aria-hidden="true">
+                    {tour.map(({ key, art }, index) => (
+                      // Keep one clock, QR and marquee running throughout the transition.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={key}
+                        alt=""
+                        src={art}
+                        fetchPriority={index === 0 ? "high" : "low"}
+                        data-visible={index <= current}
+                        data-current={key === style}
+                      />
+                    ))}
+                  </div>
+                }
+              />
+            )}
+            {loading && (
+              <div role="status" className={styles.loading}>
+                <i />
+                Finding your rental and local picks…
+              </div>
+            )}
             <button
+              disabled={loading}
               className={styles.screenTarget}
               type="button"
               aria-label="View guest guide on a larger TV"
@@ -281,6 +389,7 @@ export function HostRoomHero({
         <div className={styles.controls} ref={controls}>
           {remote}
           <button
+            disabled={loading}
             type="button"
             className={styles.expand}
             aria-label="Expand TV preview"
@@ -309,24 +418,51 @@ export function HostRoomHero({
             </button>
           </div>
           <div className={styles.largeScreen}>
-            {expanded && (
-              <GuideScreen
-                style={style}
-                panelStyle={panelStyle}
-                paused={paused}
-              />
-            )}
+            {expanded &&
+              (preview ? (
+                personalScreen(true)
+              ) : (
+                <GuideScreen
+                  style={style}
+                  panelStyle={panelStyle}
+                  paused={paused}
+                />
+              ))}
           </div>
           <div className={styles.dialogActions}>
             {remote}
-            <a href={phoneUrl}>
-              Open phone guide <ArrowUpRight />
-            </a>
-            <a href={guideUrl} onClick={onCreate}>
-              Create a free guide <ArrowUpRight />
-            </a>
+            {!preview && (
+              <a href={phoneUrl} target="_blank" rel="noreferrer">
+                Open phone guide <ArrowUpRight />
+              </a>
+            )}
+            <button className={styles.action} onClick={edit}>
+              {preview ? "Change rental" : "Preview my rental"}
+            </button>
           </div>
         </div>
+      </dialog>
+      <dialog
+        ref={phone}
+        className={styles.phoneDialog}
+        aria-label="Your phone guide"
+      >
+        <div className={styles.phoneActions}>
+          <button className={styles.action} onClick={setup}>
+            Put it on my TV <ArrowUpRight />
+          </button>
+          <button
+            onClick={() => phone.current?.close()}
+            aria-label="Close phone guide"
+          >
+            <X />
+          </button>
+        </div>
+        {preview && (
+          <div className={styles.phoneContents} data-ph-mask>
+            <GuestGuide guide={preview.phone} />
+          </div>
+        )}
       </dialog>
     </section>
   );

@@ -106,6 +106,7 @@ export default function GuestGuide({
               ? `Welcome, ${guide.guest_name}. Settle in and enjoy your stay.`
               : 'Settle in. Everything you need is right here.')}
         </p>
+        {guide.credit && <small>Photo by {guide.credit} · Google Maps</small>}
       </header>
       <nav className={s.nav} aria-label="Guide sections">
         <a href={`#${id}-wifi`}>
@@ -261,6 +262,7 @@ export default function GuestGuide({
                           <Star size={13} fill="currentColor" /> {pick.rating.toFixed(1)} · Google
                         </p>
                       )}
+                      {pick.credit && <p className={s.fine}>Photo by {pick.credit} · Google Maps</p>}
                       {map && (
                         <a href={map} target="_blank" rel="noopener noreferrer">
                           Get directions <ArrowUpRight size={14} />

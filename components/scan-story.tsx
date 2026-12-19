@@ -17,6 +17,7 @@ import {
   sampleBook,
   type SampleStyle,
 } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
+import type { RoomPreview } from "@/lib/room-preview";
 import s from "./scan-story.module.css";
 
 const scenes = [
@@ -67,11 +68,27 @@ function offerShift(screen: HTMLElement) {
   const section = screen.querySelector('section[id$="-explore"]');
   const offer = section?.querySelector("article");
   if (!section || !offer) return 0;
-  const extra = offer.getBoundingClientRect().bottom - section.getBoundingClientRect().top + 92 - screen.clientHeight;
-  return extra > 0 ? offer.getBoundingClientRect().top - section.getBoundingClientRect().top - 12 : 0;
+  const extra =
+    offer.getBoundingClientRect().bottom -
+    section.getBoundingClientRect().top +
+    92 -
+    screen.clientHeight;
+  return extra > 0
+    ? offer.getBoundingClientRect().top -
+        section.getBoundingClientRect().top -
+        12
+    : 0;
 }
 
-export function ScanStory({ theme }: { theme: SampleStyle }) {
+export function ScanStory({
+  theme,
+  preview,
+  connect,
+}: {
+  theme: SampleStyle;
+  preview: RoomPreview | null;
+  connect: () => void;
+}) {
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   // When someone explores the guide themselves, release the pinned stage
@@ -96,9 +113,64 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
   }
   const [chapter, setChapter] = useState(0);
   const [origin, setOrigin] = useState("https://www.piads.co");
-  const book = sampleBook(theme);
+  const book = preview
+    ? {
+        propertyName: preview.tv.property_name,
+        photo: preview.tv.background_url,
+        picks: preview.tv.picks.slice(0, 4),
+      }
+    : sampleBook(theme);
+  const first = preview?.tv.picks[0];
+  const chapters = preview
+    ? [
+        {
+          icon: MapPin,
+          label: "Around your rental",
+          title: "A first look",
+          accent: "at the neighborhood.",
+          text: first
+            ? "Visitors can find " +
+              first.name +
+              " and other nearby places on the TV."
+            : "You can add your favorite nearby places when you set up your guide.",
+        },
+        {
+          icon: ScanLine,
+          label: "On their phone",
+          title: "Take the guide",
+          accent: "along.",
+          text: preview.key
+            ? "Scan the TV to open this preview on your phone. The code lasts 30 minutes."
+            : "Try the phone below to explore your preview.",
+        },
+        {
+          ...scenes[2],
+          text: "Add your Wi-Fi details after sign-in so guests can connect without asking.",
+        },
+        {
+          ...scenes[3],
+          text: "Add checkout instructions and house notes before guests arrive.",
+        },
+        {
+          icon: MapPin,
+          label: "Explore",
+          title: "A short walk",
+          accent: "or a drive?",
+          text: first
+            ? "Guests can open directions to " +
+              first.name +
+              " straight from their guide."
+            : "Save the places you love for your next guests.",
+        },
+      ]
+    : scenes;
   const path = "/airbnb-welcome-book-generator/guest-demo?style=" + theme;
-  const scene = scenes[chapter];
+  const qr = preview
+    ? preview.key
+      ? origin + "/stay-preview#" + preview.key
+      : null
+    : origin + path;
+  const scene = chapters[chapter];
   const showOffer = chapter === 0 || chapter === 4;
 
   useEffect(() => {
@@ -112,10 +184,11 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
     let active = false;
     manual.current = false;
     section.style.removeProperty("--release");
-    const offset = (id: string) => {
+    const offset = (id: string): number => {
       const el = guide.querySelector<HTMLElement>(
         'section[id$="-' + id + '"]',
       )!;
+      if (!el) return id === "explore" ? offset("house") : 0;
       return (
         el.getBoundingClientRect().top -
         screen.getBoundingClientRect().top +
@@ -189,7 +262,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
       window.removeEventListener("scroll", update);
       cancelAnimationFrame(frame);
     };
-  }, [theme]);
+  }, [theme, preview]);
 
   function navigate(event: MouseEvent<HTMLDivElement>) {
     const link = (event.target as HTMLElement).closest('nav a[href^="#"]');
@@ -203,7 +276,8 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
       top:
         target.getBoundingClientRect().top -
         screen.getBoundingClientRect().top -
-        76 + (id.endsWith("-explore") ? offerShift(screen) : 0),
+        76 +
+        (id.endsWith("-explore") ? offerShift(screen) : 0),
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -214,7 +288,10 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
     <section
       className={s.story}
       ref={root}
-      aria-label="A stay at The Willow House"
+      aria-label={
+        preview ? "Your guest experience" : "A stay at The Willow House"
+      }
+      data-ph-mask={preview ? "" : undefined}
     >
       <div className={s.stage}>
         <div className={s.copy}>
@@ -225,25 +302,42 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
             <h2>
               {scene.title} <em>{scene.accent}</em>
             </h2>
-            {chapter === 0 ? <blockquote><p>{scene.text}</p></blockquote> : <p>{scene.text}</p>}
+            {chapter === 0 && !preview ? (
+              <blockquote>
+                <p>{scene.text}</p>
+              </blockquote>
+            ) : (
+              <p>{scene.text}</p>
+            )}
           </div>
-          <a href={showOffer ? path + "#guest-offer" : path}>
-            {showOffer ? "See the sample offer" : "Open the sample guide"} <ArrowUpRight size={17} />
-          </a>
+          {preview ? (
+            <button onClick={connect}>
+              Put it on my TV <ArrowUpRight size={17} />
+            </button>
+          ) : (
+            <a href={showOffer ? path + "#guest-offer" : path}>
+              {showOffer ? "See the sample offer" : "Open the sample guide"}{" "}
+              <ArrowUpRight size={17} />
+            </a>
+          )}
         </div>
         <div className={s.devices}>
           <div className={s.tv} aria-hidden="true">
             <img src={book.photo || undefined} alt="" />
             <strong>{book.propertyName}</strong>
-            <span>Scan for the guest guide</span>
+            {qr && <span>Scan for the guest guide</span>}
             <div className={s.code}>
-              <QRCodeSVG value={origin + path} size={210} marginSize={4} />
+              {qr && <QRCodeSVG value={qr} size={210} marginSize={4} />}
             </div>
             <div className={s.strip}>
               {book.picks.map((pick) => (
                 <div
                   key={pick.place_id}
-                  data-bakery={pick.place_id === "demo-bakery" || undefined}
+                  data-bakery={
+                    (preview
+                      ? pick === first
+                      : pick.place_id === "demo-bakery") || undefined
+                  }
                 >
                   <img src={pick.photo_url || undefined} alt="" />
                   {pick.name}
@@ -251,20 +345,41 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
               ))}
             </div>
           </div>
-          <div className={s.bakery} aria-hidden="true">
-            <img src={SAMPLE_SPONSOR.photo_url} alt="" />
-            <span>Sponsored</span>
-            <small>{SAMPLE_SPONSOR.business}</small>
-            <strong>{SAMPLE_SPONSOR.caption}</strong>
-            <b><ScanLine aria-hidden="true" /> Scan the guide for your code</b>
-          </div>
+          {preview ? (
+            first && (
+              <div className={s.bakery} aria-hidden="true">
+                {first.photo_url && <img src={first.photo_url} alt="" />}
+                <span>Nearby</span>
+                <strong>{first.name}</strong>
+                <b>
+                  {preview.phone.picks[0].credit
+                    ? preview.phone.picks[0].credit + " · Google Maps"
+                    : "Local pick"}
+                </b>
+              </div>
+            )
+          ) : (
+            <div className={s.bakery} aria-hidden="true">
+              <img src={SAMPLE_SPONSOR.photo_url} alt="" />
+              <span>Sponsored</span>
+              <small>{SAMPLE_SPONSOR.business}</small>
+              <strong>{SAMPLE_SPONSOR.caption}</strong>
+              <b>
+                <ScanLine aria-hidden="true" /> Scan the guide for your code
+              </b>
+            </div>
+          )}
           <div className={s.phone}>
             <div
               className={s.display}
               ref={phone}
               tabIndex={0}
               role="region"
-              aria-label="Scrollable sample guest guide"
+              aria-label={
+                preview
+                  ? "Scrollable guest guide"
+                  : "Scrollable sample guest guide"
+              }
               onFocus={explorePhone}
               onClick={navigate}
               onWheel={explorePhone}
@@ -277,7 +392,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
                   area.getBoundingClientRect().top + area.clientHeight * 0.4;
                 const sections = area.querySelectorAll("section[id]");
                 setChapter(
-                  sections[2].getBoundingClientRect().top < top
+                  sections[2] && sections[2].getBoundingClientRect().top < top
                     ? 4
                     : sections[1].getBoundingClientRect().top < top
                       ? 3
@@ -285,12 +400,15 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
                 );
               }}
             >
-              <GuestGuide guide={sampleGuest(theme)} embedded />
+              <GuestGuide
+                guide={preview?.phone ?? sampleGuest(theme)}
+                embedded
+              />
             </div>
             <div className={s.lens} aria-hidden="true">
               <img src={book.photo || undefined} alt="" />
               <div>
-                <QRCodeSVG value={origin + path} size={232} marginSize={4} />
+                {qr && <QRCodeSVG value={qr} size={232} marginSize={4} />}
               </div>
             </div>
           </div>

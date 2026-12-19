@@ -14,8 +14,9 @@ export async function generatorRequest(path: string, init: RequestInit) {
   if (!response.ok) { const error = new Error(body?.detail?.message || "We couldn’t complete that request. Please try again."); Object.assign(error, { status: response.status }); throw error; }
   return body.data;
 }
-export default function GeneratorAccess({ open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, autoRequest = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
+export default function GeneratorAccess({ tvSetup, open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, autoRequest = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
   initialMarketingOptIn?: boolean; initialEmail?: string; autoRequest?: boolean; requirePhone?: boolean; verificationLabel?: string;
+  tvSetup?: boolean;
   sampleStyle?: SampleStyle;
   open: boolean; onClose: () => void; onVerified: (token: string, email: string, hasPhone: boolean) => void;
 }) {
@@ -55,14 +56,14 @@ export default function GeneratorAccess({ open, onClose, onVerified, sampleStyle
     <Dialog.Overlay className={access.overlay} />
     <Dialog.Content className={access.dialog}>
       <Dialog.Close className={access.close} aria-label="Close" disabled={busy}><X size={20} /></Dialog.Close>
-      <span className={access.eyebrow}>{sampleStyle ? "YOUR SAMPLE, DELIVERED" : requirePhone ? "YOUR CUSTOM ARTWORK" : "YOUR GUIDE, DELIVERED"}</span>
-      <Dialog.Title>{session ? "Check your inbox" : sampleStyle ? "Where should we send your sample?" : requirePhone ? "Create your free artwork" : "Where should we send your guide?"}</Dialog.Title>
-      <Dialog.Description>{session ? `Enter the six-digit code we sent to ${email}. It expires in 15 minutes.` : sampleStyle ? `We’ll email the complete ${SAMPLE_STYLES.find(s => s.key === sampleStyle)?.title} sample PDF with an example Wi-Fi QR code—free. Verify your email to get the download. No PiAds account needed.` : requirePhone ? "Add your phone to use your free custom artwork. We’ll verify your email to protect your artwork allowance. Your PDF does not require a phone number." : "Verify your email and we’ll send your finished PDF. No PiAds account or phone number needed."}</Dialog.Description>
+      <span className={access.eyebrow}>{tvSetup ? "CONNECT YOUR TV" : sampleStyle ? "YOUR SAMPLE, DELIVERED" : requirePhone ? "YOUR CUSTOM ARTWORK" : "YOUR GUIDE, DELIVERED"}</span>
+      <Dialog.Title>{session ? "Check your inbox" : tvSetup ? "Save your welcome screen" : sampleStyle ? "Where should we send your sample?" : requirePhone ? "Create your free artwork" : "Where should we send your guide?"}</Dialog.Title>
+      <Dialog.Description>{session ? `Enter the six-digit code we sent to ${email}. It expires in 15 minutes.` : tvSetup ? "Use your invited PiAds Guest email. After verification, sign in with the same email and enter the code on your TV." : sampleStyle ? `We’ll email the complete ${SAMPLE_STYLES.find(s => s.key === sampleStyle)?.title} sample PDF with an example Wi-Fi QR code—free. Verify your email to get the download. No PiAds account needed.` : requirePhone ? "Add your phone to use your free custom artwork. We’ll verify your email to protect your artwork allowance. Your PDF does not require a phone number." : "Verify your email and we’ll send your finished PDF. No PiAds account or phone number needed."}</Dialog.Description>
       <form onSubmit={submit}>
         {session ? <label>Verification code<input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} required /></label> : <>
           <label>Email<input autoFocus type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} /></label>
           {requirePhone && <label>Phone<input type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} required maxLength={32} placeholder="+1 (555) 123-4567" /></label>}
-          <p className={access.note}>{requirePhone ? "Your phone helps us limit free artwork to one per person. It does not subscribe you to calls or texts." : "We’ll save your email with your guide request and send a private download link. The optional checkbox below lets you choose whether to receive tips and setup emails."} <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a></p>
+          <p className={access.note}>{tvSetup ? "We’ll use your email to link this preview to your Guest account. TV pairing is in private beta." : requirePhone ? "Your phone helps us limit free artwork to one per person. It does not subscribe you to calls or texts." : "We’ll save your email with your guide request and send a private download link. The optional checkbox below lets you choose whether to receive tips and setup emails."} <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a></p>
           <MarketingOptIn checked={marketingOptIn} onChange={setMarketingOptIn} />
           <TurnstileWidget key={reset} onToken={setCaptcha} />
         </>}

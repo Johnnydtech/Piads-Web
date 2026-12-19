@@ -18,6 +18,7 @@ export const GUIDE_STYLES = [
 ] as const
 export type GuideStyle = (typeof GUIDE_STYLES)[number]['id']
 export interface GuestGuideData {
+  credit?: string
   guest_name: string
   property_name: string
   welcome_message?: string
@@ -36,6 +37,7 @@ export interface GuestGuideData {
     closes_at?: string | null
     photo_url?: string | null
     map_url?: string
+    credit?: string
   }>
 }
 export function safeGuestUrl(value?: string | null): string | undefined {
