@@ -17,6 +17,16 @@ import { GuestGuidePanel } from './GuestGuidePanel'
 // - fonts come from the site's next/font variables instead of loading again;
 // - container units scale the artwork for phone previews and PNG export.
 
+// Optical widths keep wide wordmarks and taller symbols balanced as the TV zooms.
+const streamingApps = [
+  { name: 'Netflix', logo: 'netflix', width: '65%', background: '#121216' },
+  { name: 'YouTube', logo: 'youtube', width: '78%', background: '#0f0f0f' },
+  { name: 'Prime Video', logo: 'prime-video', width: '73%', background: 'linear-gradient(135deg, #0872d0, #003377)' },
+  { name: 'Disney+', logo: 'disney-plus', width: '63%', background: 'linear-gradient(160deg, #116472, #071b31)' },
+  { name: 'Hulu', logo: 'hulu', width: '50%', background: '#1ce783' },
+  { name: 'Spotify', logo: 'spotify', width: '72%', background: '#151515' },
+]
+
 export interface WelcomePick {
   credit?: string
   sponsored?: boolean
@@ -181,20 +191,12 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
               </div>
             </div>}
             {data.streaming && (
-              <div style={styles.apps} aria-label="Example streaming shortcuts">
-                {[
-                  ['NETFLIX','#121216','#ff2539'], ['YouTube','#0f0f0f','#fff'],
-                  ['prime video','#073555','#fff'], ['Disney+','#102851','#fff'],
-                  ['hulu','#20e584','#062115'], ['Spotify','#151515','#32df73'],
-                ].map(([name, background, color]) => (
-                  <span key={name} style={{ ...styles.app, background, color }}>
-                    {name === 'YouTube' && (
-                      <svg aria-hidden="true" width="1.55em" height="1.1em" viewBox="0 0 28 20">
-                        <path fill="#ff0033" d="M27.4 3.2A3.5 3.5 0 0 0 25 .7C22.8 0 14 0 14 0S5.2 0 3 .7A3.5 3.5 0 0 0 .6 3.2C0 5.4 0 10 0 10s0 4.6.6 6.8A3.5 3.5 0 0 0 3 19.3c2.2.7 11 .7 11 .7s8.8 0 11-.7a3.5 3.5 0 0 0 2.4-2.5C28 14.6 28 10 28 10s0-4.6-.6-6.8Z" />
-                        <path fill="#fff" d="M11.2 5.8v8.4l7.3-4.2Z" />
-                      </svg>
-                    )}
-                    {name}
+              <div style={styles.apps} role="group" aria-label="Example streaming shortcuts">
+                {streamingApps.map(({ name, logo, width, background }) => (
+                  <span key={logo} style={{ ...styles.app, background }}>
+                    {/* Local vectors scale with the TV and remain sharp in PNG exports. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/streaming/${logo}.svg`} alt={name} style={{ width, height: 'auto' }} />
                   </span>
                 ))}
               </div>
@@ -375,8 +377,8 @@ const styles: Record<string, React.CSSProperties> = {
   },
   apps: { display: 'flex', gap: '0.65cqw', marginTop: '3.3cqh' },
   app: {
-    font: '750 1.15cqw/1 ' + SANS, letterSpacing: '-0.045em', borderRadius: '0.7cqw',
-    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.2em', width: '8.25cqw', height: '8.1cqh',
+    display: 'flex', justifyContent: 'center', alignItems: 'center',
+    width: '8.25cqw', height: '8.1cqh', borderRadius: '0.7cqw',
     boxShadow: '0 4px 14px #0002',
   },
   tileInset: {

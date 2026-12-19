@@ -29,13 +29,17 @@ try {
     await page.goto(base + path)
     await page.evaluate(() => document.fonts.ready)
     const hero = page.locator('section[aria-labelledby=hero-title]')
-    for (const service of ['NETFLIX', 'YouTube', 'prime video', 'Disney+', 'hulu', 'Spotify'])
-      assert.equal(await hero.getByText(service, { exact:true }).count(), 1)
-    const youtube = hero.getByText('YouTube', { exact: true })
-    const mark = youtube.locator('svg')
-    assert(await mark.isVisible())
-    assert.equal(await mark.locator('path').first().getAttribute('fill'), '#ff0033')
-    assert(await youtube.evaluate(tile => tile.scrollWidth <= tile.clientWidth))
+    const shortcuts = hero.getByRole('group', { name: 'Example streaming shortcuts' })
+    for (const service of ['Netflix', 'YouTube', 'Prime Video', 'Disney+', 'Hulu', 'Spotify']) {
+      const logo = shortcuts.getByRole('img', { name: service, exact: true })
+      await logo.evaluate(img => img.decode())
+      assert(await logo.isVisible(), service)
+      assert(await logo.evaluate(img => {
+        const mark = img.getBoundingClientRect()
+        const tile = img.parentElement.getBoundingClientRect()
+        return mark.width < tile.width && mark.height < tile.height
+      }), service)
+    }
     await hero.getByText('Sponsored', {exact:true}).first().waitFor()
     const original = await preview.boundingBox()
     await expectStyle('clay', 'Retreat Journal')
