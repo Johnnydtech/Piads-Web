@@ -183,11 +183,19 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
             {data.streaming && (
               <div style={styles.apps} aria-label="Example streaming shortcuts">
                 {[
-                  ['NETFLIX','#121216','#ff2539'], ['YouTube','#fff','#161616'],
+                  ['NETFLIX','#121216','#ff2539'], ['YouTube','#0f0f0f','#fff'],
                   ['prime video','#073555','#fff'], ['Disney+','#102851','#fff'],
                   ['hulu','#20e584','#062115'], ['Spotify','#151515','#32df73'],
                 ].map(([name, background, color]) => (
-                  <span key={name} style={{ ...styles.app, background, color }}>{name}</span>
+                  <span key={name} style={{ ...styles.app, background, color }}>
+                    {name === 'YouTube' && (
+                      <svg aria-hidden="true" width="1.55em" height="1.1em" viewBox="0 0 28 20">
+                        <path fill="#ff0033" d="M27.4 3.2A3.5 3.5 0 0 0 25 .7C22.8 0 14 0 14 0S5.2 0 3 .7A3.5 3.5 0 0 0 .6 3.2C0 5.4 0 10 0 10s0 4.6.6 6.8A3.5 3.5 0 0 0 3 19.3c2.2.7 11 .7 11 .7s8.8 0 11-.7a3.5 3.5 0 0 0 2.4-2.5C28 14.6 28 10 28 10s0-4.6-.6-6.8Z" />
+                        <path fill="#fff" d="M11.2 5.8v8.4l7.3-4.2Z" />
+                      </svg>
+                    )}
+                    {name}
+                  </span>
                 ))}
               </div>
             )}
@@ -368,7 +376,7 @@ const styles: Record<string, React.CSSProperties> = {
   apps: { display: 'flex', gap: '0.65cqw', marginTop: '3.3cqh' },
   app: {
     font: '750 1.15cqw/1 ' + SANS, letterSpacing: '-0.045em', borderRadius: '0.7cqw',
-    display: 'grid', placeItems: 'center', width: '8.25cqw', height: '8.1cqh',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.2em', width: '8.25cqw', height: '8.1cqh',
     boxShadow: '0 4px 14px #0002',
   },
   tileInset: {
