@@ -10,6 +10,34 @@ import {
 } from './sample-guest-data'
 import s from './sample-guest.module.css'
 
+function SampleCode({ code }: { code: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle')
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setStatus('copied')
+    } catch {
+      setStatus('manual')
+    }
+  }
+  return (
+    <div className={s.ticket}>
+      <div className={s.codeRow}>
+        <div><small>Sample code</small><strong>{code}</strong></div>
+        <button type="button" onClick={copyCode} aria-label="Copy sample offer code">
+          {status === 'copied' ? <Check size={16} /> : <Copy size={16} />}
+          {status === 'copied' ? 'Copied' : 'Copy'}
+        </button>
+      </div>
+      <div role="status">
+        {status === 'copied' && <span className={s.srOnly}>Code copied.</span>}
+        {status === 'manual' && <span>Touch and hold the code to copy it.</span>}
+      </div>
+      <span>Show before paying.</span>
+    </div>
+  )
+}
+
 export default function GuestGuide({
   guide,
   children,
@@ -196,15 +224,16 @@ export default function GuestGuide({
             <h2>Nearby</h2>
             <div className={s.picks}>
               {sponsor && (
-                <article className={s.spotlight}>
-                  {safeGuestUrl(sponsor.photo_url) ? (
-                    <img src={safeGuestUrl(sponsor.photo_url)} alt="" referrerPolicy="no-referrer" />
-                  ) : <Store size={32} />}
-                  <div>
+                <article className={s.spotlight} id={embedded ? undefined : 'guest-offer'}>
+                  <div className={s.offerPhoto}>
+                    {safeGuestUrl(sponsor.photo_url) ? (
+                      <img src={safeGuestUrl(sponsor.photo_url)} alt="" referrerPolicy="no-referrer" />
+                    ) : <Store size={32} />}
                     <span className={s.badge}>Sponsored</span>
-                    <h3>{sponsor.business}</h3>
-                    <p>{sponsor.caption}</p>
+                    <span className={s.business}>{sponsor.business}</span>
+                    <h3>{sponsor.caption}</h3>
                   </div>
+                  {sponsor.code && <SampleCode code={sponsor.code} />}
                 </article>
               )}
               {guide.picks.map((pick, index) => {

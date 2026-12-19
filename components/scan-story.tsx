@@ -25,14 +25,14 @@ const scenes = [
     label: "On the TV",
     title: "Where should we go",
     accent: "for breakfast?",
-    text: "Maya spots a sponsored offer among your local picks. The Morning Bakery is offering free coffee with breakfast.",
+    text: "Maya spots a guest perk on the TV. Order breakfast at The Morning Bakery and the coffee is free.",
   },
   {
     icon: ScanLine,
     label: "One scan",
     title: "Take the guide",
     accent: "along.",
-    text: "Maya scans the code on the TV. Your guide opens in her phone’s browser, with the same bakery offer.",
+    text: "Maya scans the TV to open your guide. The bakery’s offer code goes with her, right on her phone.",
   },
   {
     icon: Wifi,
@@ -53,7 +53,7 @@ const scenes = [
     label: "Out for breakfast",
     title: "Now, about",
     accent: "that coffee.",
-    text: "Maya shows the offer at the bakery. Over breakfast, she browses your other picks for a place to go next.",
+    text: `Maya shows ${SAMPLE_SPONSOR.code} at the counter before she pays. She gets a free coffee with breakfast, and the bakery gets a new customer.`,
   },
 ];
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -61,6 +61,15 @@ const step = (v: number) => {
   const t = clamp(v);
   return t * t * (3 - 2 * t);
 };
+
+// A short phone has room for the offer but not the Nearby heading above it.
+function offerShift(screen: HTMLElement) {
+  const section = screen.querySelector('section[id$="-explore"]');
+  const offer = section?.querySelector("article");
+  if (!section || !offer) return 0;
+  const extra = offer.getBoundingClientRect().bottom - section.getBoundingClientRect().top + 92 - screen.clientHeight;
+  return extra > 0 ? offer.getBoundingClientRect().top - section.getBoundingClientRect().top - 12 : 0;
+}
 
 export function ScanStory({ theme }: { theme: SampleStyle }) {
   const root = useRef<HTMLElement>(null);
@@ -155,7 +164,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
         Math.min(offset("wifi"), offset("house") + 65 - screen.clientHeight),
       );
       const house = offset("house");
-      const explore = offset("explore");
+      const explore = offset("explore") + offerShift(screen);
       screen.scrollTop =
         wifi * step((p - 0.49) / 0.105) +
         (house - wifi) * step((p - 0.595) / 0.11) +
@@ -193,7 +202,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
       top:
         target.getBoundingClientRect().top -
         screen.getBoundingClientRect().top -
-        76,
+        76 + (id.endsWith("-explore") ? offerShift(screen) : 0),
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -217,8 +226,8 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
             </h2>
             <p>{scene.text}</p>
           </div>
-          <a href={path}>
-            Open the sample guide <ArrowUpRight size={17} />
+          <a href={chapter === 4 ? path + "#guest-offer" : path}>
+            {chapter === 4 ? "See the sample offer" : "Open the sample guide"} <ArrowUpRight size={17} />
           </a>
         </div>
         <div className={s.devices}>
@@ -244,8 +253,9 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
           <div className={s.bakery} aria-hidden="true">
             <img src={SAMPLE_SPONSOR.photo_url} alt="" />
             <span>Sponsored</span>
-            <strong>{SAMPLE_SPONSOR.business}</strong>
-            <small>Free coffee with breakfast</small>
+            <small>{SAMPLE_SPONSOR.business}</small>
+            <strong>{SAMPLE_SPONSOR.caption}</strong>
+            <b><ScanLine aria-hidden="true" /> Scan the guide for your code</b>
           </div>
           <div className={s.phone}>
             <div

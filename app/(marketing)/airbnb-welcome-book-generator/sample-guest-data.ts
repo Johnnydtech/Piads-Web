@@ -27,7 +27,7 @@ export interface GuestGuideData {
   house_notes: string[]
   manual_url?: string
   manual_name?: string
-  sponsor?: { business: string; caption: string; until?: string; photo_url?: string }
+  sponsor?: { business: string; caption: string; code?: string; until?: string; photo_url?: string }
   picks: Array<{
     place_id: string
     name: string

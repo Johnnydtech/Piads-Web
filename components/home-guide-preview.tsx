@@ -158,7 +158,7 @@ export function GuideScreen({ style, panelStyle, paused, background }: {
         background_url: book.photo || null,
         streaming: true,
         picks: book.picks.map(pick => pick.place_id === 'demo-bakery'
-          ? { ...pick, sponsored: true, name: SAMPLE_SPONSOR.business, blurb: 'Coffee with breakfast' }
+          ? { ...pick, sponsored: true, name: SAMPLE_SPONSOR.business, blurb: SAMPLE_SPONSOR.caption }
           : pick),
       }}
       paused={paused}

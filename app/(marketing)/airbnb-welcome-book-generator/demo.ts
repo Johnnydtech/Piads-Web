@@ -20,6 +20,7 @@ export const DEMO_WELCOME: WelcomeScreenData = {
 // Only the public tour uses this fictional placement. No booking or play event.
 export const SAMPLE_SPONSOR = {
   business: 'The Morning Bakery',
-  caption: 'Warm cinnamon rolls from 7 am. Show this guide for a free coffee with breakfast.',
+  caption: 'Free coffee with breakfast',
+  code: 'RISE',
   photo_url: '/guest-demo/bakery.jpg',
 }

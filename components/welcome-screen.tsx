@@ -106,7 +106,12 @@ function PickTile({ pick }: { pick: WelcomePick }) {
         ) : (
           <div style={{ ...styles.tilePhoto, background: '#3A3129' }} />
         )}
-        {pick.sponsored && <span style={styles.badge}>Sponsored</span>}
+        {pick.sponsored && (
+          <>
+            <span style={styles.badge}>Sponsored</span>
+            {detail && <span style={styles.offer}>{detail}</span>}
+          </>
+        )}
         {pick.inset_photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pick.inset_photo_url} alt="" crossOrigin="anonymous" style={styles.tileInset} />
@@ -114,7 +119,7 @@ function PickTile({ pick }: { pick: WelcomePick }) {
       </div>
       <div style={styles.tileCaption}>
         <span style={styles.tileName}>{pick.name}</span>
-        {detail ? <span style={styles.tileDetail}> · {detail}</span> : null}
+        {detail && !pick.sponsored ? <span style={styles.tileDetail}> · {detail}</span> : null}
       </div>
     </div>
   )
@@ -345,6 +350,11 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'block',
     borderRadius: '0.833cqw',
     boxShadow: '0 10px 28px -10px rgba(12,9,6,.65)',
+  },
+  offer: {
+    position: 'absolute', inset: 'auto 0 0', borderRadius: '0 0 .833cqw .833cqw',
+    background: 'linear-gradient(transparent, rgba(18,11,4,.92))', color: '#fff',
+    font: '700 1.31cqw/1.1 ' + SANS, padding: '2cqh .8cqw 1.15cqh', letterSpacing: '-.025em',
   },
   badge: {
     position: 'absolute', left: '0.7cqw', top: '1.15cqh', background: '#e1f78d',

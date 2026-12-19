@@ -70,8 +70,9 @@ export function PortfolioSection() {
             <em>A share for you.</em>
           </h2>
           <p>
-            Imagine the bakery pays $100 for a spot in your guide. At a 70%
-            share, your property earns $70 after verified TV delivery.
+            Maya gets her coffee. What do you earn? If the bakery pays $100
+            for the placement, a 70% share earns your property $70 after
+            verified TV delivery.
           </p>
           <p>
             Local sponsorships are optional. You approve each sponsor for each
