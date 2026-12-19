@@ -164,6 +164,8 @@ export function HostRoomHero({
   connect,
 }: Props) {
   const { story, stage, scene, intro, controls } = useRoomZoom(onTourChange);
+  const arrival = useRef<AbortController | null>(null);
+  useEffect(() => () => arrival.current?.abort(), []);
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -190,6 +192,7 @@ export function HostRoomHero({
     if (selected !== null) places.current?.showModal();
   }, [selected]);
   function showPhone() {
+    arrival.current?.abort();
     dialog.current?.close();
     const section = document.getElementById("guest-remote");
     section?.scrollIntoView({
@@ -213,30 +216,92 @@ export function HostRoomHero({
     });
   }
   function ready(result: RoomPreview, source: string, wantPhone: boolean) {
+    arrival.current?.abort();
+    const before = scene.current?.getBoundingClientRect().top;
     onReady(result, source);
     if (wantPhone) {
       requestAnimationFrame(showPhone);
       return;
     }
     setPaused(false);
-    requestAnimationFrame(() => {
+    const controller = new AbortController();
+    arrival.current = controller;
+    const { signal } = controller;
+    const cancel = () => controller.abort();
+    // Let the visitor take over at any time, including during the opening dissolve.
+    for (const event of [
+      "wheel",
+      "touchstart",
+      "pointerdown",
+      "keydown",
+      "pagehide",
+    ])
+      window.addEventListener(event, cancel, { passive: true, signal });
+    // Hiding the mobile keyboard can resize the viewport after submission.
+    const width = innerWidth;
+    window.addEventListener(
+      "resize",
+      () => {
+        if (width !== innerWidth) cancel();
+      },
+      { signal },
+    );
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    motion.addEventListener("change", cancel, { signal });
+    let frame = requestAnimationFrame(() => {
       const section = story.current,
-        viewport = stage.current;
-      if (!section || !viewport) return;
+        viewport = stage.current,
+        room = scene.current;
+      if (!section || !viewport || !room || signal.aborted) return;
+      const start = window.scrollY;
       const runway = section.clientHeight - viewport.clientHeight;
-      const motion = matchMedia(
-        "(prefers-reduced-motion: no-preference)",
-      ).matches;
-      if (runway > 0 && motion)
-        window.scrollBy({
-          top: section.getBoundingClientRect().top + runway * 0.85,
-          behavior: "smooth",
-        });
-      else
-        scene.current?.scrollIntoView({
-          block: "center",
-          behavior: motion ? "smooth" : "instant",
-        });
+      const rect = room.getBoundingClientRect();
+      if (!motion.matches) {
+        room.scrollIntoView({ block: "center", behavior: "instant" });
+        cancel();
+        return;
+      }
+      if (
+        rect.bottom < 0 ||
+        section.getBoundingClientRect().top > innerHeight
+      ) {
+        cancel();
+        return;
+      }
+      // Bridge the layout change when the listing form becomes a property name.
+      const delta = (before ?? rect.top) - rect.top;
+      for (const node of [room, controls.current]) {
+        const move = node?.animate(
+          [{ translate: "0 " + delta + "px" }, { translate: "0 0" }],
+          { duration: 1050, easing: "cubic-bezier(.22,.68,.28,1)" },
+        );
+        signal.addEventListener("abort", () => move?.cancel(), { once: true });
+      }
+      const target =
+        runway > 0
+          ? start + section.getBoundingClientRect().top + runway * 0.85
+          : Math.max(
+              0,
+              start + rect.top + rect.height / 2 - innerHeight * 0.46,
+            );
+      const began = performance.now();
+      function glide(now: number) {
+        if (signal.aborted) return;
+        const t = Math.min(1, Math.max(0, (now - began - 260) / 2550));
+        // The TV already eases its scale as the room scrolls.
+        const progress = runway > 0 ? t : t * t * (3 - 2 * t);
+        if (t > 0)
+          window.scrollTo({
+            top: start + (target - start) * progress,
+            behavior: "instant",
+          });
+        if (t < 1) frame = requestAnimationFrame(glide);
+        else cancel();
+      }
+      frame = requestAnimationFrame(glide);
+    });
+    signal.addEventListener("abort", () => cancelAnimationFrame(frame), {
+      once: true,
     });
   }
   const personalScreen = (large: boolean) =>

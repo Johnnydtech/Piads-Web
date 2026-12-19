@@ -1,5 +1,6 @@
 .stage,
-.local {
+.places,
+.showcase {
   padding: clamp(60px, 7vw, 112px) max(5vw, calc(50vw - 643px));
 }
 .stage {
@@ -120,16 +121,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.pic b {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: #e4f699;
-  color: #133c32;
-  padding: 6px 11px;
-  border-radius: 24px;
-  font-size: 13px;
 }
 .pic small {
   position: absolute;
@@ -252,12 +243,7 @@
       animation-timeline: --place;
       animation-range: entry 0% cover 43%;
     }
-    .pic b {
-      animation: perk linear both;
-      animation-timeline: --place;
-      animation-range: cover 9% cover 31%;
-    }
-    .tile:focus-visible .pic :is(img, b) {
+    .tile:focus-visible .pic img {
       animation: none;
     }
   }
@@ -276,22 +262,6 @@
     scale: 1;
   }
 }
-@keyframes perk {
-  from {
-    transform: translateY(12px) scale(0.82);
-    opacity: 0.45;
-  }
-  78% {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* The section itself stays one viewport tall so deep links land on pairing.
-   Extra scrolling lives on its parent and disappears on manual takeover. */
 .track {
   background: #e9ebdf;
 }
@@ -433,4 +403,146 @@
   span:nth-child(2) {
   transform: scale(calc(1 + 0.27 * var(--tap)));
   box-shadow: 0 0 0 2px rgba(218, 246, 149, var(--tap));
+}
+
+.showcase {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: 8%;
+  align-items: center;
+  padding-block: clamp(56px, 10svh, 112px);
+}
+.spotlight[data-scroll]::after {
+  content: "";
+  display: block;
+  height: 82svh;
+}
+.spotlight[data-scroll] .showcase {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+.showcase .heading {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+}
+.showcase .heading h2 {
+  font-size: clamp(44px, min(5vw, 8svh), 84px);
+}
+.heading em {
+  display: block;
+}
+.local .bakery {
+  display: block;
+  position: relative;
+  width: 92%;
+  margin: 0 auto;
+  text-align: left;
+  border-radius: 28px;
+  margin-bottom: 9svh;
+  container-type: inline-size;
+}
+.pastry {
+  display: block;
+  height: min(55svh, 81cqw);
+  overflow: hidden;
+  position: relative;
+  border-radius: inherit;
+  background: #384239;
+  box-shadow: 0 24px 40px -22px #371c075e;
+  transform: scale(calc(0.94 + 0.095 * var(--lift, 0.65)));
+}
+.pastry img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.28 - 0.28 * var(--appear, 1)));
+}
+.pastry > span {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  font-size: clamp(12px, 2.8cqw, 16px);
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: #def48f;
+}
+.ticket {
+  position: absolute;
+  bottom: -15%;
+  left: 6%;
+  display: grid;
+  gap: 2cqw;
+  width: 88%;
+  color: #14372e;
+  padding: 4cqw 5cqw;
+  background: #fffdf4;
+  box-shadow:
+    0 20px 36px -12px #2516064d,
+    0 0 1px #67605266;
+  border-radius: 4cqw;
+  transform: translateY(calc((1 - var(--appear, 1)) * 24%))
+    rotate(calc(-4deg + 6deg * var(--appear, 1)))
+    scale(calc(0.83 + 0.17 * var(--appear, 1) + 0.045 * var(--lift, 0)));
+  transform-origin: bottom center;
+}
+.ticket > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(13px, 3.1cqw, 19px);
+  font-weight: 550;
+}
+.ticket strong {
+  font:
+    400 clamp(27px, 7.5cqw, 52px)/1.05 var(--font-editorial),
+    serif;
+}
+.ticket > span:last-child {
+  border-top: 2px dashed #d9dece;
+  padding-top: 2cqw;
+}
+.ticket b {
+  letter-spacing: 0.09em;
+  background: #e3f599;
+  border-radius: 9px;
+  padding: 4px 12px;
+  opacity: calc(0.35 + 0.65 * var(--appear, 1));
+  transform: scale(
+    calc(0.74 + 0.26 * var(--appear, 1) + 0.08 * var(--lift, 0))
+  );
+}
+.places {
+  padding-top: 24px;
+}
+.places h3 {
+  font-size: clamp(24px, 2.4vw, 38px);
+  letter-spacing: -0.045em;
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) {
+  .showcase {
+    grid-template-columns: 1fr;
+    gap: 4svh;
+    align-content: center;
+    padding-block: 5svh;
+  }
+  .showcase .heading h2 {
+    font-size: clamp(34px, min(9.8vw, 5.6svh), 48px);
+  }
+  .showcase .heading {
+    gap: 2svh;
+  }
+  .heading p {
+    margin-top: 10px;
+    line-height: 1.35;
+  }
+  .local .bakery {
+    width: min(95%, 58svh);
+    margin-bottom: 8svh;
+  }
+  .pastry {
+    height: min(42svh, 84cqw);
+  }
 }

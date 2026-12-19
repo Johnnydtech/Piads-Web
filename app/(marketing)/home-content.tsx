@@ -89,7 +89,7 @@ export function HomeContent({
         preview={preview}
         connect={connect}
       />
-      <PortfolioSection />
+      <PortfolioSection connect={preview ? connect : undefined} />
 
       <section
         className={`${styles.section} ${styles.faq}`}

@@ -1,109 +1,241 @@
 "use client";
 
-import { DeviceArt } from "./device-art";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Tv,
+} from "lucide-react";
+import { SAMPLE_SPONSOR as bakery } from "@/app/(marketing)/airbnb-welcome-book-generator/demo";
 import { trackCta } from "@/lib/analytics";
 import { deviceGuides, guidePath } from "@/lib/device-guides";
-import styles from "./portfolio-section.module.css";
+import { DeviceArt } from "./device-art";
+import { useScrollScenes } from "./use-scroll-scenes";
+import s from "./portfolio-section.module.css";
 
-export function PortfolioSection() {
+const chapters = [
+  {
+    label: "Approve",
+    title: "You choose",
+    emphasis: "the sponsor.",
+    copy: "Opt in to local sponsorships at your rental. The bakery offers $100 to feature its breakfast deal. You decide whether to accept.",
+  },
+  {
+    label: "Play",
+    title: "Your guests",
+    emphasis: "see the offer.",
+    copy: "The bakery appears in the local picks on your welcome screen. PiAds verifies that the offer played on TV. Guests can take the code with them.",
+  },
+  {
+    label: "Earn",
+    title: "Your share",
+    emphasis: "of the booking.",
+    copy: "With a 70% host share, you earn $70 from this $100 booking after verified playback. The bakery covers the free coffee.",
+  },
+];
+
+const instructions = {
+  "fire-tv":
+    "Find PiAds in the Amazon Appstore on your Fire TV. Open the app to get your pairing code.",
+  "apple-tv":
+    "Open the App Store on your Apple TV, install PiAds, then pair it with your rental.",
+  "android-tv":
+    "Install PiAds from Google Play on your Android TV. Use the code on the TV to connect it.",
+  chromecast:
+    "Search for PiAds under Apps on Google TV. Open the player to pair your screen.",
+  "raspberry-pi":
+    "Confirm your board and player image with PiAds, then connect the Pi to your TV over HDMI.",
+  browser:
+    "Open the web player in a browser, pair the screen and keep the browser open and awake.",
+};
+
+function Booking({ step }: { step: number }) {
   return (
-    <>
-      <section
-        id="pricing"
-        className={styles.earn}
-        aria-labelledby="revenue-title"
-      >
-        <div id="property-managers" className={styles.copy}>
-          <span id="for-hosts">Local sponsorships</span>
-          <h2 id="revenue-title">
-            A local favorite.
-            <br />
-            <em>A share for you.</em>
-          </h2>
-          <p>
-            Say the bakery pays $100 to feature its breakfast offer. With a 70%
-            share, you earn $70 after PiAds verifies the placement on your TV.
-          </p>
-          <p>
-            You choose which sponsors appear at each rental. Their offers stay
-            in the local picks below your welcome message.
-          </p>
-          <a
-            href="/contact"
-            onClick={() => trackCta("Ask about local sponsorships", "homepage")}
-          >
-            Ask about local sponsorships <ArrowUpRight size={18} />
-          </a>
-        </div>
-        <figure className={styles.share}>
-          <div className={styles.dial}>
-            <svg
-              className={styles.ring}
-              viewBox="0 0 100 100"
-              aria-hidden="true"
-            >
+    <figure className={s.example}>
+      <div className={s.scene} key={step}>
+        {step === 0 ? (
+          <div className={s.booking}>
+            <img src={bakery.photo_url} alt="" loading="lazy" />
+            <div>
+              <strong>{bakery.business}</strong>
+              <span>{bakery.caption}</span>
+            </div>
+            <div>
+              <b>
+                <Check size={16} /> Approved
+              </b>
+              <strong>$100</strong>
+            </div>
+          </div>
+        ) : step === 1 ? (
+          <div className={s.screen}>
+            <span>Welcome, Maya</span>
+            <div>
+              <img src={bakery.photo_url} alt="" />
+              <span>
+                <small>Sponsored</small>
+                {bakery.business}
+              </span>
+              <b>{bakery.code}</b>
+            </div>
+            <b>
+              <Tv size={17} /> Verified on TV
+            </b>
+          </div>
+        ) : (
+          <div className={s.dial}>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
               <circle
                 cx="50"
                 cy="50"
-                r="47"
+                r="46"
                 pathLength="100"
-                stroke="#718c7e"
-                strokeDasharray="29.5 70.5"
-                strokeDashoffset="-70"
+                stroke="#66867a"
               />
               <circle
                 cx="50"
                 cy="50"
-                r="47"
+                r="46"
                 pathLength="100"
                 stroke="var(--lime)"
-                strokeDasharray="69.5 100"
+                strokeDasharray="70 100"
               />
             </svg>
             <span>Your share</span>
             <strong>$70</strong>
             <span>PiAds receives $30</span>
           </div>
-          <figcaption>
-            Example split for a $100 placement. Earnings vary.
-          </figcaption>
-        </figure>
+        )}
+      </div>
+      <figcaption>Example booking · Actual earnings vary</figcaption>
+    </figure>
+  );
+}
+
+export function PortfolioSection({ connect }: { connect?: () => void }) {
+  const earn = useScrollScenes(chapters.length);
+  const device = useScrollScenes(deviceGuides.length);
+  const chapter = chapters[earn.index];
+  const current = deviceGuides[device.index];
+  const cycle = (by: number) =>
+    device.select((i) => (i + by + deviceGuides.length) % deviceGuides.length);
+  return (
+    <>
+      <section
+        id="pricing"
+        className={s.earn}
+        ref={earn.track}
+        aria-labelledby="revenue-title"
+      >
+        <div id="property-managers" className={s.frame}>
+          <div className={s.copy}>
+            <span id="for-hosts" className={s.label}>
+              Local sponsorships
+            </span>
+            <div className={s.steps} role="group" aria-label="How hosts earn">
+              {chapters.map(({ label }, i) => (
+                <button
+                  key={label}
+                  aria-pressed={i === earn.index}
+                  onClick={() => earn.select(i)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div key={chapter.label} className={s.words}>
+              <h2 id="revenue-title">
+                {chapter.title}
+                <br />
+                <em>{chapter.emphasis}</em>
+              </h2>
+              <p>{chapter.copy}</p>
+            </div>
+            <div className={s.follow}>
+              <a
+                className={s.ask}
+                href="/contact"
+                onClick={() =>
+                  trackCta("Ask about local sponsorships", "homepage")
+                }
+              >
+                Ask about local sponsorships <ArrowUpRight size={17} />
+              </a>
+              <a href="#how-it-works" className={s.ask}>
+                Choose a device ↓
+              </a>
+            </div>
+          </div>
+          <Booking step={earn.index} />
+        </div>
       </section>
       <section
         id="how-it-works"
-        className={styles.setup}
+        className={s.setup}
+        ref={device.track}
         aria-labelledby="setup-title"
       >
-        <h2 id="setup-title">
-          Choose your <em>device.</em>
-        </h2>
-        <p>
-          Pick your player for download links and step-by-step pairing
-          instructions.
-        </p>
-        <nav className={styles.players} aria-label="Device setup guides">
-          {deviceGuides.map(({ id, name }) => (
-            <Link
-              key={id}
-              href={guidePath(id)}
-              prefetch={false}
-              aria-label={name + " setup guide"}
-            >
-              <DeviceArt device={id} />
-              {name} <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
-        <p>
-          Live TV requires a <a href="/pricing">screen plan</a>. Streaming
-          shortcuts like Netflix and YouTube depend on the device and use your
-          guests’ accounts.
-        </p>
-        <a href="/get-started#guest">
-          Start TV setup <ArrowUpRight size={18} />
-        </a>
+        <div className={s.station}>
+          <div className={s.stage}>
+            <div className={s.copy}>
+              <h2 id="setup-title">
+                Choose your <em>device.</em>
+              </h2>
+              <div className={s.pager}>
+                <button aria-label="Previous device" onClick={() => cycle(-1)}>
+                  <ChevronLeft />
+                </button>
+                <strong>{current.name}</strong>
+                <button aria-label="Next device" onClick={() => cycle(1)}>
+                  <ChevronRight />
+                </button>
+              </div>
+              <p className={s.instructions} key={current.id}>
+                {instructions[current.id]}
+              </p>
+              <div className={s.links}>
+                <Link href={guidePath(current.id)} prefetch={false}>
+                  Set up {current.name} <ArrowUpRight size={17} />
+                </Link>
+                {connect ? (
+                  <button onClick={connect}>Put it on my TV</button>
+                ) : (
+                  <a href="/get-started#guest">Start TV setup</a>
+                )}
+              </div>
+            </div>
+            <div className={s.product}>
+              {deviceGuides.map(({ id }) => (
+                <div key={id} data-featured={id === current.id}>
+                  <DeviceArt device={id} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <nav className={s.players} aria-label="Device setup guides">
+            {deviceGuides.map(({ id, name }) => (
+              <Link
+                key={id}
+                href={guidePath(id)}
+                prefetch={false}
+                aria-label={name + " setup guide"}
+                data-featured={current.id === id}
+              >
+                <DeviceArt device={id} />
+                <span>
+                  {name} <ArrowUpRight size={13} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </nav>
+          <p className={s.note}>
+            Live TV requires a <a href="/pricing">screen plan</a>. Streaming
+            shortcuts like Netflix and YouTube depend on the device and use your
+            guests’ accounts.
+          </p>
+        </div>
       </section>
     </>
   );

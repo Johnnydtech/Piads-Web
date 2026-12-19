@@ -117,7 +117,7 @@ export default function AdRevenuePage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
+          <div data-booking-split className="rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
             <div className="mb-8 flex items-center justify-between"><div><p className="text-sm font-medium text-gray-500">Example cleared booking</p><p className="mt-1 text-4xl font-bold text-gray-950">$100</p></div><CircleDollarSign className="h-10 w-10 text-blue" /></div>
             <div className="h-4 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-[70%] rounded-full bg-blue" /></div>
             <div className="mt-6 grid grid-cols-2 gap-4">

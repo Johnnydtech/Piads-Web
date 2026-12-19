@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = new URL(process.env.ROOM_TEST_URL || 'http://localhost:3028').origin
+const guestUrl = process.env.NEXT_PUBLIC_GUEST_URL || 'https://guest.piads.co/'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 850 }, reducedMotion: 'reduce' })
@@ -28,11 +29,11 @@ try {
   }
   await page.goto(base + '/')
   assert(await main.locator('a[href="/get-started#guest"]').count())
-  assert(await main.locator('a[href="https://guest.piads.co/"]').count())
+  assert(await page.locator(`a[href="${guestUrl}"]`).count())
   await page.goto(base + '/get-started')
   await active('guest')
   assert.equal(await page.locator('a[href*="role=venue_owner"]').count(), 0)
-  assert.equal(await main.getByRole('link', { name: 'Open PiAds Guest' }).getAttribute('href'), 'https://guest.piads.co/')
+  assert.equal(await main.getByRole('link', { name: 'Open PiAds Guest' }).getAttribute('href'), guestUrl)
   const paths = await main.locator('#devices a[href^="/knowledge-base/"]').evaluateAll(links => links.map(a => a.pathname))
   assert.equal(paths.length, 6)
   for (const width of [1440, 1024, 861, 768, 390, 320]) {
@@ -73,7 +74,7 @@ try {
   assert.equal(await main.locator('details').count(), 5)
   for (const path of paths) {
     await page.goto(base + path)
-    assert(await main.locator('a[href="https://guest.piads.co/"]').count(), path)
+    assert(await main.locator(`a[href="${guestUrl}"]`).count(), path)
     assert(await main.locator('a[href$="/venue/screens"]').count(), path)
   }
   assert.deepEqual(errors, [])

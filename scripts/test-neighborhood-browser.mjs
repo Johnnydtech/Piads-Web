@@ -85,7 +85,20 @@ try {
     release();
     const cue = page.getByRole("button", { name: "Explore the TV remote" });
     await cue.waitFor();
-    await page.waitForTimeout(1750);
+    if (motion) {
+      const tv = page.locator("#start-guide [data-welcome-marquee]").first();
+      const start = (await tv.boundingBox()).width;
+      await page.waitForTimeout(1120);
+      const middle = (await tv.boundingBox()).width;
+      await page.waitForTimeout(2000);
+      const end = (await tv.boundingBox()).width;
+      if (end > start + 2) {
+        assert(
+          middle > start && middle < end,
+          JSON.stringify({ start, middle, end }),
+        );
+      }
+    } else await page.waitForTimeout(100);
     await snap("zoom");
     const b = await cue.boundingBox();
     assert(
