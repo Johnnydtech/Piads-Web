@@ -6,6 +6,7 @@ type Step = {
   title: string;
   text: string;
   image: string;
+  size: [width: number, height: number];
   alt: string;
   action?: [string, string];
 };
@@ -30,6 +31,7 @@ export const guides: Record<Audience, Guide> = {
         title: "Open PiAds Guest",
         text: "On your phone or laptop, continue with Apple, Google or your email. If you’re new, create an account, verify your email and name your organization if prompted.",
         image: start + "guest-login.jpg",
+        size: [1280, 720],
         alt: "PiAds Guest sign-in with Apple, Google and email options",
         action: ["Open PiAds Guest", GUEST_URL],
       },
@@ -37,24 +39,28 @@ export const guides: Record<Audience, Guide> = {
         title: "Add your rental",
         text: "Choose “My own rental” for one home or “A portfolio” for multiple properties. Enter the first property’s name and bedroom count, then select Continue.",
         image: start + "guest-property.jpg",
+        size: [1199, 985],
         alt: "Welcome to Guest with rental type, property name and bedrooms",
       },
       {
         title: "Set your stay hours",
         text: "Check the time zone for your workspace. Set your usual check-in and checkout times, then choose Create workspace.",
         image: start + "guest-hours.jpg",
+        size: [1199, 985],
         alt: "Time zone and default check-in and checkout times for The Willow House",
       },
       {
         title: "Add a stay",
         text: "From Overview, choose Add stay. Select the property, enter the guest’s name and confirm the dates and times. The name stays private unless you set a TV greeting.",
         image: start + "guest-stay.jpg",
+        size: [1199, 985],
         alt: "Add stay form for a sample reservation at The Willow House",
       },
       {
         title: "Pair your TV",
         text: "Open PiAds Player on the TV. On your phone, go to TV screens → Pair a TV in Guest. Pick the property, room and welcome design. Enter the eight characters shown on the TV and select Pair TV.",
         image: start + "guest-pair.jpg",
+        size: [1199, 985],
         alt: "Pair a TV in Guest with four welcome designs and a pairing code field",
         action: ["Find the player for my TV", "#devices"],
       },
@@ -77,6 +83,7 @@ export const guides: Record<Audience, Guide> = {
         title: "Create a venue account",
         text: "Sign up for PiAds, verify your email and enter your business name, type and address. PiAds prepares your first screen and a starter playlist.",
         image: start + "venue-signup.jpg",
+        size: [1265, 712],
         alt: "PiAds business account signup",
         action: ["Create a venue account", app + "/sign-up?role=venue_owner"],
       },
@@ -84,6 +91,7 @@ export const guides: Record<Audience, Guide> = {
         title: "Choose what plays",
         text: "Open Screens and select Play preview on your first screen. To replace the starter content, choose Assign media, pick an image, video or playlist, then select Assign to screen.",
         image: "/use-cases/restaurants/closeup.jpg",
+        size: [1920, 1072],
         alt: "Example of a restaurant menu shown on a TV",
         action: ["Open Screens", app + "/venue/screens"],
       },
@@ -91,6 +99,7 @@ export const guides: Record<Audience, Guide> = {
         title: "Connect the display",
         text: "Open PiAds Player on the TV. In Screens, choose Connect to TV on the screen you prepared. Enter the code shown by your player, then check the display for your content.",
         image: "/guides/pairing.png",
+        size: [1280, 720],
         alt: "Example of the pairing code shown by PiAds Player",
         action: ["Find the player for my TV", "#devices"],
       },
@@ -132,6 +141,7 @@ export const guides: Record<Audience, Guide> = {
         title: "Find a venue",
         text: "Search the map by business or location. Filter by Ready to book and open a listing to see the screens. Select Choose a week to check availability.",
         image: start + "venue-map.jpg",
+        size: [1280, 720],
         alt: "Discover Ads map with venue listings and booking filters",
         action: ["Explore the map", market + "/discover"],
       },
@@ -139,12 +149,14 @@ export const guides: Record<Audience, Guide> = {
         title: "Check the price and airtime",
         text: "Choose your week, screens and time windows. Compare the weekly total, estimated plays and estimated airtime. Prices and availability in this example may change.",
         image: start + "market-week.jpg",
+        size: [1199, 985],
         alt: "Week and screens showing time windows, weekly total, estimated plays and airtime",
       },
       {
         title: "Add your ad and check out",
         text: "Choose Book now and sign in when prompted. Upload an image or video or pick one from your library. Preview it, then choose Review & add. Add more venues or pay once for the cart. Follow each placement in Campaigns.",
         image: "/use-cases/retail-stores/partner-ad.jpg",
+        size: [1920, 1072],
         alt: "Example of a finished ad in a retail store",
         action: ["Open Campaigns", market + "/dashboard?view=campaigns"],
       },

@@ -57,7 +57,7 @@ function Walkthrough({ audience }: { audience: Audience }) {
     return (
       <button className={styles.shot} aria-label={"Enlarge screenshot of " + step.title}
         onClick={() => setZoom(i)}>
-        <img key={step.image} src={step.image} alt={step.alt} loading={i ? "lazy" : "eager"} />
+        <img key={step.image} src={step.image} width={step.size[0]} height={step.size[1]} alt={step.alt} loading={i ? "lazy" : "eager"} />
         <span><Expand size={17} /></span>
       </button>
     );
