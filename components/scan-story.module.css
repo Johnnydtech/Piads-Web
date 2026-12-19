@@ -42,6 +42,9 @@
   max-width: 36ch;
   text-wrap: pretty;
 }
+.words blockquote {
+  margin: 0;
+}
 .copy a {
   min-height: 46px;
   width: fit-content;
@@ -351,6 +354,12 @@
   }
   .words > span {
     display: none;
+  }
+  .words > .listing {
+    display: flex;
+    justify-content: center;
+    font-size: 13px;
+    margin-bottom: 6px;
   }
   .story .copy h2 {
     font-size: clamp(32px, 7.8vw, 44px);

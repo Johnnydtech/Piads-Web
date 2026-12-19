@@ -217,9 +217,9 @@ export function HostRoomHero({
           <h1 id="hero-title">Welcome guests on TV</h1>
           <p>
             {LISTING_IMPORT
-              ? "Turn your Airbnb link into a welcome screen with your photos and local picks."
+              ? "Turn your Airbnb link into a TV guide with your photos and local picks."
               : "Give guests Wi-Fi, house tips and local picks on the TV they already use."}
-            {" "}Earn from local sponsors you approve.
+            {" "}Offer guest perks and earn from sponsors you approve.
           </p>
           <div className={styles.links}>
             <a href={guideUrl} onClick={onCreate}>

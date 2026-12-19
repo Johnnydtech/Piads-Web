@@ -22,17 +22,17 @@ import s from "./scan-story.module.css";
 const scenes = [
   {
     icon: Coffee,
-    label: "On the TV",
-    title: "Where should we go",
-    accent: "for breakfast?",
-    text: "Maya spots a guest perk on the TV. Order breakfast at The Morning Bakery and the coffee is free.",
+    label: "Sample Airbnb listing",
+    title: "A reason to book",
+    accent: "your place.",
+    text: `“Stay with us and get a free coffee with breakfast at ${SAMPLE_SPONSOR.business}. Scan the TV guide for your code when you arrive.”`,
   },
   {
     icon: ScanLine,
     label: "One scan",
     title: "Take the guide",
     accent: "along.",
-    text: "Maya scans the TV to open your guide. The bakery’s offer code goes with her, right on her phone.",
+    text: "Maya remembers the bakery from your listing. She scans the QR code on the TV and takes the offer with her.",
   },
   {
     icon: Wifi,
@@ -99,6 +99,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
   const book = sampleBook(theme);
   const path = "/airbnb-welcome-book-generator/guest-demo?style=" + theme;
   const scene = scenes[chapter];
+  const showOffer = chapter === 0 || chapter === 4;
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -147,7 +148,7 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
       if (manual.current) return;
       setChapter(
         !pinned
-          ? 2
+          ? 0
           : p < 0.25
             ? 0
             : p < 0.435
@@ -218,16 +219,16 @@ export function ScanStory({ theme }: { theme: SampleStyle }) {
       <div className={s.stage}>
         <div className={s.copy}>
           <div key={chapter} className={s.words}>
-            <span>
+            <span className={chapter === 0 ? s.listing : undefined}>
               <scene.icon size={18} /> {scene.label}
             </span>
             <h2>
               {scene.title} <em>{scene.accent}</em>
             </h2>
-            <p>{scene.text}</p>
+            {chapter === 0 ? <blockquote><p>{scene.text}</p></blockquote> : <p>{scene.text}</p>}
           </div>
-          <a href={chapter === 4 ? path + "#guest-offer" : path}>
-            {chapter === 4 ? "See the sample offer" : "Open the sample guide"} <ArrowUpRight size={17} />
+          <a href={showOffer ? path + "#guest-offer" : path}>
+            {showOffer ? "See the sample offer" : "Open the sample guide"} <ArrowUpRight size={17} />
           </a>
         </div>
         <div className={s.devices}>

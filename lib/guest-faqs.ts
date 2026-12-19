@@ -9,6 +9,12 @@ export const GUEST_FAQS = [
     linkLabel: "Ask about pilot availability",
   },
   {
+    question: "How do I describe local perks in my listing?",
+    answer: "Name the benefit and any purchase required. For example, “Stay with us and get a free coffee with breakfast at the neighborhood bakery.” Confirm the offer covers the guest’s dates before promising it. If offers change, try “Check the TV guide when you arrive for current guest discounts at nearby businesses.” Keep the code in the guest guide.",
+    href: "/airbnb-welcome-book-generator/guest-demo?style=forest#guest-offer",
+    linkLabel: "See the sample bakery offer",
+  },
+  {
     question: "Can I use the guest guide without sponsors?",
     answer: "Yes. Local sponsorships are optional and off by default. Guests can still open the guide, find Wi-Fi and see your own recommendations. Guest Welcome screens are excluded from programmatic ads.",
     href: "/pricing",
