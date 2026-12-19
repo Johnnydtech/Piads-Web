@@ -23,15 +23,20 @@ import styles from "./host-room-hero.module.css";
 type Props = {
   style: SampleStyle;
   onStyleChange: (style: SampleStyle) => void;
+  onTourChange: (style: SampleStyle) => void;
   panelStyle: GuestPanelStyle;
   onPanelChange: (style: GuestPanelStyle) => void;
   guideUrl: string;
   onCreate: () => void;
 };
 
+const tour = ["clay", "forest", "coast"].map(
+  (key) => SAMPLE_STYLES.find((item) => item.key === key)!,
+);
+
 // Pin the room only while there's space to move in closer to the TV.
 // All dimensions come from the unscaled frame so the QR and remote stay in view.
-function useRoomZoom() {
+function useRoomZoom(onTourChange: Props["onTourChange"]) {
   const story = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -45,7 +50,10 @@ function useRoomZoom() {
     const copy = intro.current!;
     const remote = controls.current!;
     let frame = 0;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let travel = 0;
+    let pinned = false;
+    let lastSlide = -1;
     let shift = 0;
     let scale = 1;
     let halfHeight = 0;
@@ -60,14 +68,25 @@ function useRoomZoom() {
         : 0;
       if (progress === previous) return;
       previous = progress;
-      const amount = progress * (2 - progress);
+      const slide = Math.min(
+        tour.length - 1,
+        Math.floor(progress * tour.length),
+      );
+      if (slide !== lastSlide) {
+        lastSlide = slide;
+        onTourChange(tour[slide].key);
+      }
+      // Let the last design settle in the close-up before the room scrolls away.
+      const t = Math.min(1, progress / 0.83);
+      const amount = t * t * (3 - 2 * t);
       const zoom = 1 + amount * (scale - 1);
       const y = shift * amount;
       room.style.transform = `translateY(${y}px) scale(${zoom})`;
       remote.style.transform = `translateY(${y + (zoom - 1) * halfHeight}px)`;
-      copy.style.transform = `translateY(${-amount * 180}px)`;
-      copy.style.opacity = String(Math.max(0, 1 - amount * 3));
-      copy.style.pointerEvents = amount >= 1 / 3 ? "none" : "";
+      const fade = pinned ? Math.min(1, progress * 3.8) : 0;
+      copy.style.transform = `translateY(${-fade * 140}px)`;
+      copy.style.opacity = String(1 - fade);
+      copy.style.pointerEvents = fade === 1 ? "none" : "";
     };
     const scroll = () => {
       if (travel && !frame) frame = requestAnimationFrame(render);
@@ -76,50 +95,69 @@ function useRoomZoom() {
       previous = -1;
       halfHeight = room.offsetHeight / 2;
       const height = Math.min(viewport.clientHeight, window.innerHeight);
-      travel = section.clientHeight - viewport.clientHeight;
+      const runway = section.clientHeight - viewport.clientHeight;
+      pinned = runway > 0;
+      // On phones the TV moves up with the page. Finish the tour while
+      // the entire frame is still visible, without adding sticky scroll.
+      travel = motion.matches ? runway || room.offsetTop * 0.9 : 0;
       scale = Math.max(
         1,
         Math.min(
-          (viewport.clientWidth * 0.92) / room.offsetWidth,
+          (viewport.clientWidth * 0.94) / room.offsetWidth,
           (height - 125) / room.offsetHeight,
         ),
       );
-      shift = (height - room.offsetHeight) / 2 - 33 - room.offsetTop;
+      if (pinned) {
+        shift = (height - room.offsetHeight) / 2 - 33 - room.offsetTop;
+      } else {
+        // Share the available space above and below the frame on short screens.
+        const below =
+          viewport.clientHeight - remote.offsetTop - remote.offsetHeight - 16;
+        const above = room.offsetTop - copy.offsetTop - copy.offsetHeight - 20;
+        scale = Math.min(
+          scale,
+          1 + Math.max(0, below + above) / room.offsetHeight,
+        );
+        const growth = (scale - 1) * halfHeight;
+        shift = Math.min(growth, below - growth);
+      }
       if (frame) cancelAnimationFrame(frame);
       render();
     };
     const observer = new ResizeObserver(measure);
     for (const node of [viewport, section, room]) observer.observe(node);
+    motion.addEventListener("change", measure);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      motion.removeEventListener("change", measure);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", scroll);
     };
-  }, []);
+  }, [onTourChange]);
   return { story, stage, scene, intro, controls };
 }
 
 export function HostRoomHero({
   style,
   onStyleChange,
+  onTourChange,
   panelStyle,
   onPanelChange,
   guideUrl,
   onCreate,
 }: Props) {
-  const { story, stage, scene, intro, controls } = useRoomZoom();
+  const { story, stage, scene, intro, controls } = useRoomZoom(onTourChange);
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
-  const current = SAMPLE_STYLES.findIndex((item) => item.key === style);
+  const current = tour.findIndex((item) => item.key === style);
   const phoneUrl = `/airbnb-welcome-book-generator/guest-demo?style=${style}`;
   const step = (delta: number) => {
-    const index =
-      (current + delta + SAMPLE_STYLES.length) % SAMPLE_STYLES.length;
-    onStyleChange(SAMPLE_STYLES[index].key);
+    const index = (current + delta + tour.length) % tour.length;
+    onStyleChange(tour[index].key);
   };
   const expand = () => {
     dialog.current?.showModal();
@@ -139,7 +177,14 @@ export function HostRoomHero({
       >
         <ChevronLeft />
       </button>
-      <span aria-live="polite">{SAMPLE_STYLES[current].title}</span>
+      <span aria-live="polite">
+        {tour[current].title}
+        <span className={styles.steps} aria-hidden="true">
+          {tour.map((item) => (
+            <i key={item.key} data-active={item.key === style} />
+          ))}
+        </span>
+      </span>
       <button
         type="button"
         aria-label="Next guide style"
@@ -205,6 +250,22 @@ export function HostRoomHero({
               style={style}
               panelStyle={panelStyle}
               paused={paused || expanded}
+              background={
+                <div className={styles.artwork} aria-hidden="true">
+                  {tour.map(({ key, art }, index) => (
+                    // Keep one clock, QR and marquee running throughout the transition.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={key}
+                      alt=""
+                      src={art}
+                      fetchPriority={index === 0 ? "high" : "low"}
+                      data-visible={index <= current}
+                      data-current={key === style}
+                    />
+                  ))}
+                </div>
+              }
             />
             <button
               className={styles.screenTarget}

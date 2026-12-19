@@ -43,7 +43,9 @@ const guideIcons: Record<PlayerDevice, typeof Monitor> = {
 };
 
 export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boolean } = {}) {
-  const [style, setStyle] = useState<SampleStyle>("clay");
+  const [tourStyle, setTourStyle] = useState<SampleStyle>("clay");
+  const [chosenStyle, chooseStyle] = useState<SampleStyle | null>(null);
+  const style = chosenStyle ?? tourStyle;
   const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
   const guideUrl = `/airbnb-welcome-book-generator?panel=${panelStyle}&theme=${style}`;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -52,7 +54,8 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
     <div className={styles.site} id="top">
       <HostRoomHero
         style={style}
-        onStyleChange={setStyle}
+        onStyleChange={chooseStyle}
+        onTourChange={setTourStyle}
         panelStyle={panelStyle}
         onPanelChange={setPanelStyle}
         guideUrl={guideUrl}
@@ -79,7 +82,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         })}
       </nav>
 
-      <HomeGuidePreview style={style} onStyleChange={setStyle} guideUrl={guideUrl} />
+      <HomeGuidePreview style={style} onStyleChange={chooseStyle} guideUrl={guideUrl} />
 
       <PortfolioSection />
       <section

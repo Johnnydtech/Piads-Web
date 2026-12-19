@@ -88,7 +88,8 @@ export function GuestTVSample({ style, panelStyle, onPanelChange }: {
   );
 }
 
-export function GuideScreen({ style, panelStyle, paused }: {
+export function GuideScreen({ style, panelStyle, paused, background }: {
+  background?: React.ReactNode;
   style: SampleStyle;
   panelStyle: GuestPanelStyle;
   paused: boolean;
@@ -106,6 +107,7 @@ export function GuideScreen({ style, panelStyle, paused }: {
         picks: book.picks,
       }}
       paused={paused}
+      background={background}
       sampleGuideUrl={`https://www.piads.co${GUIDE_URL}/guest-demo?style=${style}`}
     />
   );
