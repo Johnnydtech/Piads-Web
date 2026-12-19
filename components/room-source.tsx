@@ -9,6 +9,7 @@ import {
 import type { RoomPreview } from "@/lib/room-preview";
 import { stagingGuest } from "@/lib/room-preview";
 import { TurnstileWidget } from "./turnstile-widget";
+import { ListingPermission } from "./listing-permission";
 import styles from "./host-room-hero.module.css";
 
 export function RoomSource({
@@ -215,18 +216,16 @@ export function RoomSource({
         </div>
       )}
       {validListing && available && (
-        <label>
-          <input
-            type="checkbox"
+        <div className={styles.permissionRow}>
+          <ListingPermission
             disabled={loading}
             checked={authorized}
-            onChange={(e) => {
-              authorize(e.target.checked);
+            onChange={(value) => {
+              authorize(value);
               setError("");
             }}
           />
-          I manage this property and have permission to use its photos and text.
-        </label>
+        </div>
       )}
       <TurnstileWidget onToken={setCaptcha} resetKey={reset} />
       {error && <p role="alert">{error}</p>}

@@ -445,20 +445,10 @@
 .search input::placeholder {
   color: #53685f;
 }
-.form label {
+.permissionRow {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 14px auto 0;
   justify-content: center;
-  text-align: left;
-  font-size: 14px;
-}
-.form label input {
-  accent-color: #193f34;
-  width: 18px;
-  height: 18px;
-  flex: none;
+  margin-top: 12px;
 }
 .form [role="alert"] {
   margin: 12px auto 0;

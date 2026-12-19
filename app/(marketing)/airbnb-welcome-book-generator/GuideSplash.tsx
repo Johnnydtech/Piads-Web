@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Loader2, Mail, MapPin } from "lucide-react";
+import { ListingPermission } from "@/components/listing-permission";
 import { BookCollection } from "./sample-experience";
 import { BOOK_THEMES, type BookTheme } from "./kit";
 import { TurnstileWidget } from "@/components/turnstile-widget";
@@ -32,10 +33,9 @@ export default function GuideSplash(p: Props) {
             <span className={s.input}><MapPin size={18} aria-hidden/><input data-ph-mask name="address" type="text" inputMode="text" enterKeyHint="next" autoCapitalize={LISTING_IMPORT ? "none" : "words"} spellCheck={false} autoComplete="street-address" required minLength={3} maxLength={LISTING_IMPORT ? 2048 : 200} placeholder={LISTING_IMPORT ? "Paste an Airbnb link or type a full address" : "Street address, city and state"} aria-describedby={LISTING_IMPORT ? "listing-source-help" : undefined} value={p.address} onChange={e => p.onAddress(e.target.value)} /></span>
           </label>
           {LISTING_IMPORT && <p id="listing-source-help" className={s.sourceHelp}>With permission, we use a listing photo for your TV background. If there’s no photo or you enter an address, we look for a nearby landmark.</p>}
-          {isListing && <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, lineHeight: 1.5 }}>
-            <input type="checkbox" required checked={p.listingAuthorized} onChange={e => p.onListingAuthorized(e.target.checked)} style={{ marginTop: 3, flexShrink: 0 }}/>
-            <span>I manage this property and have permission to use its listing text and photos.</span>
-          </label>}
+          {isListing && (
+            <ListingPermission required checked={p.listingAuthorized} onChange={p.onListingAuthorized} />
+          )}
           <fieldset className={s.styles}>
             <legend>Choose your style</legend>
             <div>{BOOK_THEMES.map(theme => <label key={theme.key} data-selected={p.theme === theme.key}>

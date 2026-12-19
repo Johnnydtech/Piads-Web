@@ -130,7 +130,10 @@ try {
       const consent = start.getByRole("checkbox");
       await preview.click();
       await start.getByText(/Confirm you can use/).waitFor();
-      await consent.check();
+      await preview.press("Tab");
+      assert(await consent.evaluate((el) => el.matches(":focus-visible")));
+      await page.keyboard.press("Space");
+      assert(await consent.isChecked());
       await input.fill(source + "?token=private");
       assert(!(await consent.isChecked()));
       await consent.check();
