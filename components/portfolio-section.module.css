@@ -22,8 +22,11 @@
   font-weight: 600;
   margin-bottom: 18px;
 }
-.earn .copy > span,
 .earn .copy a {
+  background: var(--lime);
+  color: var(--forest);
+}
+.earn .copy > span {
   color: var(--lime);
 }
 .copy p,
@@ -45,7 +48,10 @@
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  border-bottom: 1px solid currentColor;
+  background: var(--forest);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 999px;
   margin-top: 20px;
   min-height: 44px;
   font-weight: 600;
@@ -100,6 +106,8 @@
   max-width: 395px;
 }
 .choices button {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -128,7 +136,20 @@
 .choices button svg {
   margin-left: auto;
 }
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #537c5d;
+  transform-origin: left;
+  animation: countdown 5s linear;
+}
+@keyframes countdown {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .welcome {
+  position: relative;
   border: clamp(5px, 0.6vw, 10px) solid #181918;
   aspect-ratio: 16/9;
   border-radius: 13px;
@@ -141,26 +162,36 @@
   height: 100%;
   position: relative;
   color: white;
-  isolation: isolate;
+  background: linear-gradient(0deg, #101b18ed, #101b1840 62%, transparent);
   display: flex;
   flex-direction: column;
   justify-content: end;
   padding: 7%;
 }
-.welcome img,
-.welcome > div::after {
+.welcome img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: -2;
+  opacity: 0;
 }
-.welcome > div::after {
-  content: "";
-  background: linear-gradient(0deg, #101b18dd, transparent);
-  z-index: -1;
+.welcome img[data-active="true"] { opacity: 1; }
+.welcome button {
+  position: absolute;
+  top: 3%;
+  right: 2%;
+  display: grid;
+  place-items: center;
+  background: #0d231ccb;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid #ffffff70;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
 }
+.welcome button:focus-visible { outline-offset: -4px; }
 .welcome span {
   font-size: 2.35cqw;
   text-transform: uppercase;
@@ -241,9 +272,13 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .welcome > div {
-    animation: arrive 0.5s ease-out;
-  }
+  .welcome img { transition: opacity .72s ease; }
+  .welcome img[data-active="true"] { animation: drift 5s ease-out both; }
+  .welcome[data-playing="false"] img { animation-play-state: paused; }
+  .welcome span, .welcome strong { animation: greet .68s ease-out both; }
+  .welcome strong { animation-delay: .1s; }
+  .choices button { transition: background-color .35s, box-shadow .35s; }
+  .choices button svg { animation: greet .35s ease-out; }
   @supports (animation-timeline: view()) {
     .welcome,
     .players a {
@@ -274,4 +309,12 @@
 @keyframes draw {
   from { stroke-dashoffset: 69.5; }
   to { stroke-dashoffset: 0; }
+}
+
+@keyframes drift {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+@keyframes greet {
+  from { opacity: 0; transform: translateY(12px); }
 }

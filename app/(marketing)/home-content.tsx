@@ -63,7 +63,7 @@ export function HomeContent({
             Hosting with <em>PiAds.</em>
           </h2>
           <a className={styles.textLink} href="/contact">
-            Talk to a real person <ArrowUpRight size={18} />
+            Contact PiAds support <ArrowUpRight size={18} />
           </a>
         </div>
         <div className={styles.faqItems}>

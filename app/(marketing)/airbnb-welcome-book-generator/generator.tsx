@@ -1,5 +1,7 @@
 "use client";
 
+import { guideSource, takeGuideSource } from "@/lib/guest-guide-start";
+
 import { trackOffer } from '@/lib/use-case-tracking';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -201,6 +203,11 @@ export function WelcomeBookGenerator({
         if (workspace && draft.requestDelivery) { setPendingAction("kit"); setAutoRequestEmail(true); }
       }
       if (!workspace) {
+        const source = takeGuideSource();
+        if (source) {
+          setAddress(source);
+          setListingAuthorized(false);
+        }
         const params = new URLSearchParams(window.location.search);
         const panel = params.get("panel");
         const theme = params.get("theme");
@@ -255,8 +262,11 @@ export function WelcomeBookGenerator({
   async function generate(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
-    if (address.trim().length < 3) {
-      setError("Paste your Airbnb listing link, or enter your rental’s street address and city.");
+    let source: string;
+    try {
+      source = guideSource(address);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Check your rental address.");
       return;
     }
     if (NEEDS_CAPTCHA && !token) {
@@ -273,7 +283,7 @@ export function WelcomeBookGenerator({
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(150000),
         body: JSON.stringify({
-          address: address.trim(),
+          address: source,
           listing_authorized: listingAuthorized,
           turnstile_token: token,
         }),

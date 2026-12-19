@@ -2,8 +2,8 @@
 
 import { DeviceArt } from "./device-art";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, Pause, Play } from "lucide-react";
 import { trackCta } from "@/lib/analytics";
 import { deviceGuides, guidePath } from "@/lib/device-guides";
 import { GUEST_URL } from "@/lib/app-downloads";
@@ -30,6 +30,31 @@ const arrivals = [
 export function PortfolioSection() {
   const [selected, select] = useState(0);
   const arrival = arrivals[selected];
+  const tv = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const playing = visible && !paused && !reduced;
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduced(motion.matches);
+    let inView = false;
+    const syncVisibility = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.5;
+      syncVisibility();
+    }, { threshold: 0.5 });
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncVisibility);
+    observer.observe(tv.current!);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
   return (
     <>
       <section
@@ -54,9 +79,9 @@ export function PortfolioSection() {
           </p>
           <a
             href="/contact"
-            onClick={() => trackCta("Ask about the pilot", "homepage")}
+            onClick={() => trackCta("Ask about local sponsorships", "homepage")}
           >
-            Ask about the pilot <ArrowUpRight size={18} />
+            Ask about local sponsorships <ArrowUpRight size={18} />
           </a>
         </div>
         <figure className={styles.share}>
@@ -86,7 +111,7 @@ export function PortfolioSection() {
           </h2>
           <p>
             Check arrivals and update the welcome on each TV from one dashboard.
-            Pick a rental to see its greeting.
+            Choose a rental to preview its greeting.
           </p>
           <div
             role="group"
@@ -98,11 +123,19 @@ export function PortfolioSection() {
                 key={home}
                 type="button"
                 aria-pressed={selected === i}
-                onClick={() => select(i)}
+                onFocus={() => setPaused(true)}
+                onClick={() => { setPaused(true); select(i); }}
               >
                 <img src={photo} alt="" loading="lazy" />
                 {home}
                 {selected === i && <Check size={18} />}
+                {selected === i && playing && (
+                  <span
+                    className={styles.progress}
+                    aria-hidden="true"
+                    onAnimationEnd={() => select(current => (current + 1) % arrivals.length)}
+                  />
+                )}
               </button>
             ))}
           </div>
@@ -113,13 +146,24 @@ export function PortfolioSection() {
             Set up your rental <ArrowUpRight size={18} />
           </a>
         </div>
-        <div className={styles.welcome} aria-live="polite" aria-atomic="true">
-          <div key={arrival.home}>
-            <img src={arrival.photo} alt="" loading="lazy" />
-            <span>{arrival.home}</span>
-            <strong>Welcome, {arrival.guest}.</strong>
+        <div className={styles.welcome} ref={tv} data-playing={playing}>
+          {arrivals.map(({ home, photo }, i) => (
+            <img key={home} src={photo} alt="" loading="lazy" data-active={i === selected} />
+          ))}
+          <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
+            <span key={arrival.home}>{arrival.home}</span>
+            <strong key={arrival.guest}>Welcome, {arrival.guest}.</strong>
             <small>Make yourself at home.</small>
           </div>
+          {!reduced && (
+            <button
+              type="button"
+              aria-label={paused ? "Play rental previews" : "Pause rental previews"}
+              onClick={() => setPaused(value => !value)}
+            >
+              {paused ? <Play size={17} /> : <Pause size={17} />}
+            </button>
+          )}
         </div>
       </section>
       <section
@@ -153,7 +197,7 @@ export function PortfolioSection() {
           guests’ accounts.
         </p>
         <a href="/get-started#guest">
-          See the setup guide <ArrowUpRight size={18} />
+          Start TV setup <ArrowUpRight size={18} />
         </a>
       </section>
     </>

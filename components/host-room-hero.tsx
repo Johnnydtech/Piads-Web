@@ -17,6 +17,7 @@ import {
 } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import { GuestPanelPicker, type GuestPanelStyle } from "./GuestPanelPicker";
 import { GuideScreen } from "./home-guide-preview";
+import { LISTING_IMPORT } from "@/lib/guest-guide-start";
 import { trackCta } from "@/lib/analytics";
 import styles from "./host-room-hero.module.css";
 
@@ -215,7 +216,10 @@ export function HostRoomHero({
         >
           <h1 id="hero-title">Welcome guests on TV</h1>
           <p>
-            Share Wi‑Fi, house tips and local favorites. Earn a share when a nearby business sponsors a spot in your guide.
+            {LISTING_IMPORT
+              ? "Turn your Airbnb link into a welcome screen with your photos and local picks."
+              : "Give guests Wi-Fi, house tips and local picks on the TV they already use."}
+            {" "}Earn from local sponsors you approve.
           </p>
           <div className={styles.links}>
             <a href={guideUrl} onClick={onCreate}>
@@ -229,7 +233,7 @@ export function HostRoomHero({
             </a>
           </div>
           <p className={styles.note}>
-            <a href="#pricing">How hosts earn</a> · Printable guide free by email
+            <a href="#pricing">How hosts earn</a> · <a href="#start-guide">{LISTING_IMPORT ? "Start with Airbnb" : "Preview Airbnb import"}</a>
           </p>
         </div>
 

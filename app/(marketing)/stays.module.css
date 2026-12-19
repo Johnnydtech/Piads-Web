@@ -68,8 +68,10 @@
   gap: 20px;
   font-size: 0.875rem;
   font-weight: 500;
-  border-bottom: 1px solid #859777;
-  padding: 0 0 8px;
+  border-radius: 999px;
+  padding: 13px 22px;
+  color: white;
+  background: var(--forest);
   margin-top: 26px;
 }
 .faq {

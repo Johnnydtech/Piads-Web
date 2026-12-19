@@ -7,7 +7,7 @@ import { TurnstileWidget } from "@/components/turnstile-widget";
 import MarketingOptIn from "./MarketingOptIn";
 import s from "./splash.module.css";
 
-const LISTING_IMPORT = process.env.NEXT_PUBLIC_GUEST_LISTING_IMPORT_ENABLED === "true";
+import { LISTING_IMPORT, looksLikeListing } from "@/lib/guest-guide-start";
 
 type Props = {
   marketingOptIn: boolean; onMarketingOptIn: (value: boolean) => void;
@@ -19,19 +19,19 @@ type Props = {
 };
 
 export default function GuideSplash(p: Props) {
-  const isListing = LISTING_IMPORT && /:\/\/|^(www\.|airbnb\.)/i.test(p.address.trim());
+  const isListing = LISTING_IMPORT && looksLikeListing(p.address);
   return <section className={s.splash} aria-labelledby="generator-title">
     <div className={s.copy}>
       <p className={s.eyebrow}>FREE AIRBNB & SHORT-TERM RENTAL GUIDE</p>
       <h1 id="generator-title">Get your free<br/><em>Airbnb welcome guide.</em></h1>
-      <p className={s.intro}>{LISTING_IMPORT ? "Copy and paste your Airbnb listing link, or enter your full rental address. Pick a style. We’ll add nearby places for your guests." : "Enter your address. Pick a style. Get a ready-to-download PDF with local places already added."}</p>
+      <p className={s.intro}>{LISTING_IMPORT ? "Paste your Airbnb link or enter your rental address. Choose a style and we’ll add local favorites to your guide." : "Enter your rental address and choose a style. We’ll add local favorites to your free PDF and look for a nearby landmark for your TV background."}</p>
       <form onSubmit={p.onSubmit} className={s.form}>
         <fieldset disabled={p.busy}>
           <legend className="sr-only">Create your free welcome guide</legend>
           <label className={s.label}>{LISTING_IMPORT ? "Airbnb listing link or street address" : "Rental address"}
-            <span className={s.input}><MapPin size={18} aria-hidden/><input name="address" type="text" inputMode="text" enterKeyHint="next" autoCapitalize={LISTING_IMPORT ? "none" : "words"} spellCheck={false} autoComplete="street-address" required minLength={3} maxLength={LISTING_IMPORT ? 2048 : 200} placeholder={LISTING_IMPORT ? "Paste an Airbnb link or type a full address" : "Street address, city and state"} aria-describedby={LISTING_IMPORT ? "listing-source-help" : undefined} value={p.address} onChange={e => p.onAddress(e.target.value)} /></span>
+            <span className={s.input}><MapPin size={18} aria-hidden/><input data-ph-mask name="address" type="text" inputMode="text" enterKeyHint="next" autoCapitalize={LISTING_IMPORT ? "none" : "words"} spellCheck={false} autoComplete="street-address" required minLength={3} maxLength={LISTING_IMPORT ? 2048 : 200} placeholder={LISTING_IMPORT ? "Paste an Airbnb link or type a full address" : "Street address, city and state"} aria-describedby={LISTING_IMPORT ? "listing-source-help" : undefined} value={p.address} onChange={e => p.onAddress(e.target.value)} /></span>
           </label>
-          {LISTING_IMPORT && <p id="listing-source-help" className={s.sourceHelp}>Airbnb link: imports your listing photos and details.<br/>Street address: creates a guide with nearby recommendations; add your property photos anytime.</p>}
+          {LISTING_IMPORT && <p id="listing-source-help" className={s.sourceHelp}>With permission, we use a listing photo for your TV background. If there’s no photo or you enter an address, we look for a nearby landmark.</p>}
           {isListing && <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, lineHeight: 1.5 }}>
             <input type="checkbox" required checked={p.listingAuthorized} onChange={e => p.onListingAuthorized(e.target.checked)} style={{ marginTop: 3, flexShrink: 0 }}/>
             <span>I manage this property and have permission to use its listing text and photos.</span>
