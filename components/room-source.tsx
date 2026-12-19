@@ -7,6 +7,7 @@ import {
   looksLikeListing,
 } from "@/lib/guest-guide-start";
 import type { RoomPreview } from "@/lib/room-preview";
+import { stagingGuest } from "@/lib/room-preview";
 import { TurnstileWidget } from "./turnstile-widget";
 import styles from "./host-room-hero.module.css";
 
@@ -32,24 +33,90 @@ export function RoomSource({
     setReady(true);
     return () => request.current?.abort();
   }, []);
+  const field = useRef<HTMLInputElement>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [addressOnly, setAddressOnly] = useState(false);
+  const listing = LISTING_IMPORT && looksLikeListing(input);
+  // Validate the link locally. The availability check never sends it anywhere.
+  let validListing = false;
+  if (listing) {
+    try {
+      guideSource(input);
+      validListing = true;
+    } catch {
+      /* Show the validation message on submit. */
+    }
+  }
+  useEffect(() => {
+    if (!validListing) {
+      setAvailable(null);
+      return;
+    }
+    const abort = new AbortController();
+    async function check() {
+      try {
+        const status = await fetch("/api/room-preview?check=listing", {
+          cache: "no-store",
+          signal: abort.signal,
+        });
+        const result = await status.json();
+        if (!abort.signal.aborted)
+          setAvailable(status.ok && result.available === true);
+      } catch {
+        if (!abort.signal.aborted) setAvailable(false);
+      }
+    }
+    void check();
+    return () => abort.abort();
+  }, [validListing, refreshKey]);
+  useEffect(() => {
+    if (!validListing || available !== false) return;
+    const timer = window.setTimeout(() => {
+      setAvailable(null);
+      setRefreshKey((k) => k + 1);
+    }, 65000);
+    return () => clearTimeout(timer);
+  }, [validListing, available]);
+  const checking = validListing && available === null;
+  const paused = validListing && available === false;
   const disabled =
     !ready ||
     loading ||
     (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha);
-  const listing = LISTING_IMPORT && looksLikeListing(input);
+  function useAddress() {
+    setInput("");
+    authorize(false);
+    setError("");
+    setAddressOnly(true);
+    field.current?.focus();
+  }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (request.current) return;
-    const wantPhone =
-      (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
-      "phone";
+    const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
+      "value",
+    );
+    if (request.current || !ready || loading || checking) return;
+    const example = stagingGuest && paused && action === "example";
+    if (paused && !example) {
+      useAddress();
+      return;
+    }
+    if (disabled) return;
+    const wantPhone = action === "phone";
     setError("");
     try {
-      const source = guideSource(input);
-      if (listing && !authorized)
+      const source = guideSource(
+        example ? "119 1/2 W Main St, Charlottesville, VA 22902, USA" : input,
+      );
+      if (listing && !example && !authorized)
         throw Error(
           "Confirm you can use the listing, or enter the rental address instead.",
         );
+      if (example) {
+        setInput(source);
+        authorize(false);
+      }
       const controller = new AbortController();
       request.current = controller;
       onLoading(true);
@@ -60,12 +127,17 @@ export function RoomSource({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             source,
-            authorized,
+            authorized: !example && authorized,
             turnstile_token: captcha,
           }),
           signal: controller.signal,
         });
         const result = await res.json().catch(() => null);
+        if (listing && !example && result?.listingPaused) {
+          setAvailable(false);
+          authorize(false);
+          return;
+        }
         if (!res.ok || !result?.tv)
           throw Error(
             result?.error ||
@@ -92,12 +164,13 @@ export function RoomSource({
       <div className={styles.search}>
         <MapPin aria-hidden="true" />
         <input
+          ref={field}
           id="rental-source"
           aria-label={
             LISTING_IMPORT ? "Airbnb link or rental address" : "Rental address"
           }
           placeholder={
-            LISTING_IMPORT
+            LISTING_IMPORT && !addressOnly
               ? "Airbnb link or rental address"
               : "Street address and city"
           }
@@ -108,15 +181,40 @@ export function RoomSource({
           readOnly={!ready || loading}
           onChange={(e) => {
             setInput(e.target.value);
+            setAddressOnly(false);
             authorize(false);
             setError("");
           }}
         />
-        <button className={styles.action} disabled={disabled} type="submit">
-          {loading ? "Building preview…" : "Preview my TV"} <ArrowRight />
+        <button
+          className={styles.action}
+          disabled={checking || (paused ? loading : disabled)}
+          type="submit"
+        >
+          {loading
+            ? "Building preview…"
+            : checking
+              ? "Checking…"
+              : paused
+                ? "Use an address"
+                : "Preview my TV"}{" "}
+          <ArrowRight />
         </button>
       </div>
-      {listing && (
+      {paused && (
+        <div className={styles.paused} role="status">
+          <p>
+            Airbnb imports are temporarily paused. Enter a street address and
+            city to see nearby places and a local landmark on your TV.
+          </p>
+          {stagingGuest && (
+            <button type="submit" value="example" disabled={disabled}>
+              Try the Charlottesville example <ArrowRight />
+            </button>
+          )}
+        </div>
+      )}
+      {validListing && available && (
         <label>
           <input
             type="checkbox"
@@ -133,13 +231,16 @@ export function RoomSource({
       <TurnstileWidget onToken={setCaptcha} resetKey={reset} />
       {error && <p role="alert">{error}</p>}
       <div className={styles.options}>
-        {input.trim() ? (
+        {input.trim() && !paused && !checking ? (
           <button type="submit" value="phone" disabled={disabled}>
             <Smartphone /> Try the phone guide
           </button>
         ) : (
           <a href={phoneUrl}>
-            <Smartphone /> Try the phone guide
+            <Smartphone />{" "}
+            {paused || checking
+              ? "See a sample phone guide"
+              : "Try the phone guide"}
           </a>
         )}
         <a href="#pricing">How hosts earn</a>

@@ -632,3 +632,23 @@
 .phoneContents section[id] {
   scroll-margin-top: 88px;
 }
+.paused {
+  max-width: 56ch;
+  margin: 14px auto 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: #fffef9ec;
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.paused button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

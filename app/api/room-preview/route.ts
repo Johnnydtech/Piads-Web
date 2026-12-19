@@ -145,6 +145,13 @@ export async function POST(request: Request) {
     if (!upstream.ok)
       return respond(
         {
+          listingPaused:
+            listing &&
+            [
+              "listing_import_disabled",
+              "listing_import_paused",
+              "listing_import_busy",
+            ].includes(payload?.detail?.code),
           error:
             payload?.detail?.message ||
             "We couldn’t build this preview. Check your address and try again.",
@@ -186,6 +193,21 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (new URL(request.url).searchParams.get("check") === "listing") {
+    try {
+      const status = await fetch(api + "/api/v1/guests/listing-availability", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5500),
+      });
+      if (status.ok)
+        return respond({
+          available: (await status.json()).data?.available === true,
+        });
+    } catch {
+      // A failed status check must not prevent address-based previews.
+    }
+    return respond({ available: false });
+  }
   const key = request.headers.get("x-preview-key") || "";
   if (/^[a-f0-9-]{36}$/.test(key)) {
     const item = (await cache.get(key).catch(() => null)) as {

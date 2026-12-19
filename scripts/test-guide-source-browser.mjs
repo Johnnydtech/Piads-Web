@@ -54,10 +54,15 @@ try {
       house_notes: listing ? ["No smoking"] : [],
     };
     let transfer = "";
+    let available = false;
     await ctx.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       if (url.pathname === "/api/room-preview") {
+        if (request.method() === "GET") {
+          assert.equal(url.search, "?check=listing");
+          return route.fulfill({ json: { available } });
+        }
         requests.push(request.postDataJSON());
         await new Promise((r) => setTimeout(r, 400));
         if (requests.length === 1)
@@ -106,6 +111,14 @@ try {
       name: "Preview my TV",
       exact: true,
     });
+    await input.fill("https://www.airbnb.com/rooms/1234567");
+    await start.getByText(/Airbnb imports are temporarily paused/).waitFor();
+    assert.equal(await start.getByRole("checkbox").count(), 0);
+    await start.getByRole("button", { name: "Use an address" }).click();
+    assert(
+      await input.evaluate((el) => el === document.activeElement && !el.value),
+    );
+    available = true;
     await input.fill("https://airbnb.com/rooms/broken");
     await preview.click();
     await start.getByRole("alert").waitFor();
