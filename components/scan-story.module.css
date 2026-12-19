@@ -542,11 +542,13 @@
   padding: 14px 20px;
   font-weight: 600;
 }
-.caption {
-  color: #456153;
-  font-size: 15px;
-  font-weight: 550;
-  padding-bottom: 14px;
+.local .places[id]:has(.finder:only-child) {
+  padding-bottom: 0;
+}
+.finder:only-child h3 {
+  font-size: clamp(24px, 2.3vw, 34px);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 @media (max-width: 820px) {
   .finder {

@@ -92,9 +92,21 @@ try {
       await p.screenshot({
         path: process.env.SNAP_DIR + "/near-" + width + ".png",
       });
-    await near.getByText(/Sample picks/).waitFor();
-    await near.getByRole("button", { name: /Oak & Bean/ }).click();
-    await gallery.getByText("Oak & Bean", { exact: true }).waitFor();
+    await near
+      .getByRole("heading", { name: "Find places near your rental" })
+      .waitFor();
+    assert.equal(await near.locator("img, [aria-haspopup=dialog]").count(), 0);
+    assert.equal(await near.getByText(/Sample picks/).count(), 0);
+    assert.equal(
+      await near.evaluate((el) => getComputedStyle(el).paddingBottom === "0px"),
+      true,
+    );
+    await p.getByRole("button", { name: /Sponsored · Sample offer/ }).click();
+    await gallery.getByText("Sample sponsored offer").waitFor();
+    assert.equal(
+      await gallery.getByRole("button", { name: "Next place" }).count(),
+      0,
+    );
     await p.keyboard.press("Escape");
     await field.fill("https://www.airbnb.com/rooms/1234567");
     await field.press("Enter");
@@ -107,7 +119,13 @@ try {
     await field.fill(address + " OR");
     await near.getByRole("button", { name: "Find places" }).click();
     await near.getByRole("heading", { name: "Your local picks" }).waitFor();
-    await near.getByText("Eastside Books").waitFor();
+    await near.getByRole("button", { name: /Eastside Books/ }).click();
+    await gallery.getByText("Eastside Books", { exact: true }).waitFor();
+    assert.equal(
+      await gallery.getByRole("button", { name: "Next place" }).count(),
+      0,
+    );
+    await p.keyboard.press("Escape");
     assert.equal(requests.length, 2);
     assert.equal(requests[1].source, address + " OR");
     assert.equal(requests[1].authorized, false);
@@ -130,7 +148,7 @@ try {
     console.log(
       width,
       Math.round(gap),
-      "px gap, sample, validation, retry, TV and phone passed",
+      "px gap, no sample gallery, validation, retry, TV and phone passed",
     );
     await p.close();
   }

@@ -14,6 +14,17 @@ import { RoomSource } from "./room-source";
 import { Neighborhood } from "./neighborhood";
 import s from "./scan-story.module.css";
 
+const sampleOffer = [
+  {
+    place_id: "demo-bakery",
+    photo_url: SAMPLE_SPONSOR.photo_url,
+    name: SAMPLE_SPONSOR.business,
+    blurb: SAMPLE_SPONSOR.caption,
+    rating: null,
+    credit: "",
+  },
+];
+
 export function ScanStory({
   theme,
   preview,
@@ -36,7 +47,7 @@ export function ScanStory({
   const [view, title, subtitle, detail] = scenes[running ? index : 0];
   const sponsor = useScrollScenes(1);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, select] = useState<number | null>(null);
+  const [selected, select] = useState<number | "sponsor" | null>(null);
   function showPlaces(result: RoomPreview, source: string) {
     const form = document.getElementById("nearby-address");
     const inView =
@@ -51,17 +62,8 @@ export function ScanStory({
         results?.scrollIntoView({ block: "start", behavior: "instant" });
       });
   }
-  const picks = [
-    {
-      place_id: "demo-bakery",
-      photo_url: SAMPLE_SPONSOR.photo_url,
-      name: SAMPLE_SPONSOR.business,
-      blurb: SAMPLE_SPONSOR.caption,
-      rating: null,
-      credit: "",
-    },
-    ...controls.guide.picks,
-  ];
+  const picks = preview?.phone.picks ?? [];
+  const hasPicks = picks.length > 0;
   useEffect(() => {
     if (selected !== null) dialog.current?.showModal();
   }, [selected]);
@@ -172,7 +174,7 @@ export function ScanStory({
             <button
               className={s.bakery}
               aria-haspopup="dialog"
-              onClick={() => select(0)}
+              onClick={() => select("sponsor")}
             >
               <span className={s.pastry}>
                 <img src={SAMPLE_SPONSOR.photo_url} alt="" loading="lazy" />
@@ -199,19 +201,17 @@ export function ScanStory({
           <div className={s.finder}>
             <div>
               <h3 id="nearby-title">
-                {preview && picks.length > 1
-                  ? "Your local picks"
-                  : "What’s nearby?"}
+                {hasPicks ? "Your local picks" : "Find places near your rental"}
               </h3>
-              <p>
-                {!preview
-                  ? "No Airbnb link? Use your rental address."
-                  : picks.length > 1
+              {preview && (
+                <p>
+                  {hasPicks
                     ? "These places are in your TV and phone previews."
                     : "We couldn’t find nearby places here. Try a different street address and city."}
-              </p>
+                </p>
+              )}
             </div>
-            {preview && picks.length > 1 ? (
+            {hasPicks ? (
               <a href="#start-guide">
                 See my TV preview <ArrowUpRight size={18} />
               </a>
@@ -223,19 +223,14 @@ export function ScanStory({
               />
             )}
           </div>
-          {!preview && (
-            <p className={s.caption}>
-              Sample picks for {controls.guide.property_name}
-            </p>
-          )}
-          {picks.length > 1 && (
+          {hasPicks && (
             <div className={s.grid}>
-              {picks.slice(1).map((pick, i) => (
+              {picks.map((pick, i) => (
                 <button
                   key={pick.place_id}
                   className={s.tile}
                   aria-haspopup="dialog"
-                  onClick={() => select(i + 1)}
+                  onClick={() => select(i)}
                 >
                   <span className={s.pic}>
                     <MapPin />
@@ -281,8 +276,8 @@ export function ScanStory({
         >
           {selected !== null && (
             <Neighborhood
-              picks={picks}
-              initial={selected}
+              picks={selected === "sponsor" ? sampleOffer : picks}
+              initial={selected === "sponsor" ? 0 : selected}
               close={() => dialog.current?.close()}
             />
           )}
