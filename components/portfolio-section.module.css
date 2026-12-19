@@ -361,9 +361,24 @@
   }
 }
 @media (max-width: 740px) {
+  .setup[data-scroll]::after {
+    display: none;
+  }
+  .setup[data-scroll] .station {
+    position: static;
+    min-height: 0;
+  }
+  .earn[data-scroll]::after {
+    height: 96svh;
+  }
+  .steps button,
+  .links > *,
+  .ask {
+    min-height: 44px;
+  }
   .frame,
   .stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 2svh;
   }
@@ -419,7 +434,7 @@
     font-size: 14px;
   }
   .product {
-    width: min(65%, 26svh);
+    width: min(58%, 24svh);
   }
   .players {
     grid-template-columns: repeat(3, 1fr);
@@ -430,7 +445,7 @@
     border-radius: 12px;
   }
   .players a > span:first-child {
-    width: 7svh;
+    width: clamp(44px, 7svh, 72px);
   }
   .players svg {
     display: none;

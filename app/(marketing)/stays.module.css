@@ -164,14 +164,14 @@
 }
 @media (max-width: 600px) {
   .section {
-    padding: 62px 23px;
+    padding: 44px 5%;
   }
   .kicker {
     font-size: 0.75rem;
     margin-bottom: 20px !important;
   }
   .site h2 {
-    font-size: 3.05rem;
+    font-size: clamp(36px, 9vw, 46px);
   }
   .faq {
     gap: 32px;
@@ -186,8 +186,8 @@
     margin-top: 22px;
   }
   .faqItem button {
-    font-size: 0.875rem;
-    padding: 21px 0;
+    font-size: 1rem;
+    padding: 18px 0;
     gap: 20px;
   }
   .faqItem [role="region"] {

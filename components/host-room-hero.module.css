@@ -246,13 +246,13 @@
 }
 @media (max-width: 640px) {
   .stage {
-    padding: 98px 0 48px;
+    padding: 88px 0 40px;
   }
   .intro {
     padding-inline: 16px;
   }
   .intro h1 {
-    font-size: clamp(42px, 11.3vw, 57px);
+    font-size: clamp(36px, 10.5vw, 52px);
     max-width: 12ch;
     margin-inline: auto;
   }
@@ -275,15 +275,15 @@
     max-width: 35ch;
   }
   .scene {
-    width: 82vw;
-    margin-top: 34px;
+    width: 84vw;
+    margin-top: 24px;
   }
   .photo {
     width: 257%;
     mask-image: linear-gradient(transparent, black 28%);
   }
   .controls {
-    margin-top: 28px;
+    margin-top: 24px;
   }
   .remote > span {
     min-width: 116px;
@@ -711,15 +711,6 @@
   }
 }
 
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  .tv {
-    transition: scale 2.4s 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .tv:has(.personal) {
-    scale: 1.09;
-  }
-}
-
 .story :is(.tv, .largeScreen):has([data-open-pick]) > div:first-child {
   pointer-events: none;
   z-index: 1;
@@ -740,5 +731,30 @@
 @media (max-width: 820px) {
   .form[data-nearby] {
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .intro > p {
+    margin-top: 12px;
+    max-width: 32ch;
+    overflow-wrap: anywhere;
+  }
+  .intro .form {
+    margin-top: 20px;
+  }
+  .options {
+    margin-top: 4px;
+  }
+  .options :is(button, a) {
+    min-height: 44px;
+  }
+  .controls .expand {
+    flex: none;
+  }
+}
+@media (max-width: 360px) {
+  .remote > span {
+    min-width: 96px;
   }
 }

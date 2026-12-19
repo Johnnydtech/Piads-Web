@@ -6,6 +6,7 @@ import { trackCta } from "@/lib/analytics";
 import { ArrowUpRight, Plus, Minus } from "lucide-react";
 import styles from "./stays.module.css";
 import { usePhoneGuide } from "@/components/phone-guide";
+import { RentalQuickStart } from "@/components/rental-quick-start";
 import { ScanStory } from "@/components/scan-story";
 import { HostRoomHero } from "@/components/host-room-hero";
 import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
@@ -90,6 +91,7 @@ export function HomeContent({
           close={() => setConnecting(false)}
         />
       )}
+      <RentalQuickStart connect={preview ? connect : undefined} />
       <ScanStory
         controls={walkthrough}
         loading={loading}

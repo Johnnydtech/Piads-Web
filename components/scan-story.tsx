@@ -8,7 +8,7 @@ import { GuideScreen } from "./home-guide-preview";
 import { WelcomeScreen } from "./welcome-screen";
 import StayBook from "./stay-book";
 import type { PhoneGuide } from "./phone-guide";
-import { chapters, useGuideTour } from "./guide-tour";
+import { useGuideTour } from "./guide-tour";
 import { useScrollScenes } from "./use-scroll-scenes";
 import { RoomSource } from "./room-source";
 import { Neighborhood } from "./neighborhood";
@@ -32,8 +32,8 @@ export function ScanStory({
   controls: PhoneGuide;
 }) {
   const [manual, takeOver] = useState(false);
-  const { track, index, running } = useGuideTour(manual);
-  const [view, title, subtitle, detail] = chapters[running ? index : 0];
+  const { track, index, running, scenes, compact } = useGuideTour(manual);
+  const [view, title, subtitle, detail] = scenes[running ? index : 0];
   const sponsor = useScrollScenes(1);
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, select] = useState<number | null>(null);
@@ -80,7 +80,15 @@ export function ScanStory({
             <div className={s.lead}>
               <div className={s.words}>
                 <h2 id="guide-tour-title">
-                  {title} <em>{subtitle}</em>
+                  {running ? (
+                    <>
+                      {title} <em>{subtitle}</em>
+                    </>
+                  ) : (
+                    <>
+                      Try the <em>phone guide</em>
+                    </>
+                  )}
                 </h2>
                 <p>
                   {running
@@ -88,22 +96,24 @@ export function ScanStory({
                     : "Try Wi-Fi, open the guest book, then browse nearby recommendations."}
                 </p>
               </div>
-              <div className={s.tv}>
-                {preview ? (
-                  <WelcomeScreen
-                    data={preview.tv}
-                    guideUrl={controls.url}
-                    paused={false}
-                  />
-                ) : (
-                  <GuideScreen
-                    style={theme}
-                    panelStyle="glass"
-                    phoneUrl={controls.url}
-                    paused={false}
-                  />
-                )}
-              </div>
+              {!compact && (
+                <div className={s.tv}>
+                  {preview ? (
+                    <WelcomeScreen
+                      data={preview.tv}
+                      guideUrl={controls.url}
+                      paused={false}
+                    />
+                  ) : (
+                    <GuideScreen
+                      style={theme}
+                      panelStyle="glass"
+                      phoneUrl={controls.url}
+                      paused={false}
+                    />
+                  )}
+                </div>
+              )}
             </div>
             <div className={s.device}>
               <StayBook
@@ -116,7 +126,7 @@ export function ScanStory({
             {running && (
               <div className={s.tourLine}>
                 <span aria-hidden="true">
-                  0{index + 1} / 0{chapters.length}
+                  0{index + 1} / 0{scenes.length}
                 </span>
                 <div aria-hidden="true" />
                 <a href="#guest-neighborhood">

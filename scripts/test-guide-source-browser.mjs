@@ -9,6 +9,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const [width, path, listing] of [
     [1280, "/", true],
+    [390, "/", true],
     [390, "/digital-signage-for/short-term-rentals", false],
   ]) {
     const ctx = await browser.newContext({
@@ -108,6 +109,11 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const input = page.locator("#rental-source");
     const start = page.locator("#start-guide");
+    const quick = page.locator("#quick-start");
+    assert.equal(await quick.getByRole("link", { name: "Sign up for free" }).getAttribute("href"), guest + "/sign-in?mode=signup");
+    await page.locator("#rental-source:not([readonly])").waitFor();
+    await quick.getByRole("link", {name:"Paste your Airbnb link"}).click();
+    assert(await input.evaluate(el => el === document.activeElement));
     const preview = start.getByRole("button", {
       name: "Preview my TV",
       exact: true,
@@ -166,10 +172,9 @@ try {
     await story.getByText(property, {exact:true}).waitFor();
     await story.getByRole("button", { name: "Nearby", exact: true }).click();
     await story.getByText("Nearby bakery", {exact:true}).waitFor();
-    await page
-      .locator("#guest-neighborhood")
-      .getByRole("button", { name: "Put it on my TV" })
-      .click();
+    assert.equal(await quick.locator("li").nth(1).getAttribute("aria-current"), "step");
+    if (width <= 390) await quick.getByRole("button", { name: "Sign up for free" }).click();
+    else await page.locator("#guest-neighborhood").getByRole("button", { name: "Put it on my TV" }).click();
     await page
       .getByLabel("Email", { exact: true })
       .fill("host@example.invalid");
@@ -184,9 +189,11 @@ try {
     );
     const draft = JSON.parse(await popup.locator("body").innerText());
     assert.equal(draft.propertyName, property);
+    assert.equal(draft.preferPersonal, listing);
     assert.deepEqual(Object.keys(draft).sort(), [
       "createdAt",
       "importToken",
+      "preferPersonal",
       "propertyName",
     ]);
     assert(!popup.url().includes(draft.importToken));

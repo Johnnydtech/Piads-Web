@@ -39,6 +39,28 @@ export const chapters = [
     "Guests keep your local picks on their phone. Try the guide or explore the neighborhood below.",
   ],
 ] as const satisfies readonly (readonly [BookStep, string, string, string])[];
+// The TV has just filled the phone viewport. Follow it with one scene per tab.
+const phoneChapters = [
+  [
+    "wifi",
+    "One scan.",
+    "Wi-Fi first.",
+    "Guests scan the code on your TV to get the Wi-Fi password.",
+  ],
+  [
+    "guides",
+    "Inside the",
+    "guest book",
+    "Your house notes and checkout details stay on their phone.",
+  ],
+  [
+    "nearby",
+    "Explore",
+    "nearby",
+    "Tap a local pick for directions or the bakery for a sample offer.",
+  ],
+] as const;
+
 const ease = (n: number) => {
   const t = Math.min(1, Math.max(0, n));
   return t * t * (3 - 2 * t);
@@ -46,11 +68,13 @@ const ease = (n: number) => {
 
 export function useGuideTour(manual: boolean) {
   const track = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
   const [index, setIndex] = useState(0);
   const [running, setRunning] = useState(false);
   useEffect(() => {
     const el = track.current!;
     const stage = el.firstElementChild as HTMLElement;
+    const small = matchMedia("(max-width: 760px)");
     const motion = matchMedia(
       "(prefers-reduced-motion: no-preference) and (min-height: 640px) and (min-width: 320px)",
     );
@@ -67,8 +91,9 @@ export function useGuideTour(manual: boolean) {
       lastOffset = clamped;
       const progress = Math.max(0, Math.min(1, offset / travel));
       const entry = 1 - ease(-offset / stage.offsetHeight / 0.78);
-      const value = progress * chapters.length;
-      const step = Math.min(chapters.length - 1, Math.floor(value));
+      const count = small.matches ? phoneChapters.length : chapters.length;
+      const value = progress * count;
+      const step = Math.min(count - 1, Math.floor(value));
       const fraction = value - step;
       if (previous !== step) {
         previous = step;
@@ -76,7 +101,7 @@ export function useGuideTour(manual: boolean) {
       }
       // Lift the active panel, hold it still to read, then tuck it back in.
       const depth =
-        step === 0 || step === chapters.length - 1
+        step === 0 || step === count - 1
           ? 0
           : ease(fraction / 0.31) * ease((1 - fraction) / 0.26);
       const zoom = entry * (1 - ease(value / 0.51));
@@ -95,7 +120,7 @@ export function useGuideTour(manual: boolean) {
           0.66 +
             0.34 *
               (step === 0 ? 1 : ease(fraction / 0.19)) *
-              (step === chapters.length - 1 ? 1 : ease((1 - fraction) / 0.17)),
+              (step === count - 1 ? 1 : ease((1 - fraction) / 0.17)),
         ),
       );
       style.setProperty("--tour-progress", String(progress));
@@ -109,6 +134,7 @@ export function useGuideTour(manual: boolean) {
     };
     function sync() {
       lastOffset = NaN;
+      setCompact(small.matches);
       const active = motion.matches && !manual;
       const before = el.getBoundingClientRect();
       const oldTravel = el.offsetHeight - stage.offsetHeight;
@@ -133,14 +159,23 @@ export function useGuideTour(manual: boolean) {
       }
     }
     sync();
+    small.addEventListener("change", sync);
     motion.addEventListener("change", sync);
     window.addEventListener("resize", resize);
     return () => {
       cancelAnimationFrame(frame);
+      small.removeEventListener("change", sync);
       motion.removeEventListener("change", sync);
       window.removeEventListener("scroll", tick);
       window.removeEventListener("resize", resize);
     };
   }, [manual]);
-  return { track, index, running: running && !manual };
+  const scenes = compact ? phoneChapters : chapters;
+  return {
+    track,
+    scenes,
+    compact,
+    index: Math.min(index, scenes.length - 1),
+    running: running && !manual,
+  };
 }

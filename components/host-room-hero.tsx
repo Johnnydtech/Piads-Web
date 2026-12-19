@@ -401,7 +401,10 @@ export function HostRoomHero({
           className={styles.intro}
           ref={intro}
           onFocus={(event) => {
-            if (event.target.matches(":focus-visible"))
+            if (
+              event.target.matches(":focus-visible") &&
+              matchMedia("(min-width: 900px)").matches
+            )
               story.current?.scrollIntoView({ block: "start" });
           }}
         >
@@ -409,7 +412,7 @@ export function HostRoomHero({
           <p aria-live="polite">
             {preview
               ? preview.tv.property_name
-              : "See your rental and nearby favorites on the TV and on your phone. Try it free before you sign up."}
+              : "Preview your welcome screen and phone guide for free."}
           </p>
           {preview ? (
             <div className={styles.options}>
@@ -483,8 +486,16 @@ export function HostRoomHero({
             <button
               className={styles.cue}
               type="button"
-              onClick={showPhone}
-              aria-label="Explore the phone guide"
+              onClick={() => {
+                arrival.current?.abort();
+                document.getElementById("quick-start")?.scrollIntoView({
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                });
+              }}
+              aria-label="See the three setup steps"
             >
               <svg viewBox="0 0 68 64" fill="none" aria-hidden="true">
                 <path

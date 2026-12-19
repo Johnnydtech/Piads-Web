@@ -83,7 +83,7 @@ try {
     await page.waitForTimeout(1000);
     await snap("discover");
     release();
-    const cue = page.getByRole("button", { name: "Explore the phone guide" });
+    const cue = page.getByRole("button", { name: "See the three setup steps" });
     await cue.waitFor();
     if (motion) {
       const tv = page.locator("#start-guide [data-welcome-marquee]").first();
@@ -119,6 +119,7 @@ try {
     await cue.click();
     await page.waitForTimeout(1200);
     await snap("gallery");
+    assert(Math.abs((await page.locator("#quick-start").boundingBox()).y) < 50);
     const target = page.locator("#guest-neighborhood");
     await page
       .locator("#guest-phone")

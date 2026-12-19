@@ -104,7 +104,11 @@ try {
     );
     const phone = story.getByRole("article", { name: "Your guest guide" });
     const navGuide = phone.getByRole("navigation", { name: "Guide sections" });
-    const states = ["wifi", "wifi", "guides", "nearby", "offer", "nearby"];
+    const steps = page.locator("#start-guide ~ #quick-start:has(+ div > #guest-phone) li");
+    assert.equal(await steps.count(), 3);
+    assert.match(await steps.nth(1).innerText(), /Sign up for free/);
+    assert.equal(await steps.nth(2).locator("a").getAttribute("href"), "#how-it-works");
+    const states = width <= 760 ? ["wifi", "guides", "nearby"] : ["wifi", "wifi", "guides", "nearby", "offer", "nearby"];
     for (const [index, view] of states.entries()) {
       await story.evaluate(
         (el, p) => {
