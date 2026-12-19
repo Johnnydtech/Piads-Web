@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { randomUUID } from "node:crypto";
 import { getCache } from "@vercel/functions";
 import { checkBotId } from "botid/server";
@@ -130,10 +131,29 @@ export async function POST(request: Request) {
         },
         403,
       );
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (listing) {
+      // Trust only the Vercel edge address, never a client-supplied preview header.
+      const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
+      const key = process.env.GUEST_PREVIEW_PROXY_KEY;
+      if (!process.env.VERCEL || !ip || !isIP(ip) || !key || key.length < 32)
+        return respond(
+          {
+            listingPaused: true,
+            error:
+              "Airbnb imports are temporarily paused. Use your street address instead.",
+          },
+          503,
+        );
+      headers["x-piads-preview-key"] = key;
+      headers["x-piads-preview-ip"] = ip;
+    }
     const upstream = await fetch(api + "/api/v1/guests/generate", {
       method: "POST",
       cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers,
       signal: AbortSignal.timeout(145000),
       body: JSON.stringify({
         address,
@@ -165,6 +185,7 @@ export async function POST(request: Request) {
       (listing && !data.listing)
     )
       throw Error();
+    if (listing && body.format === "guide") return respond({ data });
     const preview = project(data);
     const key = randomUUID();
     // Only the public-facing preview goes into the temporary, scan-only copy.
@@ -194,6 +215,8 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   if (new URL(request.url).searchParams.get("check") === "listing") {
+    if (process.env.VERCEL && !process.env.GUEST_PREVIEW_PROXY_KEY)
+      return respond({ available: false });
     try {
       const status = await fetch(api + "/api/v1/guests/listing-availability", {
         cache: "no-store",

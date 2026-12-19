@@ -1,6 +1,6 @@
 "use client";
 
-import { guideSource, takeGuideSource } from "@/lib/guest-guide-start";
+import { guideSource, looksLikeListing, takeGuideSource } from "@/lib/guest-guide-start";
 
 import { trackOffer } from '@/lib/use-case-tracking';
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -116,6 +116,7 @@ function errorMessage(body: any) {
   return (
     body?.detail?.message ||
     body?.error?.message ||
+    (typeof body?.error === "string" && body.error) ||
     "Something went wrong. Please try again."
   );
 }
@@ -283,13 +284,15 @@ export function WelcomeBookGenerator({
     track("welcome_generator_submitted");
     trackOffer("use_case_offer_started", "short-term-rentals");
     try {
-      const res = await fetch(`${API_URL}/api/v1/guests/generate`, {
+      const listing = looksLikeListing(source);
+      const res = await fetch(listing ? "/api/room-preview" : `${API_URL}/api/v1/guests/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(150000),
         body: JSON.stringify({
-          address: source,
-          listing_authorized: listingAuthorized,
+          ...(listing
+            ? { source, authorized: listingAuthorized, format: "guide" }
+            : { address: source }),
           turnstile_token: token,
         }),
       });
