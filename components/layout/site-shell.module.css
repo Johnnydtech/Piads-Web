@@ -445,3 +445,51 @@
   .christmasHeader .announcement > span { display: inline-flex; font-size: .68rem; }
   .christmasHeader .announcement > a { display: none; }
 }
+
+/* The host landing pages open directly into the room. */
+.roomHeader {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+}
+.roomHeader .headerRow {
+  max-width: 1720px;
+  min-height: 0;
+  padding: clamp(14px, 2vw, 26px) 3%;
+  gap: 14px;
+}
+.roomHeader :is(.brand, .desktopNav, .actions) {
+  border-radius: 99px;
+  background: #fffef9f5;
+  box-shadow: 0 2px 5px #3325150a, 0 6px 20px #33251511;
+}
+.roomHeader .brand {
+  width: 128px;
+  height: 54px;
+  padding: 9px 18px;
+  margin-right: auto;
+}
+.roomHeader .desktopNav {
+  padding: 5px 25px;
+}
+.roomHeader .actions {
+  padding: 5px 5px 5px 23px;
+}
+.roomHeader .start {
+  border-radius: 99px;
+  background: #183d32;
+  color: white;
+  min-height: 44px;
+  padding-block: 9px;
+}
+.roomHeader .start:hover { background: #285842; }
+@media (max-width: 1050px) {
+  .roomHeader .actions { padding: 5px; }
+  .roomHeader .desktopNav { gap: 13px; padding-inline: 17px; font-size: 13px; }
+  .roomHeader .headerRow { gap: 8px; }
+  .roomHeader .brand { width: 108px; height: 48px; padding: 9px 15px; }
+}
+@media (max-width: 800px) {
+  .roomHeader .actions { gap: 2px; padding: 4px; }
+  .roomHeader .start { min-height: 40px; padding: 8px 14px; gap: 8px; }
+}

@@ -40,7 +40,7 @@ function MarketingChromeContent({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
-      <Header />
+      <Header room={isHome} />
       <main
         id="main-content"
         className={isHome ? "min-h-screen" : "min-h-screen marketing-page"}

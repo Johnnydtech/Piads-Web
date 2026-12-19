@@ -4,7 +4,6 @@ import Link from "next/link";
 import { deviceGuides, guidePath, type PlayerDevice } from "@/lib/device-guides";
 import { SignupLink } from "@/components/signup-link";
 import { useState } from "react";
-import { useChristmasSeason } from "@/components/seasonal-brand";
 import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
 import {
@@ -14,9 +13,6 @@ import {
   Pi,
   ArrowUpRight,
   Check,
-  ChevronDown,
-  Wifi,
-  MapPin,
   Monitor,
   Smartphone,
   Play,
@@ -25,9 +21,10 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import styles from "./stays.module.css";
-import { CoastalHeroMedia } from "@/components/coastal-hero-media";
+import { HostRoomHero } from "@/components/host-room-hero";
+import type { GuestPanelStyle } from "@/components/GuestPanelPicker";
+import type { SampleStyle } from "./airbnb-welcome-book-generator/samples/sample-data";
 import { PortfolioSection } from "@/components/portfolio-section";
 import { INDUSTRIES } from "@/lib/industries";
 import { HomeGuidePreview } from "@/components/home-guide-preview";
@@ -35,7 +32,6 @@ import { PRODUCT_FAQS } from "@/lib/product-answers";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const SIGN_UP = `${APP_URL}/sign-up?role=venue_owner`;
-const GUIDE_URL = "/airbnb-welcome-book-generator";
 
 const guideIcons: Record<PlayerDevice, typeof Monitor> = {
   "fire-tv": Tv,
@@ -47,92 +43,24 @@ const guideIcons: Record<PlayerDevice, typeof Monitor> = {
 };
 
 export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boolean } = {}) {
-  const festive = useChristmasSeason();
+  const [style, setStyle] = useState<SampleStyle>("clay");
+  const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
+  const guideUrl = `/airbnb-welcome-book-generator?panel=${panelStyle}&theme=${style}`;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <div className={styles.site} id="top">
-      <section className={`${styles.hero} ${festive ? styles.christmasHero : ""}`} aria-labelledby="hero-title">
-        {festive === null ? null : festive ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.christmasPhoto} src="/seasonal/christmas-stay-2026.jpg" alt="A Christmas tree glowing beside a guest welcome screen in a cozy winter cabin" fetchPriority="high" width={1672} height={941} />
-        ) : <CoastalHeroMedia />}
-        <div className={styles.heroShade} />
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>
-            {festive ? <><span aria-hidden="true">✦</span> Holiday guide for rental hosts</> : <><span className={styles.liveDot} /> For hosts and property managers</>}
-          </p>
-          <h1 id="hero-title">
-            A welcome guide<br />for your guests
-          </h1>
-          <p className={styles.heroDescription}>
-            Share Wi-Fi, checkout instructions and local favorites in a printable welcome book and a phone guide. Add a personal greeting to your TV when you’re ready.
-          </p>
-          <div className={styles.heroButtons}>
-            <a className={styles.buttonLime} href={GUIDE_URL} onClick={() => { trackCta("Create your free welcome guide", "hero"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"hero"}) }}>
-              Create your free welcome guide <ArrowUpRight size={19} />
-            </a>
-            <a className={styles.heroDemo} href="#experience" onClick={() => trackCta("See it in action", "hero")}>
-              <span>
-                <Play size={13} fill="currentColor" />
-              </span>
-              See it in action
-            </a>
-          </div>
-          <p className={styles.heroNote}>
-            <Check size={14} /> Verify your email to download the free guide. No account needed.
-          </p>
-        </div>
-        {!festive && <a
-          className={styles.arrivalCard}
-          href="#experience"
-          aria-label="Explore the welcome guide preview"
-        >
-          <div className={styles.arrivalTop}>
-            <span>
-              <span className={styles.liveDot} /> A LITTLE PREVIEW
-            </span>
-            <ArrowUpRight size={18} />
-          </div>
-          <p>
-            Make yourself
-            <br />
-            <em>right at home.</em>
-          </p>
-          <div className={styles.arrivalBottom}>
-            <div>
-              <Wifi size={18} />
-              <span>
-                Wi-Fi, house notes
-                <br />& your local favorites
-              </span>
-            </div>
-            <div className={styles.miniQr}>
-              <QRCodeSVG
-                value="https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=forest"
-                size={84}
-                marginSize={4}
-                level="M"
-                bgColor="#e1f2ea"
-                fgColor="#061d19"
-                title="Open the sample phone guide"
-              />
-            </div>
-          </div>
-        </a>}
-        {festive && <div className={styles.christmasSignature}><span aria-hidden="true">✦</span><span>A season of<br /><em>thoughtful little touches.</em></span></div>}
-        <div className={styles.heroCaption}>
-          <MapPin size={13} /> A better guest experience, wherever you host.
-        </div>
-        <a
-          href="#experience"
-          className={styles.scrollCue}
-          aria-label="Scroll to explore"
-        >
-          <span>SCROLL TO EXPLORE</span>
-          <ChevronDown size={18} />
-        </a>
-      </section>
+      <HostRoomHero
+        style={style}
+        onStyleChange={setStyle}
+        panelStyle={panelStyle}
+        onPanelChange={setPanelStyle}
+        guideUrl={guideUrl}
+        onCreate={() => {
+          trackCta("Create your free welcome guide", "hero", { style });
+          if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", { location: "hero" });
+        }}
+      />
 
       <nav className={styles.compatibility} aria-label="Device setup guides">
         <span>
@@ -151,7 +79,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         })}
       </nav>
 
-      <HomeGuidePreview />
+      <HomeGuidePreview style={style} onStyleChange={setStyle} guideUrl={guideUrl} />
 
       <PortfolioSection />
       <section
@@ -160,18 +88,17 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="hosting-title"
       >
         <div className={styles.hostingIntro}>
-          <p className={styles.kicker}>MADE FOR THE WAY YOU HOST</p>
+          <p className={styles.kicker}>FOR RENTAL HOSTS</p>
           <h2 id="hosting-title">
-            Less managing.
+            Update your TV
             <br />
-            <em>More hosting.</em>
+            <em>between stays</em>
           </h2>
           <p>
-            One welcoming cabin or a whole collection of stays. Give every
-            property the personal touch, without being everywhere at once.
+            Set up a welcome screen for each rental and update it from home.
           </p>
           <SignupLink className={styles.textLink} href={SIGN_UP}>
-            Meet your new hosting sidekick <ArrowUpRight size={19} />
+            Set up a screen <ArrowUpRight size={19} />
           </SignupLink>
         </div>
         <div className={styles.hostingGrid}>
@@ -242,7 +169,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
       >
         <div className={styles.sectionHeading}>
           <div>
-            <p className={styles.kicker}>02 / FROM TV TO THOUGHTFUL</p>
+            <p className={styles.kicker}>TV SETUP</p>
             <h2 id="setup-title">
               Ready before
               <br />
@@ -289,7 +216,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="revenue-title"
       >
         <div className={styles.revenueCopy}>
-          <p className={styles.kicker}>03 / A LITTLE EXTRA FROM EVERY SCREEN</p>
+          <p className={styles.kicker}>OPTIONAL LOCAL ADS</p>
           <h2 id="revenue-title">
             Good for your guests.
             <br />
@@ -357,7 +284,7 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         aria-labelledby="faq-title"
       >
         <div>
-          <p className={styles.kicker}>A FEW THINGS YOU MIGHT BE WONDERING</p>
+          <p className={styles.kicker}>COMMON QUESTIONS</p>
           <h2 id="faq-title">
             Good questions.
             <br />
@@ -435,16 +362,16 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         <span className={styles.ctaIcon}>
           <Monitor size={28} />
         </span>
-        <p className={styles.kicker}>THE NEXT CHECK-IN COULD FEEL DIFFERENT</p>
+        <p className={styles.kicker}>YOUR FREE WELCOME BOOK</p>
         <h2>
-          They’ll remember
+          What should guests know
           <br />
-          <em>how you made them feel.</em>
+          <em>before they arrive?</em>
         </h2>
-        <a className={styles.buttonDark} href={GUIDE_URL} onClick={() => { trackCta("Create your free welcome guide", "homepage_footer"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"footer"}) }}>
+        <a className={styles.buttonDark} href={guideUrl} onClick={() => { trackCta("Create your free welcome guide", "homepage_footer"); if (useCaseLanding) trackOffer("use_case_offer_open", "short-term-rentals", {location:"footer"}) }}>
           Create your free welcome guide <ArrowUpRight size={19} />
         </a>
-        <p className={styles.ctaNote}>Start with a free guide. Bring it to your TV when you’re ready.</p>
+        <p className={styles.ctaNote}>Verify your email to download the printable guide. No account needed.</p>
       </section>
     </div>
   );

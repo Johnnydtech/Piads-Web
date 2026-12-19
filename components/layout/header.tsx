@@ -48,11 +48,12 @@ const groups = [
   },
 ];
 
-export function Header() {
+export function Header({ room = false }: { room?: boolean }) {
   const festive = useChristmasSeason();
   const pathname = usePathname();
   const [active, setActive] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
   useEffect(() => {
@@ -68,6 +69,7 @@ export function Header() {
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (mobileOpen) menuToggle.current?.focus();
         if (active) triggers.current[active]?.focus();
         setActive(null);
         setMobileOpen(false);
@@ -79,14 +81,14 @@ export function Header() {
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", escape);
     };
-  }, [active]);
+  }, [active, mobileOpen]);
   const close = () => {
     setActive(null);
     setMobileOpen(false);
   };
   return (
     <header
-      className={`${styles.header} ${festive ? styles.christmasHeader : ""}`}
+      className={`${styles.header} ${room ? styles.roomHeader : ""} ${festive ? styles.christmasHeader : ""}`}
       ref={header}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node))
@@ -96,14 +98,14 @@ export function Header() {
       <a className={styles.skip} href="#main-content">
         Skip to content
       </a>
-      <div className={styles.announcement}>
+      {!room && <div className={styles.announcement}>
         <SeasonalMessage fallback="One property or a whole portfolio." />
         <Link href="/pricing">
           Free with approved ad slots <ArrowUpRight size={13} />
         </Link>
-      </div>
+      </div>}
       <div className={styles.headerRow}>
-        <ChristmasTrim />
+        {!room && <ChristmasTrim />}
         <Brand />
         <nav className={styles.desktopNav} aria-label="Main navigation">
           {groups.map((group) => (
@@ -165,6 +167,7 @@ export function Header() {
             Start free <ArrowUpRight size={16} />
           </SignupLink>
           <button
+            ref={menuToggle}
             className={styles.menuToggle}
             type="button"
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}

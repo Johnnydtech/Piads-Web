@@ -38,6 +38,3 @@
 @media(max-width:1050px) { .section { padding:72px 24px; } .showcase { grid-template-columns:.9fr 1.1fr; } .copy { padding:28px; } .tvStory { grid-template-columns:1fr; gap:28px; } .tvCopy { max-width:620px; } }
 @media(max-width:760px) { .section { padding:60px 20px; } .heading { margin-bottom:32px; } .heading > p:last-child { font-size:16px; } .showcase { grid-template-columns:1fr; max-width:550px; margin:auto; } .copy { padding:28px 24px; } .tvStory { margin-top:48px; } .tv { border-width:5px; border-radius:12px; } .caption { align-items:flex-start; flex-wrap:wrap; } }
 @media(max-width:380px) { .primary { padding:16px; font-size:14px; } .copy { padding:24px 18px; } }
-
-.rotationControl { min-height:44px; display:flex; align-items:center; font-size:12px; color:#627168; }
-.rotationControl button { min-height:44px; padding:8px 0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
