@@ -1,11 +1,17 @@
 "use client";
 
+import Link from "next/link";
+import { deviceGuides, guidePath, type PlayerDevice } from "@/lib/device-guides";
 import { SignupLink } from "@/components/signup-link";
 import { useState } from "react";
 import { useChristmasSeason } from "@/components/seasonal-brand";
 import { trackOffer } from "@/lib/use-case-tracking";
 import { trackCta } from "@/lib/analytics";
 import {
+  Apple,
+  Globe,
+  Tv,
+  Pi,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -30,6 +36,15 @@ import { PRODUCT_FAQS } from "@/lib/product-answers";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const SIGN_UP = `${APP_URL}/sign-up?role=venue_owner`;
 const GUIDE_URL = "/airbnb-welcome-book-generator";
+
+const guideIcons: Record<PlayerDevice, typeof Monitor> = {
+  "fire-tv": Tv,
+  "apple-tv": Apple,
+  "android-tv": Play,
+  chromecast: Monitor,
+  "raspberry-pi": Pi,
+  browser: Globe,
+};
 
 export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boolean } = {}) {
   const festive = useChristmasSeason();
@@ -119,28 +134,22 @@ export function HomeContent({ useCaseLanding = false }: { useCaseLanding?: boole
         </a>
       </section>
 
-      <div className={styles.compatibility}>
+      <nav className={styles.compatibility} aria-label="Device setup guides">
         <span>
-          Great hospitality.
-          <br />
-          <strong>On the TV you already own.</strong>
+          Setup guides
+          <strong>Choose your device</strong>
         </span>
-        <div>
-          <Monitor size={23} /> Fire TV
-        </div>
-        <div>
-          <Play size={21} /> Android TV
-        </div>
-        <div>
-          <Monitor size={23} /> Google TV
-        </div>
-        <div>
-          <span className={styles.piSymbol}>π</span> Raspberry Pi
-        </div>
-        <a href="/devices">
-          And your browser <ArrowUpRight size={16} />
-        </a>
-      </div>
+        {deviceGuides.map(({ id, name }) => {
+          const Icon = guideIcons[id];
+          return (
+            <Link key={id} href={guidePath(id)} prefetch={false} aria-label={name + " setup guide"}>
+              <Icon size={21} aria-hidden="true" />
+              {name}
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          );
+        })}
+      </nav>
 
       <HomeGuidePreview />
 

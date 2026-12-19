@@ -1,6 +1,7 @@
 "use client"
 
-import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL } from "@/lib/app-downloads"
+import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL, APPLE_TV_URL, WEB_PLAYER_URL } from "@/lib/app-downloads"
+import { deviceGuides, guidePath } from "@/lib/device-guides"
 import { ADVERTISER_PRICE_ANSWER } from "@/lib/product-answers"
 import { useState } from "react"
 import Link from "next/link"
@@ -65,6 +66,9 @@ ${PLAN_ANSWER}`,
         description: "Install the player app, enter the pairing code, done — about 2 minutes",
         content: `Choose a compatible player for your TV. Check the current app-store listing before buying hardware.
 
+APPLE TV
+On Apple TV HD or 4K with tvOS 17 or later, open the App Store and search for PiAds Player. ${APPLE_TV_URL}
+
 FIRE TV
 Install PiAds from the Amazon Appstore on a compatible Fire TV device: ${AMAZON_APPSTORE_URL}
 
@@ -89,8 +93,11 @@ The PiAds iPhone and iPad app (${APP_STORE_URL}) lets you manage screens, conten
       {
         id: "device-setup",
         title: "All supported player devices",
-        description: "Android TV, Fire TV, Raspberry Pi, and Web Player",
-        content: `FIRE TV
+        description: "Apple TV, Android TV, Fire TV, Raspberry Pi and web player",
+        content: `APPLE TV
+On Apple TV HD or 4K with tvOS 17 or later, open the App Store and search for PiAds Player. ${APPLE_TV_URL}
+
+FIRE TV
 Install PiAds from the Amazon Appstore: ${AMAZON_APPSTORE_URL}. Use the listing to check device compatibility.
 
 ANDROID TV / GOOGLE TV / ANDROID
@@ -513,7 +520,7 @@ FOR FIRE TV / ANDROID
 
 FOR WEB BROWSER
 • Refresh the browser page (F5)
-• Check if the URL is correct: app.piads.co/player/[screen-id]
+• Check if the URL is correct: ${WEB_PLAYER_URL}
 • Try a different browser
 • Clear browser cache and cookies
 
@@ -1441,12 +1448,13 @@ export default function GetStartedPage() {
               </div>
               <p className="max-w-md text-sm text-white/70">Install on the stick already behind your TV, pair with the code on screen, and manage everything from the web or the iOS app. Free for partner screens.</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {[
+                { href: APPLE_TV_URL, icon: Tv, kicker: "Apple TV · App Store", title: "PiAds Player", text: "Apple TV HD or 4K with tvOS 17 or later" },
                 { href: AMAZON_APPSTORE_URL, icon: Tv, kicker: "Fire TV · Amazon Appstore", title: "PiAds for Fire TV", text: "Sticks, Cubes, Fire TV Edition, Vega OS" },
                 { href: GOOGLE_PLAY_URL, icon: Play, kicker: "Android TV · Google Play", title: "PiAds Player", text: "Android TV, Google TV, tablets" },
-                { href: APP_STORE_URL, icon: Smartphone, kicker: "iPhone · App Store", title: "PiAds for iOS", text: "Status, approvals, and what's playing" },
-                { href: `${APP_URL}/sign-up?role=venue_owner`, icon: Monitor, kicker: "No hardware · Web player", title: "Try it in a browser", text: "Pair a browser tab as a screen in a minute" },
+                { href: APP_STORE_URL, icon: Smartphone, kicker: "iPhone & iPad · App Store", title: "PiAds for iOS", text: "Manage screens and playlists" },
+                { href: WEB_PLAYER_URL, icon: Monitor, kicker: "Web player", title: "Try it in a browser", text: "Pair a browser tab as a screen in a minute" },
               ].map((a) => (
                 <a
                   key={a.title}
@@ -1465,16 +1473,14 @@ export default function GetStartedPage() {
                 </a>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap gap-x-8">
-              <Link href="/knowledge-base/fire-tv-setup" className="inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
-                Set up Fire TV and prevent sleep
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link href="/knowledge-base/chromecast-setup" className="inline-flex min-h-11 items-center gap-2 text-white underline underline-offset-4">
-                Set up Chromecast with Google TV and prevent sleep
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-            </div>
+            <nav aria-label="Device setup guides" className="mt-5 flex flex-wrap gap-x-6">
+              {deviceGuides.map(({id, name}) => (
+                <Link key={id} href={guidePath(id)} className="inline-flex min-h-11 items-center gap-2 text-sm text-white underline underline-offset-4">
+                  {name} setup
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </section>

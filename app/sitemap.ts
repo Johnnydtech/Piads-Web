@@ -1,3 +1,4 @@
+import { deviceGuides, guidePath } from "@/lib/device-guides"
 import { MetadataRoute } from "next"
 import { getAllPosts } from "@/lib/mdx"
 import { OFFER_UPDATED_AT } from "@/lib/use-case-offers"
@@ -15,8 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts()
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/knowledge-base/chromecast-setup`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/knowledge-base/fire-tv-setup`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.8 },
+    ...deviceGuides.map(({ id }) => ({
+      url: baseUrl + guidePath(id),
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: `${baseUrl}/knowledge-base`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.8 },
     {
       url: baseUrl,

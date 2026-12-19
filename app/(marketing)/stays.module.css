@@ -414,42 +414,44 @@
 .compatibility {
   max-width: 1300px;
   margin: 0 auto;
-  min-height: 133px;
-  padding: 28px 30px;
+  padding: 32px 24px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 28px;
+  justify-content: space-between;
+  gap: 8px;
   border-bottom: 1px solid #dfe4da;
 }
 .compatibility > span {
-  font-size: 0.75rem;
-  color: #6d7970;
+  color: var(--muted);
+  font-size: 0.8rem;
   line-height: 1.6;
 }
 .compatibility > span strong {
-  font-weight: 500;
-  color: #294738;
-}
-.compatibility > div {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 600;
+  display: block;
+  color: var(--ink);
   font-size: 0.95rem;
-  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 .compatibility > a {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.75rem;
+  min-height: 48px;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
 }
-.piSymbol {
-  font:
-    1.85rem Georgia,
-    serif;
-  line-height: 1;
+.compatibility > a svg:last-child {
+  color: var(--muted);
+  margin-left: auto;
+}
+.compatibility > a:is(:hover, :focus-visible) {
+  background: #e9efdf;
+}
+.compatibility > a:is(:hover, :focus-visible) svg:last-child {
+  color: var(--forest);
 }
 .section {
   max-width: 1300px;
@@ -1388,14 +1390,23 @@
     max-width: 330px;
   }
   .compatibility {
-    gap: 22px;
-  }
-  .compatibility > div {
-    font-size: 0.875rem;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 22px 24px;
   }
   .compatibility > span {
-    font-size: 0.75rem;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 0 4px 4px;
+  }
+  .compatibility > a {
+    border: 1px solid #dfe4da;
+    background: #fff;
+    padding: 0 14px;
+    font-size: 0.875rem;
   }
   .experienceLayout {
     grid-template-columns: 270px minmax(0, 1fr);
@@ -1537,29 +1548,6 @@
   }
   .scrollCue {
     display: none;
-  }
-  .compatibility {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 25px;
-    padding: 26px 25px;
-  }
-  .compatibility > span {
-    width: 100%;
-    text-align: center;
-    display: flex;
-    gap: 5px;
-    justify-content: center;
-    font-size: 0.875rem;
-  }
-  .compatibility > span br {
-    display: none;
-  }
-  .compatibility > div {
-    font-size: 0.75rem;
-  }
-  .compatibility > a {
-    font-size: 0.75rem;
   }
   .section {
     padding: 75px 30px;
@@ -1877,26 +1865,17 @@
     gap: 5px;
   }
   .compatibility {
-    padding: 27px 23px 29px;
-    gap: 20px 24px;
-  }
-  .compatibility > span {
-    font-size: 0.75rem;
-    flex-wrap: wrap;
-    gap: 0 4px;
-  }
-  .compatibility > div {
-    font-size: 0.75rem;
-    gap: 6px;
-  }
-  .compatibility > div svg {
-    width: 19px;
-    height: 19px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 20px 14px;
+    gap: 8px;
   }
   .compatibility > a {
-    width: 100%;
-    justify-content: center;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .compatibility > a svg:first-child {
+    width: 17px;
   }
   .section {
     padding: 62px 23px;

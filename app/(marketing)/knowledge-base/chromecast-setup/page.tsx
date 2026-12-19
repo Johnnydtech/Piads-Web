@@ -74,9 +74,8 @@ export default function ChromecastSetup() {
       device="chromecast"
       modelNote={
         <>
-          <strong>Check your model first.</strong> This guide is for Chromecast with Google TV (HD or 4K) with
-          a remote and an Apps tab. Older cast-only Chromecasts and Chromecast Ultra can’t install PiAds
-          Player.{" "}
+          <strong>Check your model first.</strong> Use a TV with Google TV built in or a Chromecast with
+          Google TV (HD or 4K). Older cast-only Chromecasts and Chromecast Ultra can’t install PiAds Player.{" "}
           <Link className={link} href="/devices">
             Check other players
           </Link>
@@ -84,9 +83,9 @@ export default function ChromecastSetup() {
       }
       connect={
         <>
-          Plug the Chromecast into an HDMI port and use its power adapter in a wall outlet. Select that HDMI
-          input with the TV remote. Follow the prompts to connect to Wi-Fi and sign in to Google. Already on
-          the Google TV home screen? Go straight to step 2.
+          If Google TV is built in, press Home on your remote. For a Chromecast, plug it into an HDMI port and
+          use its wall adapter, then select that HDMI input. Follow the prompts to connect to Wi-Fi and sign
+          in to Google. Already on the Google TV home screen? Go straight to step 2.
         </>
       }
       install={

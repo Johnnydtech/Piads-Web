@@ -1,10 +1,11 @@
-import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL } from "@/lib/app-downloads";
+import { AMAZON_APPSTORE_URL, GOOGLE_PLAY_URL, APP_STORE_URL, APPLE_TV_URL, WEB_PLAYER_URL } from "@/lib/app-downloads";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SignupLink } from "@/components/signup-link";
 import { JsonLd, graph, breadcrumbs, faqPage } from "@/components/seo/json-ld";
 import { DEVICE_ANSWER } from "@/lib/product-answers";
 import {
+  Apple,
   Monitor,
   Tv,
   Smartphone,
@@ -16,10 +17,19 @@ export const metadata = {
   alternates: { canonical: "/devices" },
   title: "Supported Devices & Player Setup",
   description:
-    "Choose a PiAds player for Fire TV, Android TV, Google TV, Raspberry Pi, or a compatible browser. Manage your screens from the web, iPhone, or iPad.",
+    "Choose a PiAds player for Apple TV, Fire TV, Android TV, Google TV, Raspberry Pi, or a compatible browser. Manage your screens from the web, iPhone, or iPad.",
 };
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co";
 const players = [
+  {
+    icon: Apple,
+    name: "Apple TV",
+    body: "On Apple TV HD or 4K running tvOS 17 or later, search the App Store for PiAds Player. Open it and pair with the code on the TV.",
+    href: APPLE_TV_URL,
+    label: "Open Apple TV App Store",
+    guide: "/knowledge-base/apple-tv-setup",
+    guideLabel: "Apple TV setup guide",
+  },
   {
     icon: Tv,
     name: "Fire TV",
@@ -31,19 +41,30 @@ const players = [
   },
   {
     icon: Tv,
-    name: "Android TV & Google TV",
-    body: "Install PiAds Player from Google Play on a compatible device, open the player, and enter its pairing code in your PiAds dashboard.",
+    name: "Android TV",
+    body: "Open Google Play on your Android TV, install PiAds Player and enter the code in your dashboard.",
+    href: GOOGLE_PLAY_URL,
+    label: "Open Google Play",
+    guide: "/knowledge-base/android-tv-setup",
+    guideLabel: "Android TV setup guide",
+  },
+  {
+    icon: Tv,
+    name: "Google TV",
+    body: "On a TV with Google TV built in or a Chromecast with Google TV, open Apps and search for PiAds Player.",
     href: GOOGLE_PLAY_URL,
     label: "Open Google Play",
     guide: "/knowledge-base/chromecast-setup",
-    guideLabel: "Chromecast setup guide",
+    guideLabel: "Google TV and Chromecast setup guide",
   },
   {
     icon: Monitor,
     name: "Web browser",
     body: "Use Play preview on a screen card to check content inside the dashboard. For browser playback as a connected screen, use the browser player option in the screen connection flow. Keep the browser open and the device awake.",
-    href: "/get-started",
-    label: "Read the browser setup guide",
+    href: WEB_PLAYER_URL,
+    label: "Open web player",
+    guide: "/knowledge-base/browser-setup",
+    guideLabel: "Browser setup guide",
   },
   {
     icon: CircuitBoard,
@@ -51,6 +72,8 @@ const players = [
     body: "PiAds offers a Raspberry Pi player for dedicated displays. Confirm the supported board and installation image with PiAds before buying or configuring a device.",
     href: "/contact",
     label: "Ask about Raspberry Pi setup",
+    guide: "/knowledge-base/raspberry-pi-setup",
+    guideLabel: "Raspberry Pi setup guide",
   },
 ];
 const faqs = [

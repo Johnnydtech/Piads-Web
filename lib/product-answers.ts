@@ -21,7 +21,7 @@ export const SETUP_ANSWER =
   "Create your account, then enter your space name, type, and address. PiAds prepares your first screen and starter playlist. On the Screens page, customize your content, use Play preview to check it in the dashboard, and choose Connect to TV to pair the prepared screen using the code on your player.";
 
 export const DEVICE_ANSWER =
-  "PiAds has player options for compatible Fire TV, Android TV and Google TV devices, Raspberry Pi, and web browsers. The iPhone and iPad app manages your screens and content. Check the device guide and app-store compatibility before buying hardware; playback depends on the device and content.";
+  "PiAds has player options for compatible Apple TV, Fire TV, Android TV and Google TV devices, Raspberry Pi, and web browsers. The iPhone and iPad app manages your screens and content. Check the device guide and app-store compatibility before buying hardware; playback depends on the device and content.";
 
 export const PRODUCT_FAQS = [
   {

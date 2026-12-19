@@ -1,3 +1,4 @@
+import { APPLE_TV_URL } from "@/lib/app-downloads"
 import { PRODUCT_FAQS, PRODUCT_REVIEWED_AT } from "@/lib/product-answers";
 import { INDUSTRIES } from "@/lib/industries";
 import { offerForIndustry } from "@/lib/use-case-offers";
@@ -40,6 +41,7 @@ visitors in a screen plan. TV playback requires setup; the Free Partner plan has
 
 - Venue signup: https://app.piads.co/sign-up?role=venue_owner
 - Advertiser marketplace: https://market.piads.co
+- Apple TV player (tvOS 17 or later): ${APPLE_TV_URL}
 - iPhone and iPad management app: https://apps.apple.com/us/app/piads/id6759892788
 - Android player: https://play.google.com/store/apps/details?id=co.piads.kiosk
 - Fire TV player: https://www.amazon.com/dp/B0GTRC4JTN
