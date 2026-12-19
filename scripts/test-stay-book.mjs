@@ -38,8 +38,8 @@ try {
     .locator("#start-guide .gw-invite svg")
     .filter({ has: page.locator("title") })
     .first();
-  const read = async () => {
-    const png = PNG.sync.read(await qr.screenshot());
+  const read = async (code = qr) => {
+    const png = PNG.sync.read(await code.screenshot());
     const result = decode(
       new Uint8ClampedArray(png.data),
       png.width,
@@ -103,6 +103,18 @@ try {
   }
   await walk(link, 390, 844);
   await walk(link, 320, 667);
+  // The scrolling TV and phone should present the same guide as the first scan.
+  const story = page.locator("#guest-phone");
+  await story.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.waitForTimeout(600);
+  const storyQr = story.locator(".gw-invite svg").filter({ has: page.locator("title") }).first();
+  assert.equal((await read(storyQr)).href, link.href);
+  const artwork = '[aria-label="Your guest guide"] header img';
+  assert.equal(
+    await story.locator(artwork).getAttribute("src"),
+    await phone.locator(artwork).getAttribute("src"),
+  );
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   if (process.env.TEST_ADDRESS) {
     await page
       .locator("#rental-source")

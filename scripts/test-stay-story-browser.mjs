@@ -129,6 +129,7 @@ try {
         await page.screenshot({
           path: process.env.SNAP_DIR + "/book" + width + "-" + index + ".jpg",
         });
+      assert.equal(await phone.getAttribute("data-style"), "journal");
       const fit = await phone.evaluate((el) => {
         const body = el.firstElementChild,
           nav = el.lastElementChild.getBoundingClientRect(),
@@ -137,6 +138,7 @@ try {
           body.scrollHeight - body.clientHeight,
           page.left,
           innerWidth - page.right,
+          page.top - body.querySelector("header strong").getBoundingClientRect().bottom,
           nav.top - page.bottom,
           innerHeight - nav.bottom,
         ];

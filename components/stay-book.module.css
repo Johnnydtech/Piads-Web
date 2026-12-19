@@ -1,7 +1,7 @@
 .book {
-  --paper: #f2f3f6;
-  --ink: #152021;
-  --muted: #58616e;
+  --paper: #f5f5ef;
+  --ink: #162d26;
+  --muted: #53625d;
   --green: #125e4b;
   --line: #17202b15;
   width: 100%;
@@ -24,10 +24,6 @@
   letter-spacing: -0.015em;
   container-type: inline-size;
   isolation: isolate;
-}
-.book[data-style="postcard"] {
-  --green: #1955ae;
-  --paper: #f1f5fb;
 }
 .book[data-style="journal"] {
   --green: #75452d;
@@ -62,7 +58,7 @@
   padding: 0;
 }
 .book :is(button, a, summary):focus-visible {
-  outline: 3px solid #2476be;
+  outline: 3px solid var(--green);
   outline-offset: -3px;
 }
 .book :is(button, a, summary):active {
@@ -195,8 +191,8 @@
   width: 12cqw;
   padding: 2.6cqw;
   border-radius: 3.6cqw;
-  color: white;
-  background: linear-gradient(154deg, #50b4ff, #0667e9);
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, white);
   stroke-width: 2.5;
 }
 .network strong,
@@ -419,25 +415,30 @@
 }
 /* The scroll tour lifts a single page out of the frame. Manual use restores the full guide. */
 .book[data-tour] {
+  container-type: size;
   font-size: clamp(11px, 1.72svh, 15px);
 }
 .book[data-tour] .panel {
-  padding: 0;
-  overflow: clip;
+  /* Leave the expanding card clear of the bottom bar on shorter phones. */
+  padding: 0 0 5cqh;
+  overflow: visible;
   flex: 1;
   display: flex;
   flex-direction: column;
   border-radius: inherit;
 }
 .book[data-tour] .hero {
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow: hidden;
   min-height: 0;
-  height: 29cqw;
-  flex: none;
-  padding: 3cqw 5cqw;
+  flex: 0 1 27cqh;
+  padding: 5cqw 6cqw calc(5cqw + 3cqh * var(--depth, 0));
 }
 .book[data-tour] .hero strong {
-  font-size: 1.35em;
-  margin: 0;
+  font-size: 7.2cqw;
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -461,25 +462,23 @@
   height: 1.5em;
 }
 .book[data-tour] .page {
-  gap: 2.2cqw;
-  padding: 3.5cqw 5cqw;
-  align-content: center;
-  margin: auto 0;
+  font-size: min(4.8cqw, 2.62cqh);
+  flex: none;
+  gap: 2.7cqw;
+  padding: 4cqw 5cqw;
+  margin-block: 0 auto;
   background: var(--paper);
   border-radius: 21px;
   z-index: 1;
-  transform: translateX(calc(-3% * var(--depth)))
-    scale(calc(0.97 + 0.03 * var(--read) + 0.15 * var(--depth)));
+  transform: translateX(calc(-2% * var(--depth)))
+    scale(calc(0.98 + 0.02 * var(--read) + 0.1 * var(--depth)));
   box-shadow: 0 14px 34px rgba(17, 39, 27, calc(0.24 * var(--depth)));
-}
-.book[data-tour] .panel {
-  overflow: visible;
 }
 .book[data-tour] .page h2 {
   font-size: 1.68em;
 }
 .book[data-tour] .card {
-  padding: 3.2cqw;
+  padding: 3.8cqw;
 }
 .book[data-tour] .network {
   padding-bottom: 2cqw;
@@ -488,7 +487,7 @@
   padding-block: 2cqw;
 }
 .book[data-tour] :is(.primary, .next, .back) {
-  min-height: 2.55em;
+  min-height: 2.8em;
   padding-block: 1.5cqw;
 }
 .book[data-tour] .hint,
@@ -503,18 +502,23 @@
   overflow: hidden;
 }
 .book[data-tour] .list small,
-.book[data-tour] .list span span,
 .book[data-tour] .list > *:nth-child(n + 3),
 .book[data-tour] li:nth-child(n + 3),
 .book[data-tour] .welcome {
   display: none;
 }
+.book[data-tour] .list span span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .book[data-tour] .photo {
-  width: 13cqw;
-  height: 13cqw;
+  width: 16cqw;
+  height: 16cqw;
 }
 .book[data-tour] .deal img {
-  height: 23cqw;
+  height: 21cqw;
 }
 .book[data-tour] :is(.primary, .feature, .deal b) {
   transform: scale(calc(1 + 0.045 * var(--tap)));
@@ -525,8 +529,10 @@
   }
 }
 
-.book[data-tour] {container-type:size}
-.book[data-tour] .page {font-size:min(4.65cqw,2.7cqh); gap:1.8cqw; padding-block:3cqw}
-.book[data-tour] .hint {display:none}
-.book[data-tour] .card li+li {margin-top:.34em;padding-top:.34em}
-.book[data-tour] .card h3 {margin-bottom:.35em}
+.book[data-tour] .card li + li {
+  margin-top: 0.34em;
+  padding-top: 0.34em;
+}
+.book[data-tour] .card h3 {
+  margin-bottom: 0.35em;
+}

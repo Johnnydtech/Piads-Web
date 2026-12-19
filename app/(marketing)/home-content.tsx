@@ -25,6 +25,9 @@ export function HomeContent({
   const [panelStyle, setPanelStyle] = useState<GuestPanelStyle>("glass");
   const [preview, setPreview] = useState<RoomPreview | null>(null);
   const phone = usePhoneGuide(preview, style);
+  // Automatic TV slides shouldn't choose the sample shown in the phone tour.
+  const walkthroughStyle = chosenStyle ?? "clay";
+  const walkthrough = usePhoneGuide(preview, walkthroughStyle);
   const [source, setSource] = useState("");
   const [connecting, setConnecting] = useState(false);
   function connect() {
@@ -83,9 +86,9 @@ export function HomeContent({
         />
       )}
       <ScanStory
-        controls={phone}
+        controls={walkthrough}
         key={preview ? "personal" : "sample"}
-        theme={style}
+        theme={walkthroughStyle}
         preview={preview}
         connect={connect}
       />

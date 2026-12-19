@@ -189,9 +189,15 @@ export default function StayBook({
               )}
               {wifi.ssid && (
                 <p className={s.hint}>
-                  {demo ? "Preview only. " : ""}Choose {wifi.ssid} in Wi-Fi
-                  settings{open || !value ? "" : " and paste the password"}.
-                  Return here for your guest book.
+                  {tour ? (
+                    "Join in Wi-Fi settings, then come back to open your guest book."
+                  ) : (
+                    <>
+                      {demo ? "Preview only. " : ""}Choose {wifi.ssid} in Wi-Fi
+                      settings{open || !value ? "" : " and paste the password"}.
+                      Return here for your guest book.
+                    </>
+                  )}
                 </p>
               )}
               <button className={s.next} onClick={() => go("guides")}>
