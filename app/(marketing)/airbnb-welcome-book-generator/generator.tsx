@@ -547,12 +547,21 @@ export function WelcomeBookGenerator({
         ...kit.rules.map(rule => `House rule: ${rule}`), kit.customRules && `House rules: ${kit.customRules}`,
         ...kit.checkoutSteps.map(item => `Before checkout: ${item}`), kit.customCheckout && `Checkout: ${kit.customCheckout}`,
       ].filter(Boolean);
+      const selectedImage = useArtwork && artwork ? artwork : photo;
+      let landmark: string | undefined;
+      if (GUEST_HANDOFF && !selectedImage && !neutralBackground && result.background_url) {
+        const url = new URL(result.background_url, API_URL);
+        const resource = url.searchParams.get("name") ?? "";
+        if (url.origin === API_URL && url.pathname === "/api/v1/places/photo" &&
+            resource.length <= 1600 && /^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(resource)) {
+          landmark = resource;
+        }
+      }
       const form = new FormData();
       form.append("draft", JSON.stringify({ guest_panel_style: panelStyle, guide_style: draft.guideStyle, guest_name: draft.guestName,
         welcome_message: draft.message, checkout_text: draft.checkout, picks: draft.picks,
         wifi_ssid: kit.wifiName, wifi_password: kit.wifiPassword,
-        wifi_security: kit.wifiPassword ? "WPA" : "nopass", house_notes: notes }));
-      const selectedImage = useArtwork && artwork ? artwork : photo;
+        wifi_security: kit.wifiPassword ? "WPA" : "nopass", house_notes: notes, landmark_photo: landmark }));
       if (selectedImage) {
         const image = await fetch(selectedImage, { signal: AbortSignal.timeout(15000) });
         if (!image.ok) throw new Error("We couldn’t load your photo. Replace it in Design and try again.");
