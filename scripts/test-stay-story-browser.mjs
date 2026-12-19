@@ -178,6 +178,13 @@ try {
         "browser",
       ].map((id) => "/knowledge-base/" + id + "-setup"),
     );
+    const tvBrowser = nav.getByRole("link", { name: "TV browser setup guide" });
+    assert.equal(await tvBrowser.getAttribute("href"), "/knowledge-base/browser-setup");
+    assert(
+      await tvBrowser.locator('[data-device="browser"]').evaluate((el) =>
+        getComputedStyle(el).backgroundImage.includes("tv-browser.svg"),
+      ),
+    );
     const pi = nav.locator('[data-device="raspberry-pi"]');
     assert(
       await pi.evaluate((el) =>

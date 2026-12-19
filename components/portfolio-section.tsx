@@ -48,7 +48,7 @@ const instructions = {
   "raspberry-pi":
     "Confirm your board and player image with PiAds, then connect the Pi to your TV over HDMI.",
   browser:
-    "Open the web player in a browser, pair the screen and keep the browser open and awake.",
+    "Open p.piads.co in your TV’s browser. Pair the TV with the code on screen, then leave the player open.",
 };
 
 function Booking({ step }: { step: number }) {

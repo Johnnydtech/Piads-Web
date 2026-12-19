@@ -4,7 +4,7 @@ export const deviceGuides = [
   { id: "android-tv", name: "Android TV" },
   { id: "chromecast", name: "Google TV" },
   { id: "raspberry-pi", name: "Raspberry Pi" },
-  { id: "browser", name: "Web browser" },
+  { id: "browser", name: "TV browser" },
 ] as const;
 
 export type PlayerDevice = (typeof deviceGuides)[number]["id"];

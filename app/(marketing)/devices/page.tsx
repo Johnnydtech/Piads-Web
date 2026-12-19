@@ -49,12 +49,12 @@ const players = [
     guideLabel: "Google TV and Chromecast setup guide",
   },
   {
-    name: "Web browser",
-    body: "Use Play preview on a screen card to check content inside the dashboard. For browser playback as a connected screen, use the browser player option in the screen connection flow. Keep the browser open and the device awake.",
+    name: "TV browser",
+    body: "Open p.piads.co in a compatible smart TV browser and enter the pairing code in PiAds Screens. Keep the browser open and the TV awake.",
     href: WEB_PLAYER_URL,
     label: "Open web player",
     id: "browser",
-    guideLabel: "Browser setup guide",
+    guideLabel: "TV browser setup guide",
   },
   {
     name: "Raspberry Pi",

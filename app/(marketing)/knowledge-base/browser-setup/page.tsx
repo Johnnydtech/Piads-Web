@@ -2,8 +2,8 @@ import { WEB_PLAYER_URL } from "@/lib/app-downloads";
 import { TvGuide } from "../tv-guide";
 
 export const metadata = {
-  title: "Set up the PiAds web player in a browser",
-  description: "Connect a browser to your PiAds screen, start full-screen playback and prevent sleep.",
+  title: "Set up PiAds in your TV browser",
+  description: "Pair a compatible smart TV browser with PiAds, start full-screen playback and keep the TV awake.",
   alternates: { canonical: "/knowledge-base/browser-setup" },
 };
 
@@ -19,9 +19,9 @@ export default function BrowserSetup() {
       }
       connect={
         <>
-          Connect the computer to your display, choose the correct HDMI input and check the internet
-          connection. Open a regular browser window on the display. Private windows can lose their pairing
-          when closed.
+          Connect your smart TV to the internet. Use the remote to open the TV’s browser and choose a
+          regular tab. Private tabs can lose their pairing when closed. If the TV has no compatible browser,
+          you can also use a computer connected to the TV by HDMI.
         </>
       }
       install={
@@ -51,9 +51,9 @@ export default function BrowserSetup() {
       <section id="sleep" className="border-t border-border pt-12">
         <h2 className="text-4xl sm:text-5xl">Keep the browser awake</h2>
         <p className="mt-5 max-w-3xl leading-relaxed">
-          Return to the player tab and choose full screen from your browser’s menu. Plug in the computer, keep
-          the tab in front and adjust the computer’s display and sleep timers for the hours the screen should
-          run.
+          Leave the player tab open and choose full screen if your TV browser offers it. Check the TV’s
+          sleep timer and automatic power-off settings for the hours you want the screen to run.
+          If you use a computer over HDMI, check its display and sleep settings too.
         </p>
       </section>
     </TvGuide>

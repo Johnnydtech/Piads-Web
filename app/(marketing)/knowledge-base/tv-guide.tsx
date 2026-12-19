@@ -66,7 +66,7 @@ const players = {
   "apple-tv": { name: "Apple TV", store: "App Store for Apple TV", href: APPLE_TV_URL },
   "android-tv": { name: "Android TV", store: "Google Play", href: GOOGLE_PLAY_URL },
   "raspberry-pi": { name: "Raspberry Pi", store: "Request a player image", href: "/contact" },
-  browser: { name: "a web browser", store: "Open web player", href: WEB_PLAYER_URL },
+  browser: { name: "your TV browser", store: "Open web player", href: WEB_PLAYER_URL },
 };
 
 export function TvGuide({
@@ -82,7 +82,7 @@ export function TvGuide({
   const browser = device === "browser";
   const pi = device === "raspberry-pi";
   const nativeApp = !browser && !pi;
-  const deviceName = device === "chromecast" ? "Google TV" : browser ? "Browser" : name;
+  const deviceName = device === "chromecast" ? "Google TV" : browser ? "TV browser" : name;
   const startLabel = nativeApp ? "Get the apps" : "Start setup";
   const setup = [
     {

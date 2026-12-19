@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#575857"/>
+      <stop offset=".22" stop-color="#181818"/>
+      <stop offset=".96" stop-color="#090909"/>
+      <stop offset="1" stop-color="#353637"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#171712" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#171712" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#081a17" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#081a17" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="250" cy="395" rx="238" ry="14" fill="url(#shadow)"/>
+  <path d="M81 366h19l-37 30H45zm338 0h-19l37 30h18z" fill="#202020"/>
+  <path d="M45 395h18l37-30m355 30h-18l-37-30" fill="none" stroke="#626362" stroke-width="2"/>
+  <path fill="url(#edge)" fill-rule="evenodd" d="M20 99h460q5 0 5 5v263q0 5-5 5H20q-5 0-5-5V104q0-5 5-5ZM23 107v254h454V107Z"/>
+  <path fill="url(#shade)" d="M23 142h454v219H23z"/>
+  <path fill="#e1e6e7" d="M23 107h454v36H23z"/>
+  <rect x="107" y="112" width="321" height="26" rx="13" fill="#fff"/>
+  <path d="M52 118l-7 7 7 7m-7-7h15m21-7 7 7-7 7m7-7H73M445 120h14m-14 5h14m-14 5h14" fill="none" stroke="#405056" stroke-linecap="round" stroke-width="2.5"/>
+  <text x="267" y="131" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#243b39">p.piads.co</text>
+  <text x="48" y="270" font-family="Georgia,serif" font-size="52" fill="white">Welcome</text>
+  <circle cx="250" cy="366" r="1.5" fill="#aaa"/>
+</svg>

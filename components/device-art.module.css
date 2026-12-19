@@ -11,7 +11,11 @@
 .art[data-device="apple-tv"] { background-position: 50% 0; }
 .art[data-device="android-tv"] { background-position: 100% 0; }
 .art[data-device="chromecast"] { background-position: 0 100%; }
-.art[data-device="browser"] { background-position: 100% 100%; }
+.art[data-device="browser"] {
+  background:
+    url(/stays/tv-browser.svg) center / contain no-repeat,
+    url(/stays/coastal-retreat.webp) center 46% / 92% auto no-repeat;
+}
 .art[data-device="raspberry-pi"] {
   background: url(/stays/piads-raspberry-pi.webp) center / contain no-repeat;
 }

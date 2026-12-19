@@ -39,9 +39,9 @@ const articles = [
   {
     id: "browser",
     category: "TV setup",
-    title: "How do I pair the web player in a browser?",
+    title: "How do I pair PiAds in my TV browser?",
     paragraphs: ["Open p.piads.co on the display, enter the pairing code in PiAds Screens and keep the player tab open in full screen."],
-    link: { href: "/knowledge-base/browser-setup", label: "Open browser setup" },
+    link: { href: "/knowledge-base/browser-setup", label: "Open TV browser setup" },
   },
   {
     id: "fire-tv",
