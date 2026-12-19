@@ -7,6 +7,7 @@ import type { RoomPreview } from "@/lib/room-preview";
 import { GuideScreen } from "./home-guide-preview";
 import { WelcomeScreen } from "./welcome-screen";
 import { StayRemote, TVView, type Controls } from "./stay-remote";
+import { chapters, useRemoteTour } from "./remote-tour";
 import { Neighborhood } from "./neighborhood";
 import s from "./scan-story.module.css";
 
@@ -21,6 +22,21 @@ export function ScanStory({
   connect: () => void;
   controls: Controls;
 }) {
+  const { track, index, running } = useRemoteTour(!!controls.manual);
+  const [view, title, subtitle, detail] = chapters[running ? index : 0];
+  // The scroll preview shows a readable excerpt. Manual controls always use
+  // the complete guide, including every recommendation.
+  const screen = running
+    ? {
+        ...controls,
+        view,
+        guide: {
+          ...controls.guide,
+          house_notes: controls.guide.house_notes.slice(0, 2),
+          picks: controls.guide.picks.slice(0, 3),
+        },
+      }
+    : controls;
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, select] = useState<number | null>(null);
   const picks = [
@@ -39,48 +55,63 @@ export function ScanStory({
   }, [selected]);
   return (
     <>
-      <section
-        className={s.story}
-        id="guest-remote"
-        tabIndex={-1}
-        aria-labelledby="remote-title"
-        data-ph-mask
-      >
-        <div className={s.stage} data-home={controls.view === "home"}>
-          <div className={s.lead}>
-            <div className={s.words}>
-              <h2 id="remote-title">
-                One scan. <em>Your phone is the remote.</em>
-              </h2>
-              <p>
-                Scan the code on the TV once. Try Nearby on the phone to see
-                what’s around your rental.
-              </p>
+      <div ref={track} className={s.track}>
+        <section
+          className={s.story}
+          data-chapter={index}
+          id="guest-remote"
+          tabIndex={-1}
+          aria-labelledby="remote-title"
+          data-ph-mask
+        >
+          <div className={s.stage} data-home={screen.view === "home"}>
+            <div className={s.lead}>
+              <div className={s.words}>
+                <h2 id="remote-title">
+                  {title} <em>{subtitle}</em>
+                </h2>
+                <p>
+                  {running
+                    ? detail
+                    : "Tap the controls on the phone to change what’s on screen."}
+                </p>
+              </div>
+              <div className={s.tv}>
+                {preview ? (
+                  <WelcomeScreen
+                    data={preview.tv}
+                    guideUrl={controls.url}
+                    remote
+                    paused={screen.view !== "home"}
+                  />
+                ) : (
+                  <GuideScreen
+                    style={theme}
+                    panelStyle="glass"
+                    remoteUrl={controls.url}
+                    paused={screen.view !== "home"}
+                  />
+                )}
+                <TVView controls={screen} />
+              </div>
             </div>
-            <div className={s.tv}>
-              {preview ? (
-                <WelcomeScreen
-                  data={preview.tv}
-                  guideUrl={controls.url}
-                  remote
-                  paused={controls.view !== "home"}
-                />
-              ) : (
-                <GuideScreen
-                  style={theme}
-                  panelStyle="glass"
-                  remoteUrl={controls.url}
-                  paused={controls.view !== "home"}
-                />
-              )}
-              <TVView controls={controls} />
+            <div className={s.device}>
+              <StayRemote controls={screen} touring={running} />
             </div>
+            {running && (
+              <div className={s.tourLine}>
+                <span aria-hidden="true">
+                  0{index + 1} / 0{chapters.length}
+                </span>
+                <div aria-hidden="true" />
+                <a href="#guest-neighborhood">
+                  Skip to local picks <ArrowUpRight size={15} />
+                </a>
+              </div>
+            )}
           </div>
-          <div className={s.device}>
-            <StayRemote controls={controls} />
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
       <section
         className={s.local}
         id="guest-neighborhood"

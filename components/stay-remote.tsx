@@ -21,11 +21,13 @@ import {
 } from "@/app/(marketing)/airbnb-welcome-book-generator/sample-guest-data";
 import type { SampleStyle } from "@/app/(marketing)/airbnb-welcome-book-generator/samples/sample-data";
 import type { RoomPreview } from "@/lib/room-preview";
-import { allowedView, type RemoteView } from "@/lib/remote-view";
+import { GuestPad, StreamPreview } from "./guest-pad";
+import { isService, allowedView, type RemoteView } from "@/lib/remote-view";
 import s from "./stay-remote.module.css";
 
 const tabs = [
   ["home", "Home", Home],
+  ["remote", "Remote", Tv],
   ["guides", "Guides", BookOpen],
   ["wifi", "Wi-Fi", Wifi],
   ["nearby", "Nearby", MapPin],
@@ -35,6 +37,7 @@ export type Controls = {
   view: RemoteView;
   choose: (view: RemoteView) => void;
   url: string | null;
+  manual?: boolean;
 };
 
 export function useStayRemote(
@@ -42,7 +45,12 @@ export function useStayRemote(
   theme: SampleStyle,
 ): Controls {
   const [sampleKey, setSampleKey] = useState("");
-  const [view, choose] = useState<RemoteView>("home");
+  const [view, setView] = useState<RemoteView>("home");
+  const [manual, takeOver] = useState(false);
+  function choose(next: RemoteView) {
+    takeOver(true);
+    setView(next);
+  }
   const guide = preview?.phone ?? sampleGuest(theme);
   const key = preview ? preview.key : sampleKey;
   useEffect(() => {
@@ -62,7 +70,8 @@ export function useStayRemote(
     return () => abort.abort();
   }, [preview]);
   useEffect(() => {
-    choose("home");
+    setView("home");
+    takeOver(false);
   }, [preview]);
   useEffect(() => {
     if (!key) return;
@@ -112,6 +121,7 @@ export function useStayRemote(
   return {
     guide,
     view,
+    manual,
     choose,
     url: key ? location.origin + "/stay-preview#" + key : null,
   };
@@ -160,6 +170,9 @@ function Page({ controls, tv = false }: { controls: Controls; tv?: boolean }) {
     : null;
   const url = safeGuestUrl(pick?.map_url);
   const offer = SAMPLE_SPONSOR;
+  if (view === "remote") return <GuestPad choose={choose} />;
+  if (isService(view))
+    return <StreamPreview service={view} tv={tv} choose={choose} />;
   if (view === "guides")
     return (
       <>
@@ -190,10 +203,7 @@ function Page({ controls, tv = false }: { controls: Controls; tv?: boolean }) {
         {!tv && (
           <>
             <CopyValue text={wifi.password} />
-            <p>
-              Choose the network in Wi-Fi settings and paste the password to
-              join.
-            </p>
+            <p>Paste the password in Wi-Fi settings to join.</p>
           </>
         )}
       </>
@@ -306,13 +316,21 @@ function Page({ controls, tv = false }: { controls: Controls; tv?: boolean }) {
 export function StayRemote({
   controls,
   status = "TV preview",
+  touring = false,
 }: {
   controls: Controls;
   status?: string;
+  touring?: boolean;
 }) {
   const { view, choose } = controls;
   return (
-    <div className={s.remote} role="region" aria-label="Phone" data-ph-mask>
+    <div
+      className={s.remote}
+      role="region"
+      aria-label="Phone"
+      data-ph-mask
+      data-tour={touring ? view : undefined}
+    >
       <header>
         <Tv size={16} />
         {status}
@@ -326,6 +344,7 @@ export function StayRemote({
             key={key}
             aria-pressed={
               view === key ||
+              (key === "remote" && isService(view)) ||
               (key === "nearby" &&
                 (view === "offer" || view.startsWith("place-")))
             }
@@ -341,9 +360,13 @@ export function StayRemote({
 }
 
 export function TVView({ controls }: { controls: Controls }) {
-  if (controls.view === "home") return null;
+  if (controls.view === "home" || controls.view === "remote") return null;
   return (
-    <div className={s.tvView} data-ph-mask>
+    <div
+      className={s.tvView}
+      data-ph-mask
+      data-stream={isService(controls.view)}
+    >
       <div
         key={controls.view}
         ref={(node) => {

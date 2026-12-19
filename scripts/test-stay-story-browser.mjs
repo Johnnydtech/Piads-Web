@@ -27,6 +27,7 @@ try {
     [768, 1024],
     [390, 844],
     [320, 667],
+    [375, 650],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(base);
@@ -35,12 +36,20 @@ try {
       await story.evaluate(
         (el, f) =>
           window.scrollBy({
-            top: el.getBoundingClientRect().top - f * innerHeight,
+            top: el.parentElement.getBoundingClientRect().top - f * innerHeight,
             behavior: "instant",
           }),
         fraction,
       );
-      await sleep(180);
+      await page.waitForFunction((f) => {
+        const el = document.querySelector("#guest-remote").parentElement;
+        return (
+          Math.abs(el.getBoundingClientRect().top - f * innerHeight) < 2 &&
+          Math.abs(
+            Number(el.style.getPropertyValue("--pair")) - (f === 0 ? 1 : 0),
+          ) < 0.01
+        );
+      }, fraction);
     };
     if (
       width >= 900 &&
@@ -95,6 +104,61 @@ try {
     );
     const phone = story.getByRole("region", { name: "Phone" });
     const navRemote = phone.getByRole("navigation", { name: "TV remote" });
+    const states = [
+      "home",
+      "remote",
+      "youtube",
+      "guides",
+      "wifi",
+      "nearby",
+      "offer",
+      "home",
+    ];
+    const visit = async (index) => {
+      await story.evaluate((stage, i) => {
+        const track = stage.parentElement;
+        const dy =
+          track.getBoundingClientRect().top +
+          ((i + 0.51) / 8) * (track.offsetHeight - stage.offsetHeight);
+        window.scrollBy({ top: dy, behavior: "instant" });
+      }, index);
+      await story.locator('[data-tour="' + states[index] + '"]').waitFor();
+      assert.equal(await story.getAttribute("data-chapter"), String(index));
+      const fits = await phone.evaluate(async (el) => {
+        await Promise.allSettled(
+          el.getAnimations({ subtree: true }).map((a) => a.finished),
+        );
+        const body = el.children[1],
+          panel = body.getBoundingClientRect();
+        return (
+          panel.left > 0 &&
+          panel.right < innerWidth &&
+          panel.bottom <= innerHeight &&
+          body.scrollHeight <= body.clientHeight + 1 &&
+          el.lastChild.getBoundingClientRect().bottom <= innerHeight
+        );
+      });
+      assert(fits, "panel clipped " + states[index] + " at " + width);
+    };
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 5, 1]) await visit(i);
+    await phone.getByRole("button", { name: "Preview YouTube" }).click();
+    await phone.getByRole("button", { name: "Return to PiAds" }).waitFor();
+    await story.locator("[data-tour]").waitFor({ state: "detached" });
+    await sleep(160);
+    assert(
+      await phone.evaluate(
+        (el) =>
+          el.getBoundingClientRect().top < innerHeight &&
+          el.getBoundingClientRect().bottom > 0,
+      ),
+      "manual control moved offscreen",
+    );
+    await phone.getByRole("button", { name: "Return to PiAds" }).click();
+    await navRemote.getByRole("button", { name: "Remote" }).click();
+    await phone.getByRole("button", { name: "Right", exact: true }).click();
+    await phone.getByRole("button", { name: "Preview Prime Video" }).waitFor();
+    await phone.getByRole("button", { name: "Guide", exact: true }).click();
+    await phone.getByRole("heading", { name: "House guide" }).waitFor();
     await navRemote.getByRole("button", { name: "Nearby" }).press("Enter");
     await phone.getByRole("button", { name: /Morning Bakery/ }).click();
     await phone.getByText("RISE", { exact: true }).waitFor();
@@ -152,7 +216,17 @@ try {
       "offer, scan, phone tour, manual navigation, earnings and device links passed",
     );
   }
+  await page.goto(base);
+  await story.getByRole("link", { name: "Skip to local picks" }).click();
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.getElementById("guest-neighborhood").getBoundingClientRect()
+          .top,
+      ) < 50,
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await story.locator("[data-tour]").waitFor({ state: "detached" });
   await story.getByRole("button", { name: "Wi-Fi", exact: true }).click();
   await story.getByRole("button", { name: "Copy password" }).waitFor();
   assert(

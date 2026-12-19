@@ -72,6 +72,11 @@ try {
   const phone = await pageFor(390);
   await phone.goto(origin + "/stay-preview#" + key);
   await phone.getByText("TV preview remote").waitFor();
+  await clickTab(phone, "Remote");
+  await phone.getByRole("button", { name: "Preview YouTube" }).click();
+  await story.locator("[inert]").getByText("YouTube · Preview").waitFor();
+  await phone.getByRole("button", { name: "Return to PiAds" }).click();
+  await story.locator("[inert]").waitFor({ state: "detached" });
   await clickTab(phone, "Wi-Fi");
   await story
     .locator("[inert]")
