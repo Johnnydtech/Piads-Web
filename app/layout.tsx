@@ -93,7 +93,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans antialiased">
         {children}
         <Script
-          id="posthog"
+          id="piads-analytics-bootstrap"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
