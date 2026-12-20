@@ -1,6 +1,6 @@
 "use client";
 
-import { GUEST_URL } from "@/lib/app-downloads";
+import { LoginMenu } from "./login-menu";
 import { SignupLink } from "@/components/signup-link";
 
 import { useEffect, useRef, useState } from "react";
@@ -53,7 +53,6 @@ export function Header({ room = false }: { room?: boolean }) {
   const festive = useChristmasSeason();
   const pathname = usePathname();
   const walkthrough = pathname === "/get-started";
-  const loginUrl = room ? GUEST_URL : APP_URL;
   const [active, setActive] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -170,9 +169,7 @@ export function Header({ room = false }: { room?: boolean }) {
             </>
           ) : (
             <>
-              <Link className={styles.login} href={loginUrl} onClick={() => trackCta("Log in", "header")}>
-                Log in <ArrowUpRight size={14} />
-              </Link>
+              <LoginMenu onOpen={close} />
               {room ? (
                 <Link className={styles.start} href="/get-started#guest" onClick={() => trackCta("Get started", "header")}>
                   Get started <ArrowUpRight size={16} />
@@ -229,9 +226,11 @@ export function Header({ room = false }: { room?: boolean }) {
           <Link href="/pricing" onClick={close}>
             Pricing <ArrowUpRight size={16} />
           </Link>
-          <Link href={walkthrough ? "/contact" : loginUrl} onClick={close}>
-            {walkthrough ? "Support" : "Log in"} <ArrowUpRight size={16} />
-          </Link>
+          {walkthrough && (
+            <Link href="/contact" onClick={close}>
+              Support <ArrowUpRight size={16} />
+            </Link>
+          )}
         </nav>
       )}
     </header>

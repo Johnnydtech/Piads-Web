@@ -1,5 +1,5 @@
 
-import { GUEST_URL } from "@/lib/app-downloads";
+import { LoginMenu } from "./login-menu";
 import { SignupLink } from "@/components/signup-link";
 import Link from "next/link";
 import { ArrowUpRight, Sun } from "lucide-react";
@@ -62,7 +62,7 @@ export function Footer({ hostLanding, walkthrough }: { hostLanding?: boolean; wa
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} PiAds. All rights reserved.</span>
         <div>
-          {!walkthrough && <Link href={hostLanding ? GUEST_URL : APP_URL}>Sign in</Link>}
+          {!walkthrough && <LoginMenu footer />}
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <span>

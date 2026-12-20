@@ -135,6 +135,7 @@
   background: #edf2e5;
 }
 .actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -267,6 +268,7 @@
   font-size: 0.75rem;
 }
 .footerBottom > div {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -276,7 +278,7 @@
   align-items: center;
   gap: 7px;
 }
-.footerBottom a:hover {
+.footerBottom > div > a:hover {
   color: #d7f171;
 }
 @media (max-width: 1050px) {
@@ -307,7 +309,7 @@
     display: none;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .desktopNav {
     display: none;
   }
@@ -489,7 +491,7 @@
   .roomHeader .headerRow { gap: 8px; }
   .roomHeader .brand { width: 108px; height: 48px; padding: 9px 15px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .roomHeader .actions { gap: 2px; padding: 4px; }
   .roomHeader .start { min-height: 40px; padding: 8px 14px; gap: 8px; }
 }
@@ -513,4 +515,84 @@
 @media(prefers-reduced-motion:no-preference) {
   .footerCta svg { transition:transform .25s ease; }
   .footerCta:is(:hover,:focus-visible) svg { transform: translate(2px,-2px); }
+}
+
+.loginMenu > button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  padding: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.actions .loginMenu { font-size: .875rem; }
+.loginMenu > button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.loginPanel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(348px, 94vw);
+  max-height: calc(100dvh - 145px);
+  overflow-y: auto;
+  padding: 7px;
+  background: #fffef9;
+  border: 1px solid #183d3224;
+  border-radius: 20px;
+  box-shadow: 0 14px 42px #15292124, 0 2px 5px #1529210d;
+}
+.footerBottom .loginPanel {
+  top: auto;
+  bottom: calc(100% + 6px);
+  width: min(348px, 100vw - 48px);
+}
+.loginPanel a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 12px;
+  border-radius: 14px;
+  color: #183d32;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.loginPanel a:hover, .loginPanel a:focus-visible { background: #edf2e7; }
+.loginMenu :is(button, a):focus-visible { outline: 2px solid #63833b; outline-offset: 2px; }
+.loginPanel svg { flex-shrink: 0; }
+.loginPanel svg:last-child { margin-left: auto; }
+.loginPanel small {
+  display: block;
+  margin-top: 3px;
+  font-size: .75rem;
+  font-weight: 400;
+  color: #50665e;
+}
+@media (max-width: 1050px) {
+  .roomHeader .loginMenu > button { padding-inline: 10px; }
+}
+@media (max-width: 540px) {
+  .header .actions { position: static; }
+  .actions .loginPanel { top: 100%; right: 3vw; }
+  .footerBottom .loginPanel { left: 0; right: auto; }
+  .header .brand { width: 94px; }
+  .header .start { padding-inline: 12px; }
+  .start > svg { display: none; }
+  .actions .loginMenu { font-size: .8125rem; }
+  .roomHeader .loginMenu > button { padding-inline: 6px; }
+}
+@media (max-width: 370px) {
+  .header .headerRow { padding-inline: 10px; gap: 4px; }
+  .header .brand { width: 78px; }
+  .roomHeader .brand { padding-inline: 10px; }
+  .header .start { padding-inline: 9px; }
+  .header .actions { gap: 2px; }
+  .loginPanel a { gap: 8px; padding-inline: 9px; }
 }
