@@ -15,12 +15,19 @@ declare global {
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 /** A fresh widget issues a single-use token. Failed verification never unlocks submission. */
-export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
+export function TurnstileWidget({
+  onToken, resetKey = 0, appearance = 'always',
+}: {
+  onToken: (token: string | null) => void
+  resetKey?: number
+  appearance?: 'always' | 'interaction-only'
+}) {
+  const quiet = appearance === 'interaction-only'
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   const host = useRef<HTMLDivElement>(null)
   const onTokenRef = useRef(onToken)
   const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'retry'>('loading')
+  const [status, setStatus] = useState<'loading' | 'waiting' | 'interactive' | 'ready' | 'retry'>('loading')
 
   useEffect(() => { onTokenRef.current = onToken }, [onToken])
 
@@ -32,6 +39,11 @@ export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: st
     let readinessTimer: ReturnType<typeof setTimeout> | undefined
     setStatus('loading')
     onTokenRef.current(null)
+    // Fast background checks need no placeholder. Explain a longer wait while
+    // the preview button is still disabled.
+    const waitingTimer = quiet ? setTimeout(() => {
+      if (!cancelled) setStatus(current => current === 'loading' ? 'waiting' : current)
+    }, 2500) : undefined
     const stalledTimer = setTimeout(() => {
       clearTimeout(readinessTimer)
       if (!cancelled) setStatus(current => current === 'ready' ? current : 'retry')
@@ -52,6 +64,13 @@ export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: st
       try {
         widgetId = window.turnstile.render(host.current, {
           sitekey: siteKey,
+          appearance,
+          'before-interactive-callback': () => {
+            if (cancelled) return
+            // Turnstile handles interaction timeouts. Give people time to respond.
+            clearTimeout(stalledTimer)
+            setStatus('interactive')
+          },
           callback: (token: string) => {
             if (cancelled) return
             clearTimeout(stalledTimer)
@@ -63,7 +82,7 @@ export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: st
           'timeout-callback': failed,
           'unsupported-callback': failed,
           theme: 'light',
-          size: 'flexible',
+          size: quiet && host.current.clientWidth < 300 ? 'compact' : 'flexible',
         })
       } catch { failed() }
     }
@@ -91,6 +110,7 @@ export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: st
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
+      clearTimeout(waitingTimer)
       clearTimeout(readinessTimer)
       clearTimeout(stalledTimer)
       script?.removeEventListener('error', scriptFailed)
@@ -98,13 +118,25 @@ export function TurnstileWidget({ onToken, resetKey = 0 }: { onToken: (token: st
         try { window.turnstile.remove(widgetId) } catch {}
       }
     }
-  }, [siteKey, resetKey, attempt])
+  }, [siteKey, resetKey, attempt, appearance, quiet])
 
   if (!siteKey) return null
-  return <div style={{ marginTop: 12 }}>
-    <div ref={host} />
-    {status !== 'ready' && <p role="status" style={{ fontSize: 13, marginTop: 8 }}>
-      {status === 'loading' ? 'Checking your browser…' : <>Verification is taking longer than expected. <button type="button" onClick={() => setAttempt(n => n + 1)} style={{ textDecoration: 'underline', fontWeight: 600 }}>Retry verification</button></>}
-    </p>}
-  </div>
+  const checking = status === 'waiting' || (!quiet && status === 'loading')
+  return (
+    <div style={{ marginTop: !quiet || status === 'interactive' ? 12 : 0 }}>
+      <div ref={host} style={quiet ? { maxWidth: 300, marginInline: 'auto', lineHeight: 0 } : undefined} />
+      {(checking || status === 'retry') && (
+        <p role="status" style={{ fontSize: 13, marginTop: 8 }}>
+          {checking ? 'Checking your browser…' : (
+            <>
+              Verification is taking longer than expected.{' '}
+              <button type="button" onClick={() => setAttempt(n => n + 1)} style={{ textDecoration: 'underline', fontWeight: 600 }}>
+                Retry verification
+              </button>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  )
 }

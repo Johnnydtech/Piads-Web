@@ -248,7 +248,13 @@ export function RoomSource({
           />
         </div>
       )}
-      {verify && <TurnstileWidget onToken={setCaptcha} resetKey={reset} />}
+      {verify && (
+        <TurnstileWidget
+          appearance="interaction-only"
+          onToken={setCaptcha}
+          resetKey={reset}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {phoneUrl && (
         <div className={styles.options}>
