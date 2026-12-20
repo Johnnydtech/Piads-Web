@@ -18,6 +18,18 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    const guest = process.env.NEXT_PUBLIC_GUEST_URL?.replace(/\/$/, "");
+    const parent = guest === "https://piads-guest-staging.vercel.app"
+      ? guest : "https://guest.piads.co";
+    return [{
+      source: "/guest-import",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors " + parent },
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ],
+    }];
+  },
   async redirects() {
     if (isStaticPreview) return [];
     return [
@@ -50,6 +62,6 @@ const nextConfig = {
 };
 
 // Static review pages use outbound links, so they need no Next.js redirects.
-if (isStaticPreview) delete nextConfig.redirects;
+if (isStaticPreview) { delete nextConfig.redirects; delete nextConfig.headers; }
 
 export default nextConfig;

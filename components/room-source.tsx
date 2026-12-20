@@ -13,17 +13,19 @@ import { ListingPermission } from "./listing-permission";
 import styles from "./host-room-hero.module.css";
 
 export function RoomSource({
+  embedded = false,
   phoneUrl,
   onReady,
   loading,
   onLoading,
 }: {
+  embedded?: boolean;
   phoneUrl?: string;
   onReady: (preview: RoomPreview, source: string, wantPhone: boolean) => void;
   loading: boolean;
   onLoading: (value: boolean) => void;
 }) {
-  const nearby = phoneUrl === undefined;
+  const nearby = !embedded && phoneUrl === undefined;
   const [verify, setVerify] = useState(!nearby);
   const [ready, setReady] = useState(false);
   const [input, setInput] = useState("");
@@ -219,7 +221,7 @@ export function RoomSource({
                 ? "Use an address"
                 : nearby
                   ? "Find places"
-                  : "Preview my TV"}{" "}
+                  : embedded ? "Find my rental" : "Preview my TV"}{" "}
           <ArrowRight />
         </button>
       </div>

@@ -14,8 +14,9 @@ export async function generatorRequest(path: string, init: RequestInit) {
   if (!response.ok) { const error = new Error(body?.detail?.message || "We couldn’t complete that request. Please try again."); Object.assign(error, { status: response.status }); throw error; }
   return body.data;
 }
-export default function GeneratorAccess({ tvSetup, open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, autoRequest = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
+export default function GeneratorAccess({ guestImport, tvSetup, open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, autoRequest = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
   initialMarketingOptIn?: boolean; initialEmail?: string; autoRequest?: boolean; requirePhone?: boolean; verificationLabel?: string;
+  guestImport?: boolean;
   tvSetup?: boolean;
   sampleStyle?: SampleStyle;
   open: boolean; onClose: () => void; onVerified: (token: string, email: string, hasPhone: boolean) => void;
@@ -56,9 +57,9 @@ export default function GeneratorAccess({ tvSetup, open, onClose, onVerified, sa
     <Dialog.Overlay className={access.overlay} />
     <Dialog.Content className={access.dialog}>
       <Dialog.Close className={access.close} aria-label="Close" disabled={busy}><X size={20} /></Dialog.Close>
-      <span className={access.eyebrow}>{tvSetup ? "CONNECT YOUR TV" : sampleStyle ? "YOUR SAMPLE, DELIVERED" : requirePhone ? "YOUR CUSTOM ARTWORK" : "YOUR GUIDE, DELIVERED"}</span>
-      <Dialog.Title>{session ? "Check your inbox" : tvSetup ? "Save your welcome screen" : sampleStyle ? "Where should we send your sample?" : requirePhone ? "Create your free artwork" : "Where should we send your guide?"}</Dialog.Title>
-      <Dialog.Description>{session ? `Enter the six-digit code we sent to ${email}. It expires in 15 minutes.` : tvSetup ? "Enter the email you’ll use for PiAds Guest. After verification, create an account or sign in with that email to pair your TV." : sampleStyle ? `We’ll email the complete ${SAMPLE_STYLES.find(s => s.key === sampleStyle)?.title} sample PDF with an example Wi-Fi QR code—free. Verify your email to get the download. No PiAds account needed.` : requirePhone ? "Add your phone to use your free custom artwork. We’ll verify your email to protect your artwork allowance. Your PDF does not require a phone number." : "Verify your email and we’ll send your finished PDF. No PiAds account or phone number needed."}</Dialog.Description>
+      <span className={access.eyebrow}>{guestImport ? "IMPORT RENTAL" : tvSetup ? "CONNECT YOUR TV" : sampleStyle ? "YOUR SAMPLE, DELIVERED" : requirePhone ? "YOUR CUSTOM ARTWORK" : "YOUR GUIDE, DELIVERED"}</span>
+      <Dialog.Title>{session ? "Check your inbox" : guestImport ? "Verify your Guest email" : tvSetup ? "Save your welcome screen" : sampleStyle ? "Where should we send your sample?" : requirePhone ? "Create your free artwork" : "Where should we send your guide?"}</Dialog.Title>
+      <Dialog.Description>{session ? `Enter the six-digit code we sent to ${email}. It expires in 15 minutes.` : guestImport ? "Verify the email you’re signed in with so only your Guest account can use this import." : tvSetup ? "Enter the email you’ll use for PiAds Guest. After verification, create an account or sign in with that email to pair your TV." : sampleStyle ? `We’ll email the complete ${SAMPLE_STYLES.find(s => s.key === sampleStyle)?.title} sample PDF with an example Wi-Fi QR code—free. Verify your email to get the download. No PiAds account needed.` : requirePhone ? "Add your phone to use your free custom artwork. We’ll verify your email to protect your artwork allowance. Your PDF does not require a phone number." : "Verify your email and we’ll send your finished PDF. No PiAds account or phone number needed."}</Dialog.Description>
       <form onSubmit={submit}>
         {session ? <label>Verification code<input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} required /></label> : <>
           <label>Email<input autoFocus type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} /></label>

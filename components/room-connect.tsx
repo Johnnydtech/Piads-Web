@@ -15,7 +15,7 @@ import { sendWelcomeGuide } from "@/lib/send-welcome-guide";
 import type { GuestPanelStyle } from "./GuestPanelPicker";
 import styles from "./host-room-hero.module.css";
 
-async function prepare(
+export async function prepare(
   preview: RoomPreview,
   panel: GuestPanelStyle,
   token: string,
