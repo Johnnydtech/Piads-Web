@@ -517,7 +517,9 @@
   .footerCta:is(:hover,:focus-visible) svg { transform: translate(2px,-2px); }
 }
 
-.loginMenu > button {
+.loginMenu > summary::-webkit-details-marker { display: none; }
+.loginMenu > summary {
+  list-style: none;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -533,7 +535,7 @@
   cursor: pointer;
 }
 .actions .loginMenu { font-size: .875rem; }
-.loginMenu > button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.loginMenu[open] > summary svg { transform: rotate(180deg); }
 .loginPanel {
   position: absolute;
   z-index: 2;
@@ -565,7 +567,7 @@
   line-height: 1.35;
 }
 .loginPanel a:hover, .loginPanel a:focus-visible { background: #edf2e7; }
-.loginMenu :is(button, a):focus-visible { outline: 2px solid #63833b; outline-offset: 2px; }
+.loginMenu :is(summary, a):focus-visible { outline: 2px solid #63833b; outline-offset: 2px; }
 .loginPanel svg { flex-shrink: 0; }
 .loginPanel svg:last-child { margin-left: auto; }
 .loginPanel small {
@@ -576,7 +578,7 @@
   color: #50665e;
 }
 @media (max-width: 1050px) {
-  .roomHeader .loginMenu > button { padding-inline: 10px; }
+  .roomHeader .loginMenu > summary { padding-inline: 10px; }
 }
 @media (max-width: 540px) {
   .header .actions { position: static; }
@@ -586,7 +588,7 @@
   .header .start { padding-inline: 12px; }
   .start > svg { display: none; }
   .actions .loginMenu { font-size: .8125rem; }
-  .roomHeader .loginMenu > button { padding-inline: 6px; }
+  .roomHeader .loginMenu > summary { padding-inline: 6px; }
 }
 @media (max-width: 370px) {
   .header .headerRow { padding-inline: 10px; gap: 4px; }

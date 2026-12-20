@@ -70,7 +70,7 @@ export function RentalQuickStart({ connect }: { connect?: () => void }) {
           <span aria-hidden="true">2</span>
           <div>
             {connect ? (
-              <button type="button" onClick={connect}>
+              <button id="connect-rental-preview" type="button" onClick={connect}>
                 Sign up for free <ArrowUpRight />
               </button>
             ) : (

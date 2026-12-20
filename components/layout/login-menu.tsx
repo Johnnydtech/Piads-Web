@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -16,7 +16,7 @@ const accounts = [
   {
     name: "Rental hosts",
     description: "Manage properties and guest guides",
-    href: GUEST_URL,
+    href: new URL("/sign-in", GUEST_URL).href,
     icon: House,
   },
   {
@@ -43,40 +43,33 @@ export function LoginMenu({
   footer?: boolean;
   onOpen?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
-  const initialFocus = useRef<"first" | "last" | null>(null);
   useEffect(() => {
-    if (!open) return;
-    if (initialFocus.current) {
-      panel.current
-        ?.querySelector<HTMLAnchorElement>(`a:${initialFocus.current}-child`)
-        ?.focus();
-      initialFocus.current = null;
-    }
-    const dismiss = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    // A phone can blur the summary before it delivers the tap to a link.
+    // Dismiss only on a definite move outside the disclosure.
+    const dismiss = (event: Event) => {
+      if (root.current && !root.current.contains(event.target as Node))
+        root.current.open = false;
     };
     document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [open]);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
 
-  function show() {
-    trigger.current?.focus();
-    onOpen?.();
-    setOpen(true);
-  }
-
-  function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    const { key } = event;
+  function navigate(event: KeyboardEvent<HTMLDetailsElement>) {
+    const { key, currentTarget } = event;
+    const open = currentTarget.open;
     if (open && key === "Escape") {
       event.preventDefault();
       trigger.current?.focus();
-      setOpen(false);
+      currentTarget.open = false;
       return;
     }
     if (
@@ -87,9 +80,7 @@ export function LoginMenu({
       return;
     event.preventDefault();
     if (!open) {
-      initialFocus.current = key === "ArrowUp" ? "last" : "first";
-      show();
-      return;
+      currentTarget.open = true;
     }
     const links = Array.from(panel.current!.querySelectorAll("a"));
     const index = links.indexOf(event.target as HTMLAnchorElement);
@@ -105,29 +96,19 @@ export function LoginMenu({
   }
 
   return (
-    <div
+    <details
       ref={root}
       className={styles.loginMenu}
       onKeyDown={navigate}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node))
-          setOpen(false);
-      }}
+      onToggle={event => { if (event.currentTarget.open) onOpen?.(); }}
     >
-      <button
-        type="button"
-        ref={trigger}
-        aria-controls={id}
-        aria-expanded={open}
-        onClick={() => (open ? setOpen(false) : show())}
-      >
+      <summary ref={trigger} role="button" aria-controls={id}>
         Log in <ChevronDown size={14} aria-hidden />
-      </button>
+      </summary>
       <div
         ref={panel}
         id={id}
         className={styles.loginPanel}
-        hidden={!open}
         role="group"
         aria-label="Log in to PiAds"
       >
@@ -139,7 +120,7 @@ export function LoginMenu({
               trackCta("Log in", footer ? "footer" : "header", {
                 account: name,
               });
-              setOpen(false);
+              if (root.current) root.current.open = false;
             }}
           >
             <Icon size={20} aria-hidden />
@@ -151,6 +132,6 @@ export function LoginMenu({
           </a>
         ))}
       </div>
-    </div>
+    </details>
   );
 }

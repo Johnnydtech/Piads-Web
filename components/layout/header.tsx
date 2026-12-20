@@ -1,6 +1,7 @@
 "use client";
 
 import { LoginMenu } from "./login-menu";
+import { guestOrigin } from "@/lib/room-preview";
 import { SignupLink } from "@/components/signup-link";
 
 import { useEffect, useRef, useState } from "react";
@@ -171,9 +172,17 @@ export function Header({ room = false }: { room?: boolean }) {
             <>
               <LoginMenu onOpen={close} />
               {room ? (
-                <Link className={styles.start} href="/get-started#guest" onClick={() => trackCta("Get started", "header")}>
-                  Get started <ArrowUpRight size={16} />
-                </Link>
+                <a className={styles.start} href={guestOrigin + "/sign-in?mode=signup"} onClick={(event) => {
+                  trackCta("Sign up", "header");
+                  // Keep a personalized preview on the verified handoff path.
+                  const connect = document.getElementById("connect-rental-preview");
+                  if (connect && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                    event.preventDefault();
+                    connect.click();
+                  }
+                }}>
+                  Sign up <ArrowUpRight size={16} />
+                </a>
               ) : (
                 <SignupLink className={styles.start} href={`${APP_URL}/sign-up?role=venue_owner`} onClick={() => trackCta("Start free", "header")}>
                   Start free <ArrowUpRight size={16} />
@@ -223,6 +232,7 @@ export function Header({ room = false }: { room?: boolean }) {
               </div>
             </details>
           ))}
+          {room && !walkthrough && <Link href="/get-started#guest" onClick={close}>Guest setup guide <ArrowUpRight size={16} /></Link>}
           <Link href="/pricing" onClick={close}>
             Pricing <ArrowUpRight size={16} />
           </Link>

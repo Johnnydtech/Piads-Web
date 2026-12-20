@@ -8,7 +8,7 @@ const base = new URL(process.env.ROOM_TEST_URL || "http://localhost:3077")
 const targets = [
   [
     "Rental hosts",
-    new URL(process.env.NEXT_PUBLIC_GUEST_URL || "https://guest.piads.co").href,
+    new URL("/sign-in", process.env.NEXT_PUBLIC_GUEST_URL || "https://guest.piads.co").href,
   ],
   [
     "Venues & businesses",
@@ -72,7 +72,7 @@ try {
       );
       assert(brand.x + brand.width <= (await bounds(login)).x);
       await bounds(
-        header.getByRole("link", { name: /^(Get started|Start free)$/ }),
+        header.getByRole("link", { name: /^(Sign up|Start free)$/ }),
       );
       if (width <= 800) {
         const toggle = header.getByRole("button", { name: "Open navigation" });
@@ -108,7 +108,7 @@ try {
           clip: { x: 0, y: 0, width, height: 380 },
         });
       await page.mouse.click(4, 390);
-      assert.equal(await login.getAttribute("aria-expanded"), "false");
+      assert.equal(await menu.isVisible(), false);
       await login.press("ArrowDown");
       await links.first().waitFor();
       await focused(links.first());
@@ -128,7 +128,7 @@ try {
       await focused(links.first());
       await page.keyboard.press("End");
       await page.keyboard.press("Tab");
-      assert.equal(await login.getAttribute("aria-expanded"), "false");
+      assert.equal(await menu.isVisible(), false);
       const footer = page
         .locator("footer")
         .getByRole("button", { name: "Log in", exact: true });
