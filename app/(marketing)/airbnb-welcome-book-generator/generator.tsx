@@ -14,7 +14,8 @@ import GeneratorAccess, { generatorRequest } from "./GeneratorAccess";
 import FocusedGuide from "./FocusedGuide";
 import GuidePreviewPanel from "./GuidePreviewPanel";
 import { GuestPanelPicker, type GuestPanelStyle } from "@/components/GuestPanelPicker";
-import { GuestTVSample } from "@/components/home-guide-preview";
+import TVPreview from "./TVPreview";
+import GuideSelect from "./GuideSelect";
 import GuideSplash from "./GuideSplash";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -79,7 +80,7 @@ const API_URL = (
 const APP_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://app.piads.co"
 ).replace(/\/$/, "");
-// The Guest receiver is currently deployed only on the staging pair.
+// Only use Guest when the API and Guest deployment match.
 const ACCOUNT_URL = GUEST_HANDOFF ? guestOrigin : APP_URL;
 const NEEDS_CAPTCHA = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -127,10 +128,8 @@ export function WelcomeBookGenerator({
 }) {
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
-  const [requestEmail, setRequestEmail] = useState("");
   const [deliveryHasPhone, setDeliveryHasPhone] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
-  const [autoRequestEmail, setAutoRequestEmail] = useState(false);
   const [address, setAddress] = useState("");
   const [listingAuthorized, setListingAuthorized] = useState(false);
   const [result, setResult] = useState<Generated | null>(null);
@@ -167,6 +166,12 @@ export function WelcomeBookGenerator({
   const [artDescription, setArtDescription] = useState("");
   const [artBusy, setArtBusy] = useState(false);
   const [deliverySent, setDeliverySent] = useState(false);
+  const [pdfUrl,setPdfUrl] = useState("");
+  useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
+  useEffect(() => {
+    setPdfUrl("");
+    setDeliverySent(false);
+  }, [result, propertyName, message, checkout, picks, kit, photo, artwork, useArtwork, bookTheme, paperSize, excludedPages]);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [contactState, setContactState] = useState<
@@ -204,12 +209,12 @@ export function WelcomeBookGenerator({
         setPropertySection(draft.propertySection ?? 0); setGuestSection(draft.guestSection ?? 0);
         setDeliveryToken(draft.deliveryToken || ""); setDeliveryEmail(draft.deliveryEmail || "");
         setMarketingOptIn(draft.marketingOptIn === true);
-        setRequestEmail(draft.deliveryEmail || ""); setDeliveryHasPhone(draft.deliveryHasPhone ?? false);
-        if (workspace && draft.requestDelivery) { setPendingAction("kit"); setAutoRequestEmail(true); }
+        setDeliveryHasPhone(draft.deliveryHasPhone ?? false);
       }
       if (!workspace) {
         const source = takeGuideSource();
         if (source) {
+          document.getElementById("create-guide")?.scrollIntoView();
           setAddress(source);
           setListingAuthorized(false);
         }
@@ -313,7 +318,7 @@ export function WelcomeBookGenerator({
         checkout: DEFAULT_CHECKOUT,
         picks: data.picks,
         neutralBackground: false,
-        bookTheme, panelStyle, marketingOptIn, step: 5, deliveryEmail: requestEmail.trim(), requestDelivery: true,
+        bookTheme, panelStyle, step: 5,
         kit: { ...DEFAULT_KIT, hostContact: "Message your host through your booking app.",
           arrival: "Check your booking messages for arrival instructions and access details.",
           customRules: data.listing?.rules.join("\n") || "" },
@@ -415,7 +420,7 @@ export function WelcomeBookGenerator({
   async function download(kind: "kit" | "png", verifiedToken = deliveryToken) {
     if (!verifiedToken) { setPendingAction(kind); return; }
     if (exportKind) return;
-    setExportKind(kind); setError(""); setDeliverySent(false);
+    setExportKind(kind); setError(""); setDeliverySent(false); setPdfUrl("");
     try {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await document.fonts.ready;
@@ -433,6 +438,7 @@ export function WelcomeBookGenerator({
       const form = new FormData(); form.append("kind", kind);
       form.append("file", blob, kind === "kit" ? "guest-book.pdf" : "welcome-screen.png");
       await generatorRequest("delivery", { method: "POST", headers: { Authorization: `Bearer ${verifiedToken}` }, body: form });
+      if (kind === "kit") setPdfUrl(URL.createObjectURL(blob));
       setDeliverySent(true);
       track("welcome_generator_download_emailed", { kind, picks: picks.length });
       trackOffer("use_case_offer_download", "short-term-rentals", {format: kind, delivery: "email"});
@@ -591,13 +597,10 @@ export function WelcomeBookGenerator({
   }
 
   if (!workspace) return <>
-    <GuideSplash marketingOptIn={marketingOptIn} onMarketingOptIn={setMarketingOptIn} address={address} email={requestEmail} theme={bookTheme}
+    <GuideSplash address={address} theme={bookTheme}
     listingAuthorized={listingAuthorized} onListingAuthorized={setListingAuthorized}
-    onAddress={value => { setAddress(value); setListingAuthorized(false); }} onEmail={setRequestEmail} onTheme={setBookTheme} busy={busy} error={error}
+    onAddress={value => { setAddress(value); setListingAuthorized(false); }} onTheme={setBookTheme} busy={busy} error={error}
     onSubmit={generate} onToken={onToken} captchaReset={captchaReset} />
-    <section id="sample-books" aria-labelledby="tv-sample-title" className={styles.tvSample}>
-      <GuestTVSample style={bookTheme} panelStyle={panelStyle} onPanelChange={setPanelStyle} />
-    </section>
   </>;
 
   if (!loaded)
@@ -629,11 +632,11 @@ export function WelcomeBookGenerator({
         aria-label="Welcome guide workspace"
       >
         <div className={styles.workspaceHead}>
-          <Link href={GENERATOR_PATH} className={styles.textButton}>
+          <Link href={GENERATOR_PATH + "#create-guide"} className={styles.textButton}>
             <ArrowLeft size={16} /> Change address
           </Link>
           <span className={styles.privacyNote}>
-            <Lock size={12} /> Free to edit · email your download
+            <Lock size={12} /> Private preview · Free to edit
           </span>
         </div>
         {step !== 5 && <div className={styles.quickEditNav}>
@@ -644,12 +647,12 @@ export function WelcomeBookGenerator({
           </nav>
         </div>}
         <h1 ref={headingRef} tabIndex={-1} className={styles.stepHeading}>
-          {({ 5: "Your welcome guide is ready", 4: "Make the design yours", 0: "A welcome that feels like your place", 1: "The details guests need", 2: "Your guide, ready to share", 3: "Connect your TV" } as Record<number, string>)[step]}
+          {({ 5: "Your TV welcome is ready", 4: "Make the design yours", 0: "A welcome that feels like your place", 1: "The details guests need", 2: "Your guide, ready to share", 3: "Connect your TV" } as Record<number, string>)[step]}
         </h1>
         <p className={styles.stepDescription}>
-          {step === 5 ? "Review your local picks, email yourself the free PDF or put your guide on a TV."
+          {step === 5 ? "Check your welcome and local picks. The QR opens a sample guide until you pair your TV."
             : step === 4 ? "Change the style or add your own artwork. Your guide is already created."
-            : step === 2 ? "Review your guide, then we’ll email you a private download link. No account needed."
+            : step === 2 ? "Choose your pages and paper size. Verify your email for a private PDF download."
             : step === 3 ? "Bring your welcome to your TV with PiAds."
             : "Add what you know now. You can move back and forth without losing your edits."}
         </p>
@@ -659,28 +662,33 @@ export function WelcomeBookGenerator({
           </p>
         )}
         {step === 5 && <>
-          <div className={styles.quickResultActions}>
-            <button type="button" className={styles.primary} disabled={!!exportKind} onClick={() => goStep(3)}>
-              <Monitor size={18}/> Connect my TV <ArrowRight size={18}/>
-            </button>
-            <button type="button" className={styles.secondary} disabled={!!exportKind} onClick={() => download("kit")}>
-              {exportKind === "kit" ? <Loader2 size={18} className={styles.spin}/> : <Mail size={18}/>}
-              {exportKind === "kit" ? "Preparing & emailing your PDF…" : deliverySent ? "Email my guide again" : "Email my free guide"}
-            </button>
-            <button type="button" className={styles.secondary} disabled={!!exportKind} onClick={() => goStep(0)}>Make a change</button>
+          <div className={styles.tvResult}>
+            <TVPreview theme={bookTheme} screen={screen}/>
+            <div className={styles.quickResultActions}>
+              <h2>Bring it to your rental</h2>
+              <p>Save your welcome in PiAds Guest, then enter the pairing code from your TV.</p>
+              <button type="button" className={styles.primary} disabled={!!exportKind} onClick={() => goStep(3)}>
+                <Monitor size={18}/> Connect my TV <ArrowRight size={18}/>
+              </button>
+              <div className={styles.pdfOption}>
+                <h3>Free printable guide</h3>
+                <p>{selectedPages.length} pages · {paperSize === "a4" ? "A4" : "US Letter"} · No account required</p>
+                {pdfUrl ? <a className={styles.secondary} href={pdfUrl} download="guest-book.pdf"><Download size={18}/>Save PDF to this device</a> :
+                <button type="button" className={styles.secondary} disabled={!!exportKind || !selectedPages.length} onClick={() => download("kit")}>
+                  {exportKind === "kit" ? <Loader2 size={18} className={styles.spin}/> : <Download size={18}/>}
+                  {exportKind === "kit" ? "Preparing your PDF…" : "Download free PDF"}
+                </button>}
+                {pdfUrl ? <p role="status">We also sent a private link to {deliveryEmail}. It works for 7 days.</p> : <p>Verify your email to save a copy and receive a private download link.</p>}
+                <button className={styles.textButton} type="button" disabled={!!exportKind} onClick={()=>goStep(2)}>Choose pages and paper size</button>
+              </div>
+            </div>
           </div>
-          {deliverySent && <div className={styles.success} role="status"><Check size={20}/><div><strong>Your download link is on its way.</strong><p>Check {deliveryEmail}, including spam. Your private link works for 7 days.</p></div></div>}
           {result?.listing && <p role="status" style={{ fontSize: 14, lineHeight: 1.6, color: '#5e6660' }}>Imported from your Airbnb listing. Review the details before sharing. The map location is approximate; add your exact address, Wi-Fi and entry instructions yourself. {result.listing.warnings.join(' ')}</p>}
-          <div className={styles.readyPages} aria-label="Your generated guide pages">
-            {selectedPages.map(({key,label,Page}) => <article key={key}>
-              <div className={styles.readyPage}><div style={{width:PAGE_W,height:PAGE_H,transform:"scale(.3)",transformOrigin:"top left"}}><Page data={kitData}/></div></div>
-              <button className={styles.textButton} type="button" onClick={() => setPreviewPage(KIT_PAGES.findIndex(p => p.key === key))}>{label} <ZoomIn size={14}/></button>
-            </article>)}
-          </div>
           <p className={styles.privacyNote}>Check local recommendations before sharing. Wi-Fi, house rules and private arrival details are included only when you add them.</p>
           <div className={styles.quickExtras}>
-            <button type="button" className={styles.textButton} onClick={() => goStep(1)}>Add Wi-Fi or house details</button>
-            <button type="button" className={styles.textButton} onClick={() => goStep(4)}>Change design or add artwork</button>
+            <button type="button" disabled={!!exportKind} className={styles.textButton} onClick={() => goStep(0)}>Edit welcome and local picks</button>
+            <button type="button" disabled={!!exportKind} className={styles.textButton} onClick={() => goStep(1)}>Add Wi-Fi or house details</button>
+            <button type="button" disabled={!!exportKind} className={styles.textButton} onClick={() => goStep(4)}>Change design or add artwork</button>
 
           </div>
         </>}
@@ -690,16 +698,11 @@ export function WelcomeBookGenerator({
               className={styles.previewColumn}
               label="Preview your TV welcome"
             >
-              <GuestPanelPicker value={panelStyle} onChange={setPanelStyle} />
-              <div className={styles.tv}>
-                <div className={styles.tvScreen}>
-                  <WelcomeScreen data={screen} sampleGuideUrl={`https://www.piads.co/airbnb-welcome-book-generator/guest-demo?style=${bookTheme}`} />
-                </div>
-              </div>
-              <p className={styles.tvCaption}>
-                TV layout preview. The guide QR is a sample; your connected
-                screen gets its own code.
-              </p>
+              <TVPreview theme={bookTheme} screen={screen}/>
+              <p className={styles.tvCaption}>This sample QR opens the public guide. Your paired TV gets its own code.</p>
+              <details><summary>Panel style for older TV players</summary>
+                <GuestPanelPicker value={panelStyle} onChange={setPanelStyle} />
+              </details>
               <div className={styles.tip}>
                 Your design and local favorites appear together here. You can change
                 the artwork in the Design step at any time.
@@ -1208,15 +1211,11 @@ export function WelcomeBookGenerator({
                     </label>
                   ))}
                 </fieldset>
-                <Field label="Paper size">
-                  <select
-                    value={paperSize}
-                    onChange={(e) => setPaperSize(e.target.value as PaperSize)}
-                  >
-                    <option value="letter">US Letter (8.5 × 11 in)</option>
-                    <option value="a4">A4 (210 × 297 mm)</option>
-                  </select>
-                </Field>
+                <div className={styles.field}>
+                  <label htmlFor="paper-size">Paper size</label>
+                  <GuideSelect id="paper-size" label="Paper size" value={paperSize} onChange={value=>setPaperSize(value as PaperSize)}
+                    options={[{value:"letter",label:"US Letter (8.5 × 11 in)"},{value:"a4",label:"A4 (210 × 297 mm)"}]} />
+                </div>
                 <button
                   type="button"
                   className={styles.primary}
@@ -1231,6 +1230,7 @@ export function WelcomeBookGenerator({
                   {exportKind === "kit" ? "Preparing & emailing your PDF…" : `Email my ${selectedPages.length}-page PDF`}
                 </button>
                 <small>
+                  {pdfUrl && <a className={styles.textButton} download="guest-book.pdf" href={pdfUrl}>Save PDF to this device <Download size={15}/></a>}
                   Your finished file is stored privately and emailed as a link valid for 7 days. Print at actual size on your selected paper. Or send the PDF
                   privately through your booking app. Test Wi-Fi and map links
                   before sharing. Host message templates below stay out of the
@@ -1453,8 +1453,8 @@ export function WelcomeBookGenerator({
         )}
       </section>
       {workspace && loaded && result && draftStatus !== "saved" && <p className={styles.fineprint} role={draftStatus === "failed" ? "alert" : undefined}>{draftStatus === "failed" ? "This browser couldn’t save your latest edits. Keep this tab open and email your guide before leaving." : "Saving your guide in this tab…"}</p>}
-      <GeneratorAccess initialMarketingOptIn={marketingOptIn} verificationLabel={pendingAction === "kit" ? "Verify & email my guide" : pendingAction === "png" ? "Verify & email my TV image" : "Verify & continue"} key={`${pendingAction || "closed"}:${deliveryEmail}`} initialEmail={deliveryEmail} autoRequest={autoRequestEmail && pendingAction === "kit"} requirePhone={pendingAction === "art"} open={pendingAction !== null} onClose={() => { setPendingAction(null); setAutoRequestEmail(false); }} onVerified={(verifiedToken, verifiedEmail, hasPhone) => {
-        const action = pendingAction; setDeliveryToken(verifiedToken); setDeliveryEmail(verifiedEmail); setDeliveryHasPhone(hasPhone); setAutoRequestEmail(false); setPendingAction(null);
+      <GeneratorAccess initialMarketingOptIn={marketingOptIn} verificationLabel={pendingAction === "kit" ? "Verify & prepare my PDF" : pendingAction === "png" ? "Verify & email my TV image" : "Verify & continue"} key={`${pendingAction || "closed"}:${deliveryEmail}`} initialEmail={deliveryEmail} tvSetup={pendingAction === "transfer"} requirePhone={pendingAction === "art"} open={pendingAction !== null} onClose={() => { setPendingAction(null); }} onVerified={(verifiedToken, verifiedEmail, hasPhone) => {
+        const action = pendingAction; setDeliveryToken(verifiedToken); setDeliveryEmail(verifiedEmail); setDeliveryHasPhone(hasPhone); setPendingAction(null);
         if (action === "art") void createArtwork(verifiedToken);
         else if (action === "transfer") setError(""); // Open the new tab only on a user click, including in mobile Safari.
         else if (action) void download(action, verifiedToken);

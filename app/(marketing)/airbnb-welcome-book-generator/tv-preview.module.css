@@ -1,0 +1,57 @@
+.preview {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.frame {
+  position: relative;
+  background: linear-gradient(165deg, #484842, #0c100e 42%, #292c29);
+  border-radius: clamp(8px, 1vw, 16px);
+  padding: clamp(4px, 0.58vw, 10px);
+  box-shadow:
+    0 22px 56px -14px #2439274a,
+    0 6px 10px -4px #171c174d,
+    inset 0 0 0 1px #080f09;
+}
+.display {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  border-radius: clamp(4px, 0.45vw, 8px);
+  background: #1b211c;
+}
+.caption,
+.caption a,
+.caption button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.caption {
+  justify-content: space-between;
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: #335c4f;
+}
+.caption a,
+.caption button {
+  min-height: 40px;
+  font-weight: 550;
+}
+.caption a:hover,
+.caption button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption button {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .caption {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+}

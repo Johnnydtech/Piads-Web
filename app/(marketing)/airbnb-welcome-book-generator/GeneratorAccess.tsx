@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Loader2, X } from "lucide-react";
 import { TurnstileWidget } from "@/components/turnstile-widget";
@@ -14,8 +14,8 @@ export async function generatorRequest(path: string, init: RequestInit) {
   if (!response.ok) { const error = new Error(body?.detail?.message || "We couldn’t complete that request. Please try again."); Object.assign(error, { status: response.status }); throw error; }
   return body.data;
 }
-export default function GeneratorAccess({ guestImport, tvSetup, open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, autoRequest = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
-  initialMarketingOptIn?: boolean; initialEmail?: string; autoRequest?: boolean; requirePhone?: boolean; verificationLabel?: string;
+export default function GeneratorAccess({ guestImport, tvSetup, open, onClose, onVerified, sampleStyle, initialEmail = "", initialMarketingOptIn = false, requirePhone = false, verificationLabel = "Verify & continue" }: {
+  initialMarketingOptIn?: boolean; initialEmail?: string; requirePhone?: boolean; verificationLabel?: string;
   guestImport?: boolean;
   tvSetup?: boolean;
   sampleStyle?: SampleStyle;
@@ -23,7 +23,6 @@ export default function GeneratorAccess({ guestImport, tvSetup, open, onClose, o
 }) {
   const [marketingOptIn, setMarketingOptIn] = useState(initialMarketingOptIn);
   const [email, setEmail] = useState(initialEmail);
-  const started = useRef(false);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [session, setSession] = useState("");
@@ -31,14 +30,6 @@ export default function GeneratorAccess({ guestImport, tvSetup, open, onClose, o
   const [reset, setReset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
-    if (!open || !autoRequest || requirePhone || session || busy || started.current || !initialEmail ||
-      (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha)) return;
-    started.current = true;
-    void submit();
-    // Only the explicit landing-page request starts delivery automatically.
-    // A failed request stays visible and must be retried by the user.
-  }, [open, autoRequest, requirePhone, session, busy, initialEmail, captcha]);
   async function submit(event?: React.FormEvent) {
     event?.preventDefault(); if (busy) return;
     setBusy(true); setError("");

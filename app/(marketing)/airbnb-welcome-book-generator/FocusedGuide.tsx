@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useId, useRef, useState, type ReactNode } from "react";
+import GuideSelect from "./GuideSelect";
 import styles from "./focused-guide.module.css";
 
 const introductions: Record<string, string> = {
@@ -67,9 +68,8 @@ export default function FocusedGuide({ titles, children, action, onDone, doneLab
         <div className={styles.content}>
           <div className={styles.mobileNavigation}>
             <label htmlFor={id}>Jump to a section</label>
-            <select id={id} value={step} onChange={(e) => go(Number(e.target.value))}>
-              {titles.map((title, index) => <option key={title} value={index}>{title}</option>)}
-            </select>
+            <GuideSelect id={id} label="Jump to a section" value={String(step)} onChange={v=>go(Number(v))}
+              options={titles.map((label,index)=>({label,value:String(index)}))} />
           </div>
           <div className={styles.body}>
             <p className={styles.eyebrow}>YOUR GUIDE / {String(step + 1).padStart(2, "0")} OF {String(titles.length).padStart(2, "0")}</p>

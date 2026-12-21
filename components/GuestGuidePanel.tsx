@@ -6,12 +6,13 @@ interface GuestGuidePanelProps {
   url?: string | null
   checkout?: string
   sample?: boolean
+  willow?: boolean
   frozen?: boolean
 }
 
 // Shared by the CMS, TV web player and landing page. A missing live URL
 // must never send guests to a sample property.
-export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: GuestGuidePanelProps) {
+export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen, willow }: GuestGuidePanelProps) {
   const modern = panelStyle === 'modern'
   const ready = url && new TextEncoder().encode(url).length <= 2331
   return (
@@ -20,7 +21,7 @@ export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: G
       <style dangerouslySetInnerHTML={{ __html: panelStyles }} />
       {!frozen && (
         <div className="gw-panel gw-invite">
-          <div className="gw-heading"><Wifi aria-hidden="true" />Wi-Fi &amp; guest book</div>
+          <div className="gw-heading"><Wifi aria-hidden="true" />Wi-Fi &amp; {willow ? "house guide" : "guest book"}</div>
           {ready ? (
             <>
               <QRCodeSVG
@@ -34,7 +35,7 @@ export function GuestGuidePanel({ panelStyle, url, checkout, sample, frozen }: G
               />
               <div className="gw-hint">
                 <Scan aria-hidden="true" />
-                {sample ? 'Scan for a sample guide' : 'Scan for Wi-Fi & local picks'}
+                {willow ? 'Scan with your phone' : sample ? 'Scan for a sample guide' : 'Scan for Wi-Fi & local picks'}
               </div>
             </>
           ) : <div className="gw-hint">Guide not ready</div>}

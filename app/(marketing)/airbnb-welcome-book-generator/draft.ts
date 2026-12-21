@@ -35,7 +35,6 @@ export interface GuideDraft {
   propertySection?: number
   guestSection?: number
   deliveryToken?: string
-  requestDelivery?: boolean
   deliveryHasPhone?: boolean
   marketingOptIn?: boolean
   deliveryEmail?: string

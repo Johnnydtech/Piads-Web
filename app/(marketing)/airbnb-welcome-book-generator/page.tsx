@@ -8,13 +8,13 @@ import styles from './generator.module.css'
 const PATH = '/airbnb-welcome-book-generator'
 
 export const metadata: Metadata = {
-  title: 'Free Welcome Guide for Your Airbnb or Short-Term Rental',
+  title: 'Airbnb TV Welcome Screen & Free Welcome Book Generator',
   description:
-    'Enter your rental address, choose a style and get a free welcome guide with local places already included. Edit details afterward. No account needed.',
+    'Preview a personalized TV welcome for your rental. Pair a TV with PiAds Guest or download a free printable welcome book with local favorites.',
   alternates: { canonical: PATH },
   openGraph: {
     title: 'Free Airbnb Welcome Book Generator',
-    description: 'Create a free welcome book with your own style, Wi-Fi QR code and local favorites. Verify your email to receive your PDF.',
+    description: 'Preview your rental on TV, set up PiAds Guest and download a free PDF with house details and local recommendations.',
     url: PATH,
     type: 'website',
     siteName: 'PiAds',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Free Airbnb Welcome Book Generator',
-    description: 'Create a free welcome book with your own style, Wi-Fi QR code and local favorites. Verify your email to receive your PDF.',
+    description: 'Preview your rental on TV, set up PiAds Guest and download a free PDF with house details and local recommendations.',
     images: [GENERATOR_SHARE_IMAGE],
   },
 }

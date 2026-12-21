@@ -138,9 +138,10 @@ function PickTile({ pick, preview, open }: { pick: WelcomePick; preview?: boolea
   )
 }
 
-export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, sampleGuideUrl, background, onPick }: {
+export function WelcomeScreen({ data, willow = false, frozen = false, paused = false, guideUrl, sampleGuideUrl, background, onPick }: {
   onPick?: (index: number) => void
   data: WelcomeScreenData
+  willow?: boolean
   frozen?: boolean
   paused?: boolean
   guideUrl?: string | null
@@ -166,34 +167,34 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
       <div style={styles.content}>
         <div className="gw-top" style={styles.top}>
           <div style={styles.greetingBlock}>
-            <div style={styles.greeting}>{greeting}</div>
-            {data.welcome_message ? <div style={styles.message}>{data.welcome_message}</div> : null}
+            <div style={willow ? {...styles.greeting, ...twoLines, fontSize:greeting.length>24 ? "4.1cqw" : "5.6cqw"} : styles.greeting}>{greeting}</div>
+            {data.welcome_message ? <div style={willow ? {...styles.message,...twoLines} : styles.message}>{data.welcome_message}</div> : null}
             {data.property_name ? (
               <div style={styles.propertyRow}>
                 <span style={styles.propertyRule} />
-                <span style={styles.property}>{data.property_name}</span>
+                <span style={willow ? {...styles.property,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:"50cqw"} : styles.property}>{data.property_name}</span>
               </div>
             ) : null}
 
-            {!frozen && <div style={{ ...styles.nowBlock, ...(data.streaming && { marginTop: '2.4cqh' }) }}>
+            {!frozen && <div style={{ ...styles.nowBlock, ...(data.streaming && { marginTop: willow && greeting.length < 23 ? '4.5cqh' : '2.4cqh' }) }}>
               <div style={styles.nowLine}>
                 <span>{now.time}</span>
                 {typeof data.weather?.temp_f === 'number' ? (
                   <>
                     <span style={styles.nowSep} />
-                    <span>{data.weather.temp_f}&deg;</span>
+                    <span>{data.weather.temp_f}&deg;{willow && "F"}</span>
                   </>
                 ) : null}
               </div>
               <div style={styles.nowMeta}>
                 {now.date}
-                {data.weather?.condition ? <span style={styles.nowMetaDim}> &middot; {data.weather.condition}</span> : null}
+                {!willow && data.weather?.condition ? <span style={styles.nowMetaDim}> &middot; {data.weather.condition}</span> : null}
               </div>
             </div>}
             {data.streaming && (
-              <div style={styles.apps} role="group" aria-label="Example streaming shortcuts">
+              <div style={willow ? {...styles.apps,position:"absolute",top:"57cqh",left:"4.2cqw",marginTop:0,gap:"1cqw"} : styles.apps} role="group" aria-label="Example streaming shortcuts">
                 {streamingApps.map(({ name, logo, width, background }) => (
-                  <span key={logo} style={{ ...styles.app, background }}>
+                  <span key={logo} style={{ ...styles.app, background,...(willow && {width:"9.5cqw",height:"5.65cqw",borderRadius:"1cqw"}) }}>
                     {/* Local vectors scale with the TV and remain sharp in PNG exports. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/streaming/${logo}.svg`} alt={name} style={{ width, height: 'auto' }} />
@@ -203,12 +204,12 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
             )}
           </div>
 
-          <GuestGuidePanel panelStyle={data.guest_panel_style} sample={guideUrl === undefined} frozen={frozen} url={guideUrl === undefined ? sampleGuideUrl || SAMPLE_QR_VALUE : guideUrl} checkout={data.checkout_text} />
+          <GuestGuidePanel willow={willow} panelStyle={data.guest_panel_style} sample={guideUrl === undefined} frozen={frozen} url={guideUrl === undefined ? sampleGuideUrl || SAMPLE_QR_VALUE : guideUrl} checkout={data.checkout_text} />
         </div>
 
         {picks.length > 0 ? (
           <div className="gw-picks" style={styles.picksRow}>
-            <div style={styles.picksLabel}>{guideUrl !== undefined || picks.some(p => p.sponsored) ? 'Around the neighborhood' : 'Local picks from your host'}</div>
+            <div style={styles.picksLabel}>{willow ? 'Explore nearby' : guideUrl !== undefined || picks.some(p => p.sponsored) ? 'Around the neighborhood' : 'Local picks from your host'}</div>
             {frozen ? (
               <div style={styles.frozenRow}>
                 {picks.slice(0, FROZEN_PICKS).map((p) => (
@@ -232,6 +233,7 @@ export function WelcomeScreen({ data, frozen = false, paused = false, guideUrl, 
   )
 }
 
+const twoLines: React.CSSProperties = { display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }
 const styles: Record<string, React.CSSProperties> = {
   root: {
     position: 'absolute',

@@ -10,6 +10,7 @@ for (const ext of ['.ts', '.tsx']) require.extensions[ext] = (module, file) => {
 const originalLoad = Module._load
 Module._load = function (id, ...args) {
   if (id === 'html-to-image') return { toJpeg: async (_node, options) => {
+    assert.equal(_node.style.height, options.height + "px")
     assert.equal(options.includeQueryParams, true, 'distinct Places photo URLs must not share a cached export image')
     return 'data:image/jpeg;base64,' + fs.readFileSync('public/guest-demo/art/retreat-journal.jpg').toString('base64')
   } }
@@ -34,6 +35,7 @@ assert.equal(availableKitPages({...automatic,picks:[]}).length,4)
 
 const safe = 'https://www.google.com/maps/search/?api=1&query=Cafe'
 const node = {
+  style: {height: "1056px"},
   querySelector: () => ({ scrollHeight: 800, clientHeight: 875 }),
   querySelectorAll: type => type === 'img' ? [] : [{ href:safe, getBoundingClientRect:()=>({ left:100, top:200, right:600, bottom:300 }) }, { href:'javascript:alert(1)',getBoundingClientRect:()=>({}) }],
   getBoundingClientRect: () => ({left:0,top:0})
@@ -42,6 +44,7 @@ const node = {
   for (const paper of ['letter','a4']) {
     const blob = await buildKitPdf([node,node], { paper, title:'Our guest book' })
     const pdf = await PDFDocument.load(await blob.arrayBuffer())
+    assert.equal(node.style.height, "1056px", "Export must restore the preview size")
     assert.equal(pdf.getPageCount(),2)
     assert.equal(pdf.getTitle(),'Our guest book')
     const page = pdf.getPage(0)
@@ -53,6 +56,8 @@ const node = {
     assert.equal(action.lookup(PDFName.of('URI')).decodeText(),safe)
     const rect = link.lookup(PDFName.of('Rect'),PDFArray).asArray().map(n=>n.asNumber())
     assert.ok(rect[0]>=0 && rect[2]<=page.getWidth() && rect[1]>=0 && rect[3]<=page.getHeight())
+    const renderedHeight=Math.round(816*page.getHeight()/page.getWidth())
+    assert.ok(Math.abs(rect[1] - (page.getHeight()*(1 - 300/renderedHeight))) < .01, "Map link follows full-page coordinates")
     assert.ok(rect[0]<rect[2] && rect[1]<rect[3])
   }
   await assert.rejects(()=>buildKitPdf([]), /Choose at least one/)
