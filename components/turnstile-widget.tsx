@@ -82,7 +82,7 @@ export function TurnstileWidget({
           'timeout-callback': failed,
           'unsupported-callback': failed,
           theme: 'light',
-          size: quiet && host.current.clientWidth < 300 ? 'compact' : 'flexible',
+          size: host.current.clientWidth < 300 ? 'compact' : 'flexible',
         })
       } catch { failed() }
     }
