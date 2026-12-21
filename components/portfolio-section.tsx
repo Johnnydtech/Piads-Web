@@ -71,7 +71,7 @@ function Booking({ step }: { step: number }) {
           </div>
         ) : step === 1 ? (
           <div className={s.screen}>
-            <span>Welcome, Maya</span>
+            <span>Welcome, Johnny</span>
             <div>
               <img src={bakery.photo_url} alt="" />
               <span>

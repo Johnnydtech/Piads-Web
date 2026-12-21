@@ -737,7 +737,7 @@ export function WelcomeBookGenerator({
                     <input
                       value={guestName}
                       maxLength={40}
-                      placeholder="e.g. Maya"
+                      placeholder="e.g. Johnny"
                       onChange={(e) => setGuestName(e.target.value)}
                     />
                   </Field>

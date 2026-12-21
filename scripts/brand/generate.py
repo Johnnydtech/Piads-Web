@@ -51,7 +51,7 @@ for kind in ['welcome','generator']:
     body+=text('THE WILLOW HOUSE',720,109,12)+text('Make yourself',720,153,37,'Instrument Serif')+text('at home.',720,193,37,'Instrument Serif')
     body+=text('A little guide to a lovely stay.',720,460,16)+text('ARRIVAL  /  WI-FI  /  LOCAL FAVORITES',720,491,9)
     body+=rect(952,248,192,329,'#102c24',26)+rect(960,257,176,310,'#fffdf4',20)
-    body+=rect(1007,264,82,10,'#102c24',5)+text('Welcome, Maya',974,438,26,'Instrument Serif')
+    body+=rect(1007,264,82,10,'#102c24',5)+text('Welcome, Johnny',974,438,26,'Instrument Serif')
     body+=rect(973,452,150,59,'#e9eddf',9)+text('YOUR WI-FI',983,472,9)+text('WillowHouse',983,494,15)
     body+=text('House guide   ·   Explore',975,539,12)
     body+=text('PRINT  ·  PHONE  ·  TV',736,592,14)

@@ -3,7 +3,7 @@ import type { WelcomeScreenData } from '@/components/welcome-screen'
 // Fictional host recommendations: no Places lookup, visitor location, or API
 // spend is needed to show the complete TV layout before entering an address.
 export const DEMO_WELCOME: WelcomeScreenData = {
-  guest_name: 'Maya',
+  guest_name: 'Johnny',
   property_name: 'The Coastal Retreat',
   welcome_message: 'Settle in, slow down, and make yourself at home. Here are a few of our favorite places nearby.',
   checkout_text: 'Checkout is at 11 AM. Please leave the keys on the entry table. Safe travels!',

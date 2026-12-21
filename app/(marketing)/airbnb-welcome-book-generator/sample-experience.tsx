@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CoverPage, WelcomeSignPage } from './kit'
-import { SAMPLE_SPONSOR } from './demo'
+import { DEMO_WELCOME, SAMPLE_SPONSOR } from './demo'
 import GuestGuide from './sample-guest-guide'
 import type { GuestGuideData } from './sample-guest-data'
 import { sampleBook, SAMPLE_STYLES, type SampleStyle } from './samples/sample-data'
@@ -12,7 +12,7 @@ export function sampleGuest(style: SampleStyle): GuestGuideData {
   const book = sampleBook(style)
   const design = SAMPLE_STYLES.find(s => s.key === style) || SAMPLE_STYLES[0]
   return {
-    guest_name: 'Maya', property_name: book.propertyName, welcome_message: book.message,
+    guest_name: DEMO_WELCOME.guest_name, property_name: book.propertyName, welcome_message: book.message,
     design: { style: design.phoneStyle, artwork_url: design.art },
     wifi: { ssid: book.details.wifiName, password: book.details.wifiPassword, security: 'WPA' },
     checkout_text: book.checkout, house_notes: book.details.rules,
