@@ -328,7 +328,7 @@ export const COMPETITORS: Competitor[] = [
       { q: "Which earns more?", a: "It depends on your venue. Programmatic demand can fill a screen anywhere; local demand depends on businesses near you booking. PiAds doesn't promise a monthly figure — you set slot prices, approve bookings, and keep 70% of what clears." },
       { q: "Can I see the ads before they run?", a: "On PiAds, yes — every creative waits for your approval. On Trillboards you control which categories can run, not the individual ads." },
       { q: "Do I need new hardware?", a: "No. Both run on a Fire TV Stick or Android TV device you own. PiAds also runs on Raspberry Pi and in any browser, and has a native iOS app for managing screens from your phone." },
-      { q: "Can I use PiAds without ads?", a: "Yes — ad-free screens are $10 per screen per month or $100 per year. Enable approved ad slots and the screen becomes free." },
+      { q: "Can I use PiAds without ads?", a: "Yes — ad-free screens are $10 per screen per month. Enable approved ad slots and the screen becomes free." },
     ],
     pricingAsOf: "September 2026",
     wedge: {
@@ -380,7 +380,7 @@ export const COMPETITORS: Competitor[] = [
       { q: "Can I run both?", a: "On different TVs, yes — some venues keep Loop on the bar TV for entertainment and run PiAds on the menu board and entrance screen where their own content and local ads belong." },
       { q: "Does PiAds have music videos or channels?", a: "No. PiAds plays what you upload and schedule — menus, promos, announcements, video — plus approved local ads. If you need a licensed entertainment feed, that's Loop's product." },
       { q: "Do I need Loop's box for PiAds?", a: "No. PiAds runs natively on the Fire TV Stick or Android TV device already behind your TV, on Raspberry Pi, or in a browser. There's also a free iOS app for managing screens." },
-      { q: "Is PiAds free like Loop?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month or $100 per year." },
+      { q: "Is PiAds free like Loop?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month." },
     ],
     pricingAsOf: "September 2026",
     wedge: {
@@ -432,7 +432,7 @@ export const COMPETITORS: Competitor[] = [
       { q: "Does Atmosphere pay venues?", a: "Not in cash. The venue's benefit is the free service and device, conditional on running the device at least 40 hours a month. On PiAds the venue is paid 70% of each cleared booking." },
       { q: "Can I run both?", a: "Yes, on different TVs — Atmosphere on the entertainment screen, PiAds on the menu board, entrance, or waiting-room screen where your own content and local ads belong." },
       { q: "Do I need Atmosphere's box for PiAds?", a: "No. PiAds runs natively on the Fire TV Stick or Android TV device you already own, on Raspberry Pi, or in a browser, and has a free iOS app for managing screens." },
-      { q: "Is PiAds free like Atmosphere?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month or $100 per year." },
+      { q: "Is PiAds free like Atmosphere?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month." },
     ],
     pricingAsOf: "September 2026",
     wedge: {
@@ -484,7 +484,7 @@ export const COMPETITORS: Competitor[] = [
       { q: "How is PiAds different from UPshow / EverPass?", a: "EverPass is paid sports-and-entertainment TV for venues with signage layered on. PiAds is free signage for partner screens where your content is the program, local businesses book the ad slots you open, you approve each one, and you keep 70%." },
       { q: "Can PiAds show live sports?", a: "No. PiAds plays what you upload and schedule plus approved local ads. If your venue needs licensed games, keep a sports platform on that TV and run PiAds on the menu board and other screens." },
       { q: "Do I need special hardware?", a: "No. PiAds runs natively on the Fire TV Stick or Android TV device you already own, on Raspberry Pi, or in any browser, with a free iOS app for management." },
-      { q: "Is PiAds really free?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month or $100 per year." },
+      { q: "Is PiAds really free?", a: "Yes for partner screens that enable approved ad slots. Screens without ad slots are $10 per screen per month." },
     ],
     pricingAsOf: "September 2026",
   },
@@ -530,7 +530,7 @@ export const COMPETITORS: Competitor[] = [
     faqs: [
       { q: "How is PiAds different from FRAMEN?", a: "Both are ad-funded signage. FRAMEN runs brand-partner campaigns across an international network with tiered plans and an unpublished share; PiAds sells your slots to local businesses, every campaign needs your approval, and the venue keeps a published 70% — on one free plan for partner screens." },
       { q: "Is PiAds available in Europe?", a: "PiAds is built for US local venues today; the marketplace has advertisers in US metros. If you're in Europe, FRAMEN's network is the more established option." },
-      { q: "Does PiAds have paid tiers?", a: "Only one distinction: partner screens with approved ad slots are $0 with every feature; screens without ad slots are $10 per screen per month or $100 per year. There's no tier that unlocks ad control or a better share." },
+      { q: "Does PiAds have paid tiers?", a: "Only one distinction: partner screens with approved ad slots are $0 with every feature; screens without ad slots are $10 per screen per month. There's no tier that unlocks ad control or a better share." },
       { q: "Do I need to buy hardware?", a: "No. PiAds runs natively on the Fire TV Stick or Android TV device you own, on Raspberry Pi, or in a browser, with a free iOS app for management." },
       { q: "Can I see the ads before they run?", a: "Yes — every creative waits for your approval on every screen, on the free plan." },
     ],

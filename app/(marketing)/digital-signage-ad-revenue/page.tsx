@@ -110,7 +110,7 @@ export default function AdRevenuePage() {
               {[
                 "Venues set their prices. Advertisers see the available inventory and total before payment.",
                 "Earnings follow real local demand — we don't promise a monthly number, and neither should anyone.",
-                "Partner screens pay $0 for the software. Ad-free screens are $10/month or $100/year.",
+                "Partner screens pay $0 for the software. Ad-free screens are $10/month.",
                 "Proof-of-play shows every spot that ran; payouts are itemized per booking.",
               ].map((t) => (
                 <li key={t} className="flex gap-3 text-gray-700"><Check className="mt-1 h-5 w-5 shrink-0 text-blue" />{t}</li>

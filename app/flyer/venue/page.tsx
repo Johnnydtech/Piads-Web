@@ -83,7 +83,7 @@ export default function VenueFlyer() {
               <span className="text-[#4856c4]">Make It Work For You.</span>
             </h1>
             <p className="text-gray-600 text-sm max-w-md mx-auto">
-              Digital signage for your venue starting with a free 7-day trial. Support local businesses with community ads.
+              Get free signage with marketplace ads and keep 70% of cleared ad revenue.
             </p>
           </div>
 

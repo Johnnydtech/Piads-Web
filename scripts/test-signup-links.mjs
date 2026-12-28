@@ -12,6 +12,14 @@ for (const [slug, entry] of Object.entries(INDUSTRY_SIGNUP)) {
   const builtRoot = process.env.PIADS_BUILT_PAGES || 'out'
   const html = fs.readFileSync(`${builtRoot}/digital-signage-for/${slug}.html`, 'utf8')
   const links = [...html.matchAll(/href="([^"]*\/sign-up[^\"]*)"/g)].map(m=>m[1].replaceAll('&amp;', '&'))
+  if (slug === 'short-term-rentals') {
+    // This landing page uses the dedicated Guest signup and guide flow.
+    const guest = (process.env.NEXT_PUBLIC_GUEST_URL || 'https://guest.piads.co').replace(/\/$/, '')
+    assert.ok(html.includes(`href="${guest}/sign-in?mode=signup"`))
+    assert.ok(html.includes('href="#start-guide"'))
+    assert.equal(links.length, 0, 'Guest signup must not start venue onboarding')
+    continue
+  }
   assert.ok(links.length >= 3, `${slug}: hero, header, and footer signup links`)
   for (const link of links) {
     const parsed = new URL(link)

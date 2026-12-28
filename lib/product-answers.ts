@@ -1,21 +1,41 @@
 // Shared public facts: keep visible answers, structured data, and llms.txt aligned.
 // Reviewed against CMS signup/setup and billing components on this date.
-export const PRODUCT_REVIEWED_AT = "2026-10-08";
+export const PRODUCT_REVIEWED_AT = "2026-12-28";
 
 export const PRODUCT_SUMMARY =
   "PiAds is cloud digital signage software for guest welcome screens and business displays. Hosts, property managers, and local businesses use one dashboard to manage welcome messages, house guides, images, videos, playlists, and schedules. An optional marketplace lets advertisers book available venue screens.";
 
+export const VENUE_PLANS = [
+  {
+    title: "Ad-supported",
+    price: "$0",
+    term: "per screen per month",
+    body: "Make your screen available for local ads and keep 70% of cleared ad revenue. Your screen stays free even in months with no bookings.",
+    features: ["Your content plays between ads", "No minimum ad revenue or monthly fee"],
+  },
+  {
+    title: "Ad-free",
+    price: "$10",
+    term: "per screen per month",
+    body: "Show only your own content. Choose the screens you want to pay for in Screen plan and confirm the monthly total at checkout.",
+    features: ["No marketplace ads on selected screens", "Keep other eligible screens free"],
+  },
+];
+
 export const PLAN_ANSWER =
-  "New accounts can start with a 14-day trial for up to two screens, with no ads required. After the trial, screens with qualifying marketplace ad slots can use the Partner plan for $0. Ad-free signage is $10 per screen per month or $100 per screen per year. Your dashboard shows each screen’s eligibility and billing.";
+  "Eligible venue screens are free with marketplace ads, even if no one books an ad. You keep 70% of cleared ad revenue. Prefer your own content only? Choose ad-free for $10 per screen per month.";
+
+export const LISTING_ANSWER =
+  "For a new venue, confirm your public address, business hours and time zone. Confirm that customers can see the screen and accept the marketplace terms. Once you pair the screen and playback starts, PiAds automatically lists eligible screens at its standard rates.";
 
 export const APPROVAL_ANSWER =
-  "Advertising is optional. If you offer ad slots, you choose your prices, available times, and content guidelines. Review bookings yourself, or enable optional Instant Book to approve bookings automatically. Ads rotate with other content during booked time windows; they do not appear as pop-ups.";
+  "Marketplace ads run during scheduled windows alongside your own programming. Review requests yourself or turn on Instant Book for automatic approval.";
 
 export const REVENUE_ANSWER =
-  "Venues keep 70% of cleared ad revenue and PiAds retains 30%. A cleared $100 booking means $70 for the venue and $30 for PiAds. Earnings depend on advertiser demand and campaign delivery; enabling ad slots does not guarantee bookings or income.";
+  "Venues keep 70% of cleared ad revenue and PiAds retains 30%. A cleared $100 booking means $70 for the venue and $30 for PiAds. Earnings depend on advertiser demand and campaign delivery. Bookings and income are not guaranteed.";
 
 export const ADVERTISER_PRICE_ANSWER =
-  "Venues set their own ad rates. Your booking total depends on the screens, dates, time windows, and number of ad spots you select. There is no fixed weekly PiAds advertising package. Review the exact total before paying; availability and venue approval apply.";
+  "Your booking total depends on the screens, dates, time windows, and number of ad spots you select. There is no fixed weekly PiAds advertising package. Review the exact total before paying. Availability and venue approval apply.";
 
 export const SETUP_ANSWER =
   "Create your account, then enter your space name, type, and address. PiAds prepares your first screen and starter playlist. On the Screens page, customize your content, use Play preview to check it in the dashboard, and choose Connect to TV to pair the prepared screen using the code on your player.";

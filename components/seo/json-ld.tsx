@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site"
-import { PRODUCT_SUMMARY } from "@/lib/product-answers"
+import { PRODUCT_SUMMARY, VENUE_PLANS } from "@/lib/product-answers"
 
 /** Renders a JSON-LD block. Pass a single schema object or an array. */
 export function JsonLd({ data }: { data: object | object[] }) {
@@ -44,10 +44,13 @@ export const SOFTWARE_APPLICATION = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web, Fire TV, Android TV, Raspberry Pi, iOS",
   description: PRODUCT_SUMMARY,
-  offers: [
-    { "@type": "Offer", name: "Partner plan", price: "0", priceCurrency: "USD", description: "Free for screens with qualifying marketplace ad slots. Venue keeps 70% of cleared ad revenue." },
-    { "@type": "Offer", name: "Ad-free screen", price: "10", priceCurrency: "USD", description: "$10 per screen per month, or $100 per screen per year, for screens without ad slots." },
-  ],
+  offers: VENUE_PLANS.map(plan => ({
+    "@type": "Offer",
+    name: plan.title,
+    price: plan.price.slice(1),
+    priceCurrency: "USD",
+    description: `${plan.price} ${plan.term}. ${plan.body}`,
+  })),
   publisher: { "@id": `${SITE_URL}/#organization` },
 }
 

@@ -671,7 +671,7 @@ export function StarterEditor({
             <ArrowRight size={17} />
           </SignupLink>
           <p className={styles.note}>
-            TV playback requires a screen plan after the trial.{" "}
+            Eligible venue screens are free with ads or $10 per month ad-free.{" "}
             <a href="/pricing">See screen plans and conditions</a>.
           </p>
         </div>
