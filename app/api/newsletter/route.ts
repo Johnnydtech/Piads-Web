@@ -2,6 +2,10 @@ import { NextResponse } from "next/server"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+function escapeText(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+}
+
 export async function POST(request: Request) {
   try {
     const { email, page } = await request.json()
@@ -23,7 +27,20 @@ export async function POST(request: Request) {
           from: "PiAds <noreply@piads.co>",
           to: ["hello@piads.co"],
           subject: "New newsletter signup",
-          html: `<p><strong>${email}</strong> subscribed to the newsletter.</p><p>Page: ${page || "unknown"}</p>`,
+          text: `${email} subscribed to the PiAds newsletter from ${page || "unknown"}.`,
+          html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+            <body style="margin:0;background:#f6f8f3">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;overflow-wrap:anywhere;font:16px/1.55 Arial,sans-serif;color:#365748">
+                  <tr><td bgcolor="#14382f" style="padding:17px 22px;border-radius:18px 18px 0 0;border-bottom:4px solid #d8ed82;color:white;font:bold italic 32px Georgia,serif">PiAds</td></tr>
+                  <tr><td bgcolor="#ffffff" style="padding:26px 22px;border:1px solid #dbe6d9;border-radius:0 0 18px 18px">
+                    <h1 style="margin:0 0 16px;font:30px/1.16 Georgia,serif;color:#173e32">New newsletter signup</h1>
+                    <p><strong>${escapeText(email)}</strong> subscribed to the newsletter.</p>
+                    <p>Signup page<br>${escapeText(String(page || "unknown"))}</p>
+                  </td></tr>
+                </table>
+              </td></tr></table>
+            </body></html>`,
         }),
       })
       if (!res.ok) {
