@@ -42,6 +42,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/hosts`,
+      lastModified: new Date(PRODUCT_REVIEWED_AT),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/free-digital-signage`,
       lastModified: new Date(PRODUCT_REVIEWED_AT),
       changeFrequency: "monthly",
